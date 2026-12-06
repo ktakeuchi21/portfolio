@@ -1,0 +1,70 @@
+---
+import { profile, withBase } from '../../lib/site';
+import '../../experiences/first-dose/style.css';
+import '../../experiences/first-dose/pilot.css';
+import '../../experiences/first-dose/technology.css';
+
+// Deliberately outside the projects collection. Only people with the link should see the case.
+const heading = 'How can we make starting treatment easier?';
+const title = heading + ' · ' + profile.name;
+const description = 'An independent case study by Kai Takeuchi on the first dose of VYVGART Hytrulo, the pharmacy report and a call a patient could skip.';
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
+const image = new URL(withBase('/images/social-preview-studio.png'), Astro.site ?? Astro.url.origin);
+const imageAlt = profile.name + ', ' + profile.positioning + ', beside a photo of a stairway along a mountain ridge.';
+---
+<!doctype html>
+<html lang="en" data-portfolio-theme="first-dose">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={image} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+  </head>
+  <body>
+    <div id="root" data-projects={withBase('/projects/')}>
+      <!-- A readable case summary remains available when scripts cannot run. -->
+      <main id="main" class="reading" tabindex="-1">
+        <a href={withBase('/projects/')} class="textlink">← {profile.name} · Projects</a>
+        <h1>{heading}</h1>
+        <p>In this example, a patient starts VYVGART Hytrulo on day 12. The pharmacy records it on day 13. The argenx support team finds out on day 15. Could a faster update spare the patient a repeat call?</p>
+        <h2>Trace 50 referrals</h2>
+        <p>I’d compare the patient’s account with the pharmacy and support records. If reports already arrive on time, I’d focus on the access problem patients say cost them the most time.</p>
+        <h2>Test one follow-up rule</h2>
+        <p>When the same first-dose report arrives twice, record one start and cancel the extra call. Keep the coverage review open with the same owner and deadline.</p>
+        <h2>Decide whether to expand</h2>
+        <p>Ask patients if they had to repeat themselves. Check for missed follow-ups and extra work for nurses before testing with a second team.</p>
+        <p class="muted">An independent case study by Kai Takeuchi. The dates illustrate a possible patient journey.</p>
+      </main>
+    </div>
+    <script>
+      import '../../experiences/first-dose/main.jsx';
+    </script>
+  </body>
+</html>
+
+<style>
+  .reading { max-width: 43rem; margin: 0 auto; padding: clamp(1.25rem, 5vw, 3rem); }
+  .reading h1 { font-size: clamp(2.3rem, 5vw, 4rem); margin: 2rem 0 1rem; text-wrap: balance; }
+  .reading h2 { font-size: 1.4rem; margin: 1.5rem 0 .5rem; }
+  .reading .muted { margin-top: 2rem; font-size: .9rem; }
+</style>

@@ -15,6 +15,8 @@ async function walk(directory) {
 const courseFolder = 'applied-ai-course/';
 const files = await walk(root);
 const pages = files.filter(file => file.endsWith('.html'));
+const unlistedCase = 'projects/argenx-case-study/index.html';
+assert(files.includes(path.join(root, unlistedCase)), 'Missing unlisted case study');
 const socialImagePath = '/images/social-preview-studio.png';
 const socialImage = await readFile(path.join(root, socialImagePath));
 assert.equal(socialImage.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'Social preview must be a PNG');
@@ -55,6 +57,14 @@ for (const file of pages) {
   const relative = path.relative(root, file).replaceAll(path.sep, '/');
   const route = relative.replace(/index\.html$/, '');
   const url = new URL(`${base}/${route}`, origin);
+  const isUnlistedCase = relative === unlistedCase;
+  if (isUnlistedCase) {
+    assert(html.includes('name="referrer" content="no-referrer"'), 'Keep the case URL out of referrers');
+    assert(html.includes('data-portfolio-theme="first-dose"'), 'Use the standalone case-study layout');
+    assert(!html.includes('umami-website-id'), 'No tracking on the unlisted case study');
+  } else {
+    assert(!html.includes('/projects/argenx-case-study'), `${relative}: the case study must stay unlisted`);
+  }
   assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, `${relative}: expected one h1`);
   assert(html.includes('lang="en"'), `${relative}: missing language`);
   for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) await checkLink(match[1], relative, url);
@@ -85,8 +95,8 @@ for (const file of pages) {
   }
   assert.equal(meta('twitter:title'), meta('og:title'), `${relative}: share titles differ`);
   const isDesignStudy = relative.startsWith('design/');
-  assert.equal(/<html\b[^>]*\bdata-portfolio-theme="studio"/.test(html), !isDesignStudy, `${relative}: portfolio theme mismatch`);
-  assert.equal(meta('robots'), isDesignStudy || relative === '404.html' ? 'noindex' : undefined, `${relative}: incorrect search indexing setting`);
+  assert.equal(/<html\b[^>]*\bdata-portfolio-theme="studio"/.test(html), !isDesignStudy && !isUnlistedCase, `${relative}: portfolio theme mismatch`);
+  assert.equal(meta('robots'), isDesignStudy || isUnlistedCase || relative === '404.html' ? 'noindex' : undefined, `${relative}: incorrect search indexing setting`);
   const socialUrl = new URL(meta('og:image'));
   assert.equal(socialUrl.pathname, `${base}${socialImagePath}`, `${relative}: social image must respect the configured base`);
   assert(['http:', 'https:'].includes(socialUrl.protocol), `${relative}: social image must use an absolute HTTP URL`);
