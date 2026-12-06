@@ -163,7 +163,7 @@ const plan = [
   ],
 ]
 export function Overview() {
-  const { open } = useApp()
+  const { open, start } = useApp()
   return (
     <div className="overview">
       <div className="hero">
@@ -177,9 +177,15 @@ export function Overview() {
             spare the patient a repeat call.
           </p>
           <div className="row">
-            <Link to={dayRoute(example.seen)} className="primary" data-guide="explore">
+            <button
+              type="button"
+              className="primary"
+              data-guide="explore"
+              aria-description="Start the full narrated tour"
+              onClick={() => start(0)}
+            >
               Follow the case <ArrowRight size={21} />
-            </Link>
+            </button>
             <button className="textlink" onClick={() => open('brief')}>
               <FileText size={20} /> Read the brief
             </button>
