@@ -1,0 +1,59 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { withBase } from '../lib/site';
+
+interface Props {
+  title: string;
+  slug: string;
+  video: NonNullable<CollectionEntry<'projects'>['data']['demoVideo']>;
+}
+
+const { title, slug, video } = Astro.props;
+const captionId = `${slug}-video-caption`;
+const transcriptId = `${slug}-video-transcript`;
+---
+<div class="project-video">
+  <figure>
+    <video
+      controls
+      playsinline
+      preload="metadata"
+      width={video.width}
+      height={video.height}
+      poster={withBase(video.poster)}
+      aria-label={`${title} product walkthrough`}
+      aria-describedby={captionId}
+      aria-details={transcriptId}
+    >
+      <source src={withBase(video.src)} type="video/mp4" />
+      <track src={withBase(video.captions)} kind="captions" srclang="en" label="English" />
+      <p><a href={withBase(video.src)}>Watch the {title} walkthrough</a>.</p>
+    </video>
+    <figcaption id={captionId}>
+      <span>Product walkthrough · {video.duration}</span>
+      <span>Captions included</span>
+    </figcaption>
+  </figure>
+  <div class="video-resources">
+    <details id={transcriptId}>
+      <summary>Read video transcript</summary>
+      <div class="video-transcript">
+        {video.transcript.map(paragraph => <p>{paragraph}</p>)}
+      </div>
+    </details>
+    <a class="video-download" href={withBase(video.src)} download>Download video</a>
+  </div>
+</div>
+
+<style>
+  .project-video { min-width: 0; }
+  video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #172b23; border-radius: var(--studio-radius, 4px); }
+  figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 18px; margin-top: 12px; color: var(--color-muted); font-size: .8125rem; }
+  .video-resources { display: flex; align-items: start; flex-wrap: wrap; gap: 0 28px; margin-top: 10px; font-size: .875rem; }
+  details { flex: 1 1 240px; min-width: 0; }
+  summary { width: fit-content; min-height: 44px; padding-block: 10px; cursor: pointer; text-underline-offset: 4px; }
+  summary:hover { text-decoration: underline; }
+  .video-transcript { max-width: 72ch; padding-block: 12px 4px; color: var(--color-muted); line-height: 1.7; }
+  .video-transcript p + p { margin-top: 18px; }
+  .video-download { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+</style>

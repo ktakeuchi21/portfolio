@@ -42,6 +42,15 @@ const projects = defineCollection({
     status: z.enum(['public-demo', 'private-app', 'in-development']),
     role: z.string().min(1),
     audience: z.string().min(1),
+    demoVideo: z.object({
+      src: z.string().startsWith('/videos/'),
+      poster: z.string().startsWith('/images/'),
+      captions: z.string().startsWith('/videos/'),
+      duration: z.string().regex(/^\d+:\d{2}$/),
+      width: z.number().positive(),
+      height: z.number().positive(),
+      transcript: z.array(z.string().min(1)).min(1),
+    }).optional(),
   }),
 });
 
