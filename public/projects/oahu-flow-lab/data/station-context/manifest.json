@@ -1,0 +1,252 @@
+{
+  "version": 1,
+  "generatedAt": "2026-10-11T20:53:45.086200+00:00",
+  "stations": [
+    {
+      "id": "makaha",
+      "buildingCount": 1403,
+      "sourcedHeightCount": 0,
+      "estimatedHeightCount": 1403,
+      "roadCount": 64
+    },
+    {
+      "id": "waianae",
+      "buildingCount": 1268,
+      "sourcedHeightCount": 0,
+      "estimatedHeightCount": 1268,
+      "roadCount": 131
+    },
+    {
+      "id": "maili",
+      "buildingCount": 1284,
+      "sourcedHeightCount": 0,
+      "estimatedHeightCount": 1284,
+      "roadCount": 85
+    },
+    {
+      "id": "nanakuli",
+      "buildingCount": 924,
+      "sourcedHeightCount": 0,
+      "estimatedHeightCount": 924,
+      "roadCount": 93
+    },
+    {
+      "id": "kahe",
+      "buildingCount": 102,
+      "sourcedHeightCount": 74,
+      "estimatedHeightCount": 28,
+      "roadCount": 3
+    },
+    {
+      "id": "koolina",
+      "buildingCount": 346,
+      "sourcedHeightCount": 282,
+      "estimatedHeightCount": 64,
+      "roadCount": 10
+    },
+    {
+      "id": "kapolei",
+      "buildingCount": 340,
+      "sourcedHeightCount": 110,
+      "estimatedHeightCount": 230,
+      "roadCount": 140
+    },
+    {
+      "id": "sky10047",
+      "buildingCount": 612,
+      "sourcedHeightCount": 244,
+      "estimatedHeightCount": 368,
+      "roadCount": 103
+    },
+    {
+      "id": "sky10045",
+      "buildingCount": 220,
+      "sourcedHeightCount": 8,
+      "estimatedHeightCount": 212,
+      "roadCount": 98
+    },
+    {
+      "id": "sky10043",
+      "buildingCount": 1434,
+      "sourcedHeightCount": 1255,
+      "estimatedHeightCount": 179,
+      "roadCount": 200
+    },
+    {
+      "id": "sky10053",
+      "buildingCount": 579,
+      "sourcedHeightCount": 455,
+      "estimatedHeightCount": 124,
+      "roadCount": 186
+    },
+    {
+      "id": "sky10054",
+      "buildingCount": 619,
+      "sourcedHeightCount": 548,
+      "estimatedHeightCount": 71,
+      "roadCount": 144
+    },
+    {
+      "id": "sky10055",
+      "buildingCount": 644,
+      "sourcedHeightCount": 523,
+      "estimatedHeightCount": 121,
+      "roadCount": 226
+    },
+    {
+      "id": "sky10033",
+      "buildingCount": 619,
+      "sourcedHeightCount": 520,
+      "estimatedHeightCount": 99,
+      "roadCount": 319
+    },
+    {
+      "id": "sky10032",
+      "buildingCount": 272,
+      "sourcedHeightCount": 80,
+      "estimatedHeightCount": 192,
+      "roadCount": 176
+    },
+    {
+      "id": "sky10030",
+      "buildingCount": 651,
+      "sourcedHeightCount": 542,
+      "estimatedHeightCount": 109,
+      "roadCount": 333
+    },
+    {
+      "id": "downtown",
+      "buildingCount": 527,
+      "sourcedHeightCount": 447,
+      "estimatedHeightCount": 80,
+      "roadCount": 297
+    },
+    {
+      "id": "alamoana",
+      "buildingCount": 804,
+      "sourcedHeightCount": 714,
+      "estimatedHeightCount": 90,
+      "roadCount": 237
+    },
+    {
+      "id": "uh",
+      "buildingCount": 1322,
+      "sourcedHeightCount": 1176,
+      "estimatedHeightCount": 146,
+      "roadCount": 318
+    },
+    {
+      "id": "kaimuki",
+      "buildingCount": 3116,
+      "sourcedHeightCount": 2825,
+      "estimatedHeightCount": 291,
+      "roadCount": 342
+    },
+    {
+      "id": "kahala",
+      "buildingCount": 1740,
+      "sourcedHeightCount": 1568,
+      "estimatedHeightCount": 172,
+      "roadCount": 235
+    },
+    {
+      "id": "ainahaina",
+      "buildingCount": 1316,
+      "sourcedHeightCount": 1164,
+      "estimatedHeightCount": 152,
+      "roadCount": 122
+    },
+    {
+      "id": "niu",
+      "buildingCount": 896,
+      "sourcedHeightCount": 798,
+      "estimatedHeightCount": 98,
+      "roadCount": 73
+    },
+    {
+      "id": "hawaiikai",
+      "buildingCount": 706,
+      "sourcedHeightCount": 674,
+      "estimatedHeightCount": 32,
+      "roadCount": 78
+    },
+    {
+      "id": "haleiwa",
+      "buildingCount": 530,
+      "sourcedHeightCount": 0,
+      "estimatedHeightCount": 530,
+      "roadCount": 76
+    },
+    {
+      "id": "dole-plantation",
+      "buildingCount": 82,
+      "sourcedHeightCount": 0,
+      "estimatedHeightCount": 82,
+      "roadCount": 9
+    },
+    {
+      "id": "whitmore",
+      "buildingCount": 871,
+      "sourcedHeightCount": 696,
+      "estimatedHeightCount": 175,
+      "roadCount": 116
+    },
+    {
+      "id": "wahiawa",
+      "buildingCount": 1611,
+      "sourcedHeightCount": 1304,
+      "estimatedHeightCount": 307,
+      "roadCount": 191
+    },
+    {
+      "id": "mililani",
+      "buildingCount": 1820,
+      "sourcedHeightCount": 0,
+      "estimatedHeightCount": 1820,
+      "roadCount": 275
+    },
+    {
+      "id": "waipio",
+      "buildingCount": 1554,
+      "sourcedHeightCount": 717,
+      "estimatedHeightCount": 837,
+      "roadCount": 166
+    },
+    {
+      "id": "kalihivalley",
+      "buildingCount": 1686,
+      "sourcedHeightCount": 1562,
+      "estimatedHeightCount": 124,
+      "roadCount": 256
+    },
+    {
+      "id": "upperkalihi",
+      "buildingCount": 468,
+      "sourcedHeightCount": 407,
+      "estimatedHeightCount": 61,
+      "roadCount": 46
+    },
+    {
+      "id": "kaneohe",
+      "buildingCount": 2162,
+      "sourcedHeightCount": 0,
+      "estimatedHeightCount": 2162,
+      "roadCount": 267
+    },
+    {
+      "id": "kailua",
+      "buildingCount": 1559,
+      "sourcedHeightCount": 0,
+      "estimatedHeightCount": 1559,
+      "roadCount": 161
+    },
+    {
+      "id": "hickam-terminal",
+      "buildingCount": 392,
+      "sourcedHeightCount": 324,
+      "estimatedHeightCount": 68,
+      "roadCount": 120
+    }
+  ],
+  "sourceNote": "Read each station JSON sources and limits for geographic provenance, date ranges and height assumptions."
+}

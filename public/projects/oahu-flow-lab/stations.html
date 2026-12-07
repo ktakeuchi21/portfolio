@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#294f43">
+<title>Station atlas — Oʻahu Flow Lab</title><meta name="description" content="Explore 35 Oʻahu rail stations with aerial imagery, location details, and interactive 3D views.">
+<link rel="stylesheet" href="styles.css?v=3.2.0"><link rel="stylesheet" href="stations.css?v=3.17.2"><link rel="stylesheet" href="station-3d-viewer.css?v=3.17.2"><script type="module" src="stations.js?v=3.16.0"></script>
+<link rel="stylesheet" href="map-layout.css?v=3.17.2">
+<link rel="icon" href="oahu-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="site-brand.css?v=3.18.0">
+<link rel="stylesheet" href="page-headings.css?v=3.18.2">
+</head>
+<body class="station-page flow-page">
+<a class="skip-link" href="#station-study">Skip to selected station</a>
+<header class="site-header"><a class="brand" href="./" aria-label="Oʻahu Flow Lab home"><span class="brand-mark" aria-hidden="true"><img src="oahu-icon.svg" width="29" height="28" alt=""></span><span>Oʻahu <b>Flow Lab</b></span></a><nav aria-label="Main navigation"><a href="./">Island explorer</a><a href="transit.html">Transit designer</a><a class="nav-active" aria-current="page" href="stations.html">Station atlas</a><a href="case-study.html">Case study</a></nav></header>
+<main id="main">
+<section class="atlas-intro page-heading"><div><h1 class="page-title">Where a station could belong.</h1><p class="page-description">Start with the aerial, then explore the station and its surroundings in 3D. Orbit above the neighborhood or look around from ground and platform level.</p></div><div class="atlas-count"><strong>35</strong><span>rail stations<br>Updated October 11, 2026</span></div></section>
+<div class="atlas-layout">
+<aside class="atlas-sidebar" aria-label="Find a station"><label for="station-search">Find a station</label><input id="station-search" type="search" placeholder="Name or neighborhood" autocomplete="off"><label for="line-filter">Rail line</label><select id="line-filter"><option value="all">All rail lines</option><option value="eastWest">East–West</option><option value="northShore">Haleʻiwa–Pearl Highlands</option><option value="windward">Town–Kalihi Valley–Kailua</option><option value="hickamRail">Makalapa–Hickam</option></select><p id="station-count" role="status">Loading stations…</p><div id="station-list" aria-label="Stations"></div></aside>
+<section id="station-study" class="station-study" aria-labelledby="study-title" tabindex="-1"><div class="atlas-loading">Loading the station atlas…</div></section>
+</div>
+<section class="atlas-method"><p class="eyebrow">ATLAS SOURCES</p><h2>Places, imagery and station details.</h2><div><p>Station locations combine aerial imagery, official HART station locations, existing bus access and published place references. Seventeen pins move toward road corridors, planned stations or established access points; nine operating Skyline stations stay fixed. Each station includes its imagery dates and source links.</p></div><a class="atlas-text-link" href="data/station-studies.json" download="oahu-station-site-studies.json">Download the station data ↗</a> · <a class="atlas-text-link" href="data/station-render-prompts.txt" download="station-render-prompts.txt">Download the rendering prompts ↗</a></section>
+<footer><span>Oʻahu Flow Lab · Station atlas v3.16.0</span></footer>
+</main>
+<dialog id="image-dialog" aria-labelledby="image-dialog-title"><div class="image-dialog-head"><h2 id="image-dialog-title"></h2><button id="close-image" type="button" aria-label="Close enlarged image">×</button></div><img id="enlarged-image" alt=""><p id="enlarged-caption"></p></dialog>
+</body>
+</html>

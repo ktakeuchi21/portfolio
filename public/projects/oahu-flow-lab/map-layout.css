@@ -1,0 +1,48 @@
+/* Give geographic workspaces the available screen, with readable text nearby. */
+body>main,.rail-page main,.station-page main{
+  width:100%;max-width:none;padding:20px 20px 0;
+}
+.site-header{padding-left:24px;padding-right:24px}
+.intro{margin-bottom:20px}
+.intro-copy{max-width:72ch}
+.rail-intro{margin-bottom:14px}
+.designer-nav{margin-bottom:14px}
+.designer-context{margin-bottom:8px}
+.geographic-map-wrap{
+  height:clamp(620px,76vh,1100px);
+  height:clamp(620px,76svh,1100px);
+}
+.rail-page .rail-map-frame{
+  height:clamp(600px,76vh,1100px);
+  height:clamp(600px,76svh,1100px);
+}
+@media(min-width:941px){
+  .network-workspace{grid-template-columns:270px minmax(0,1fr);gap:18px}
+  [data-designer-view=transit] .rail-workspace,
+  [data-designer-view=roads] .rail-workspace{
+    grid-template-columns:320px minmax(0,1fr);gap:18px;
+  }
+}
+@media(min-width:1800px){
+  .network-workspace{grid-template-columns:290px minmax(0,1fr)}
+  [data-designer-view=transit] .rail-workspace,
+  [data-designer-view=roads] .rail-workspace{grid-template-columns:340px minmax(0,1fr)}
+}
+@media(max-width:940px){
+  body>main,.rail-page main,.station-page main{padding:18px 14px 0}
+  .geographic-map-wrap,.rail-page .rail-map-frame{
+    height:clamp(520px,72vh,900px);
+    height:clamp(520px,72svh,900px);
+  }
+}
+@media(max-width:650px){
+  body>main,.rail-page main,.station-page main{padding:16px 10px 0}
+  .site-header{padding-left:14px;padding-right:14px}
+  .geographic-map-wrap,.rail-page .rail-map-frame{
+    height:clamp(460px,66vh,740px);
+    height:clamp(460px,66svh,740px);
+  }
+  .rail-intro{gap:12px;margin-bottom:12px}
+}
+/* The existing expanded map continues to fit within the screen. */
+#geographic-fullscreen .geographic-map-wrap{height:auto;min-height:0}

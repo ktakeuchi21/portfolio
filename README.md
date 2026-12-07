@@ -20,7 +20,7 @@ Employer experience is separate from independent projects. Healthcare describes 
 | Healthcare | [AI Evaluation & Governance Lab](https://kaitakeuchi.com/projects/ai-evaluation-governance-lab/) | In development; Foundry evaluations, source comparison, saved assessments, and section walkthroughs implemented |
 | Healthcare | [Briefing Room](https://kaitakeuchi.com/projects/briefing-room/) | In development; source-linked pre-call briefs, review controls, and recorded evaluation evidence; third in Healthcare, excluded from the homepage |
 | Healthcare | [Pathway](https://kaitakeuchi.com/projects/pathway/) | Public synthetic demo |
-| Everyday life | [Oʻahu Flow Lab](https://kaitakeuchi.com/projects/oahu-flow-lab/) | Private app; public case study, first in Everyday life |
+| Everyday life | [Oʻahu Flow Lab](https://kaitakeuchi.com/projects/oahu-flow-lab/) | Public simulator with a separate portfolio case study, first in Everyday life |
 | Everyday life | [Table for One](https://kaitakeuchi.com/projects/table-for-one/) | In development |
 | Everyday life | [What I Made](https://kaitakeuchi.com/projects/what-i-made/) | Private app with a fictional public sample |
 | Everyday life | [Interlude](https://kaitakeuchi.com/projects/interlude/) | Private app |

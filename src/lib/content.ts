@@ -52,7 +52,14 @@ export async function getProjects() {
   return (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 }
 
+export function projectStorySlug(slug: string) {
+  return slug === 'oahu-flow-lab' ? `${slug}/story` : slug;
+}
+
 export function caseStudyPath(entry: CollectionEntry<'work'> | CollectionEntry<'projects'>) {
-  if (!entry.data.draft) return `/${entry.collection}/${entry.data.slug}/`;
+  if (!entry.data.draft) {
+    const slug = entry.collection === 'projects' ? projectStorySlug(entry.data.slug) : entry.data.slug;
+    return `/${entry.collection}/${slug}/`;
+  }
   return entry.data.caseStudy;
 }

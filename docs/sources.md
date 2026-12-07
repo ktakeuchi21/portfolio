@@ -137,4 +137,4 @@ The first-person story comes from Kai’s request: growing up in Kapolei, car de
 
 The feature and stack descriptions were checked against the Oʻahu Flow Lab application source: browser JavaScript, Leaflet maps, Three.js station scenes, rail service design, bus connections, ferries, shared-track compatibility, and scenario costs. The North Shore description preserves the proposed Haleʻiwa/Dole rail branch while describing bus improvements beyond that connection.
 
-`public/images/oahu-flow-lab.jpg` is an unmodified map capture from the app, with the source credits visible. The portfolio publishes the story and screenshot, while the owner-only app remains private.
+`public/images/oahu-flow-lab.jpg` is an unmodified map capture from the app, with the source credits visible. The portfolio also publishes the simulator. The public build started from Oʻahu Flow Lab version 47 and uses the December 7, 2026 TheBus and Skyline schedule snapshot. The transit designer retains its dated study assumptions.

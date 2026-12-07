@@ -1,0 +1,71 @@
+{
+  "name": "Oʻahu Street Centerlines",
+  "source": "City and County of Honolulu, Honolulu Land Information System (HOLIS)",
+  "sourceUrl": "https://services.arcgis.com/tNJpAOha4mODLkXz/arcgis/rest/services/Transportation/FeatureServer/0",
+  "itemUrl": "https://www.arcgis.com/home/item.html?id=8119b5eb43ee429299a626e9100ccfe5",
+  "sourceLastEdit": "2026-08-28T22:27:57.220000+00:00",
+  "downloadedAt": "2026-10-10T14:24:20.974640+00:00",
+  "sourceSegmentCount": 27290,
+  "segmentCount": 27260,
+  "excludedCounts": {
+    "path_trail_walk_mall": 30
+  },
+  "geometry": "EPSG:4326 real HOLIS centerlines; endpoints retained, simplified <0.6 m and coordinates rounded to 6 decimal places.",
+  "bounds": [
+    -158.248824,
+    21.255663,
+    -157.650792,
+    21.706057
+  ],
+  "bytes": 9021416,
+  "vertices": 128951,
+  "originalVertices": 318092,
+  "classes": {
+    "Major Arterial": 1147,
+    "Major Local (per HoLIS)": 2524,
+    "Minor Collector": 1132,
+    "Local": 11424,
+    "Major Collector": 1100,
+    "Other": 5368,
+    "Local (per HoLIS)": 1291,
+    "Unknown": 608,
+    "Minor Arterial": 1087,
+    "Freeway": 590,
+    "Ramp": 609,
+    "Collector (per HoLIS)": 99,
+    "Highway": 277,
+    "4WD (per HoLIS)": 4
+  },
+  "highways": {
+    "primary": 1147,
+    "residential": 15239,
+    "tertiary": 2331,
+    "unclassified": 5980,
+    "secondary": 1087,
+    "motorway": 590,
+    "motorway_link": 609,
+    "trunk": 277
+  },
+  "license": "Publicly shared City of Honolulu GIS data. The source item provides a disclaimer rather than a named open-data license.",
+  "licenseInfo": "Information shown on these maps are derived from public records that are constantly undergoing change and do not replace a site survey, and is not warranted for content or accuracy. The City does not guarantee the positional or thematic accuracy of the GIS data. The GIS data or cartographic digital files are not a legal representation of any of the features in which it depicts, and disclaims any assumption of the legal status of which it represents. Any implied warranties, including warranties of merchantability or fitness for a particular purpose, shall be expressly excluded. The City and County of Honolulu encourages GIS data users to verify the suitability of the data before use. Please report any discrepancies or errors found to <a href='mailto:gis@honolulu.gov' rel='nofollow ugc' target='_blank'>gis@honolulu.gov</a>",
+  "attribution": "Road geometry: City & County of Honolulu / HOLIS",
+  "attributeNotes": {
+    "id": "Official segmentid; GeoJSON feature.id is official objectid.",
+    "class": "Unmodified HOLIS roadclass value.",
+    "highway": "App display class mapped from HOLIS roadclass; uses OSM-style vocabulary but is not sourced from OSM.",
+    "oneway": "no = HOLIS 0; yes = HOLIS 1 (coordinate direction); -1 = HOLIS 2 (opposite coordinates).",
+    "owner": "Always retained. Source owner text is trimmed; null or blank values become UNKNOWN and must not be treated as public ownership.",
+    "status": "Always retained. Source status text is trimmed; null or blank values become Unknown and must not be treated as Current.",
+    "routing": "Omitted only for an explicit source yes. Explicit source null or other values are retained and must not default to routable.",
+    "routing_speed": "Official speed_limit_for_routing, included only when populated; no inferred posted speed.",
+    "from_level_to_level": "Official felev/telev retained when nonzero: 1 underpass endpoint, 2 overpass endpoint.",
+    "public_access": "An independently documented public-access exception, without changing source ownership. Currently only Paakea segment 6964 is confirmed; access_source and access_since record the evidence."
+  },
+  "limitations": [
+    "Real road geometry does not provide measured congestion, traffic counts, vehicle positions, capacities, lane counts or a live traffic feed.",
+    "The city service includes public, private and military streets. Mapping a street does not imply public access; military and private updates may be infrequent.",
+    "Routing and access attributes may be incomplete. Grade-separated crossing lines are not necessarily connected; do not create graph nodes at every geometric crossing.",
+    "The service edit timestamp is not a guarantee that every road was surveyed or updated on that date.",
+    "Current centerlines excluding explicitly retired/pending/unbuilt roads and WALK/TRL/MALL types are included; absolute completeness is not guaranteed."
+  ]
+}

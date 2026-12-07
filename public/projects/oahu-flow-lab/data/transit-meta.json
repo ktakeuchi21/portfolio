@@ -1,0 +1,54 @@
+{
+  "source": "https://www.thebus.org/transitdata/production/google_transit.zip",
+  "publisher": "TheBus",
+  "version": "2026.11.13(2612_v7_BusRail_MERGED_Landlines)",
+  "verifiedAt": "2026-12-07",
+  "startDate": "2026-12-07",
+  "endDate": "2027-03-06",
+  "feedStartDate": "2026-11-22",
+  "feedEndDate": "2027-03-06",
+  "timeZone": "Pacific/Honolulu",
+  "defaultDate": "2026-12-07",
+  "includesPreviousServiceDay": true,
+  "sha256": "ab6c8eccfec4b5461772bfeee7a6dc822a4b6c7367f694834192731e299dd5ac",
+  "mode": "scheduled",
+  "description": "Official scheduled service, interpolated on published route shapes. Markers are not GPS positions; delays, disruptions and passenger loads are not represented.",
+  "routeCount": 118,
+  "busRouteCount": 117,
+  "railRouteCount": 1,
+  "stopCount": 3820,
+  "tripCount": 18973,
+  "patternCount": 5528,
+  "shapeCount": 516,
+  "shapeSimplificationMeters": 5,
+  "stopAlignment": "Official shape sequence group anchors where compatible; otherwise monotone closest projection.",
+  "maximumStopShapeOffsetMeters": 22,
+  "validation": {
+    "groupAlignedPatterns": 515,
+    "spatialAlignedPatterns": 113
+  },
+  "sourceLinks": [
+    {
+      "title": "TheBus current GTFS feed",
+      "url": "https://www.thebus.org/transitdata/production/google_transit.zip"
+    },
+    {
+      "title": "TheBus route timetables",
+      "url": "https://www.thebus.org/Route/Routes.asp"
+    },
+    {
+      "title": "Skyline departure schedule",
+      "url": "https://www.honolulu.gov/dts/skyline/departure-schedule/"
+    }
+  ],
+  "skylineServiceNote": "Published general hours are 4:00 a.m. to 10:30 p.m. daily. Last full terminal departures are 10:00 p.m.; some later trips turn back before the opposite terminus. The official GTFS can include trips a few minutes outside general published hours; this view uses the GTFS trip times.",
+  "schema": {
+    "stopPattern": [
+      "stopId",
+      "distanceMetersAlongShape",
+      "optional GTFS pickup_type (omitted = 0)"
+    ],
+    "pattern": "stopPatternId indexes stopPatterns; arrivals and optional departures are seconds relative to trip.startTime. Omitted departures equal arrivals.",
+    "trip": "Add startTime to pattern arrival/departure offsets. shapeDistances are cumulative metres aligned with each shapes coordinate. days are Monday through Sunday."
+  }
+}

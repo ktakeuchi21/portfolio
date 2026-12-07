@@ -1,0 +1,7 @@
+.site-header{gap:clamp(20px,4vw,64px)}
+.brand{gap:9px}
+.brand .brand-mark{width:29px;height:28px;border-radius:0;background:transparent;flex-shrink:0}
+.brand-mark img{display:block;width:29px;height:28px;object-fit:contain}
+.site-header nav>a,.site-header nav>span{white-space:nowrap}
+@media(max-width:950px){.site-header{height:auto;min-height:82px;flex-wrap:wrap;gap:5px 24px;padding-top:12px;padding-bottom:10px}.site-header nav{height:auto;gap:22px;flex-wrap:wrap}.site-header nav>a,.site-header nav>span,.site-header nav>button{min-height:44px;display:flex;align-items:center}}
+@media(max-width:650px){.site-header nav{width:100%;gap:6px 20px;font-size:12px}.site-header .nav-active{display:flex}.brand{font-size:19px}}

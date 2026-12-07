@@ -13,6 +13,9 @@ async function walk(directory) {
 }
 
 const courseFolder = 'applied-ai-course/';
+const simulatorFolder = 'projects/oahu-flow-lab/';
+const simulatorViews = new Set(['simulation', 'transit', 'roads', 'results', 'saved']);
+const simulatorPages = new Set(['index.html', 'transit.html', 'stations.html', 'case-study.html', 'explorer.html', 'rail.html'].map(name => simulatorFolder + name));
 const files = await walk(root);
 const pages = files.filter(file => file.endsWith('.html'));
 const unlistedCase = 'projects/argenx-case-study/index.html';
@@ -50,9 +53,14 @@ async function checkLink(raw, source, sourceUrl) {
   if (url.hash && target.endsWith('.html')) {
     const html = await readFile(target, 'utf8');
     const id = decodeURIComponent(url.hash.slice(1));
-    assert(html.includes(`id="${id}"`), `${source}: missing fragment ${value}`);
+    const designerView = target === path.join(root, simulatorFolder, 'transit.html') && simulatorViews.has(id) && html.includes(`data-view-link="${id}"`);
+    assert(designerView || html.includes(`id="${id}"`), `${source}: missing fragment ${value}`);
   }
   checked++;
+}
+
+for (const page of [...simulatorPages, `${simulatorFolder}story/index.html`]) {
+  assert(files.includes(path.join(root, page)), `Missing Oʻahu Flow Lab page: ${page}`);
 }
 
 for (const file of pages) {
@@ -76,6 +84,16 @@ for (const file of pages) {
     assert(!html.includes('umami-website-id'), 'No tracking on the unlisted case study');
   } else {
     assert(!html.includes('/projects/argenx-case-study'), `${relative}: the case study must stay unlisted`);
+  }
+  if (simulatorPages.has(relative)) {
+    // The standalone simulator has its own shell and client-side navigation.
+    for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) await checkLink(match[1], relative, url);
+    assert(!html.includes('umami-website-id'), `${relative}: unexpected portfolio tracking`);
+    if (relative === `${simulatorFolder}index.html`) {
+      assert(html.includes('Current traffic &amp; transit') && html.includes('id="map-container"'), 'Project URL must open the simulator');
+      assert(html.includes('href="story/"'), 'Simulator must link to the portfolio story');
+    }
+    continue;
   }
   assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, `${relative}: expected one h1`);
   assert(html.includes('lang="en"'), `${relative}: missing language`);
@@ -159,7 +177,7 @@ for (const file of files.filter(file => file.endsWith('.css'))) {
   const css = await readFile(file, 'utf8');
   const relative = path.relative(root, file).replaceAll(path.sep, '/');
   for (const match of css.matchAll(/url\(["']?([^\s)"']+)["']?\)/g)) {
-    await checkLink(match[1], relative, new URL(`${base}/${relative}`, origin));
+    if (!match[1].startsWith('#')) await checkLink(match[1], relative, new URL(`${base}/${relative}`, origin));
   }
 }
 
@@ -169,7 +187,8 @@ for (const collection of ['projects', 'work']) {
     const source = await readFile(file, 'utf8');
     const slug = source.match(/^slug:\s*(.+)$/m)?.[1].trim();
     const published = /^draft:\s*false\s*$/m.test(source);
-    const output = path.join(root, collection, slug || '', 'index.html');
+    const route = collection === 'projects' && slug === 'oahu-flow-lab' ? `${slug}/story` : slug;
+    const output = path.join(root, collection, route || '', 'index.html');
     assert.equal(files.includes(output), published, `${file}: draft route visibility mismatch`);
   }
 }
@@ -189,11 +208,15 @@ for (const [category, slugs] of Object.entries({professional: ['patient-access-o
     const cardPosition = section.indexOf(`data-project="${slug}"`);
     assert(cardPosition > previousCard, `${slug}: incorrect project order`);
     previousCard = cardPosition;
-    const detail = await readFile(path.join(root, 'projects', slug, 'index.html'), 'utf8');
+    const route = slug === 'oahu-flow-lab' ? `${slug}/story` : slug;
+    const detail = await readFile(path.join(root, 'projects', route, 'index.html'), 'utf8');
     assert(detail.includes('class="architecture-flow"') && detail.includes('class="technology-stack"'), `${slug}: missing architecture or stack`);
     assert(detail.includes('Decisions and design lessons') && detail.includes('Current state and next step'), `${slug}: missing decisions or status`);
     assert(!/Reflection in progress|Case study forthcoming|Project preview forthcoming/.test(detail), `${slug}: placeholder narrative`);
-    if (['interlude', 'table-for-one', 'oahu-flow-lab'].includes(slug)) {
+    if (slug === 'oahu-flow-lab') {
+      assert(detail.includes(`href="${base}/${simulatorFolder}"`) && detail.includes('Open simulator'), 'Portfolio story must link to the simulator');
+    }
+    if (['interlude', 'table-for-one'].includes(slug)) {
       assert(!detail.includes('aria-label="Explore this project"'), `${slug}: unverified public project action`);
     }
   }

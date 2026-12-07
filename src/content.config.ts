@@ -16,7 +16,7 @@ const shared = z.object({
     height: z.number().positive(),
     caption: z.string().optional(),
   }).optional(),
-  liveDemo: z.url().optional(),
+  liveDemo: z.union([z.url(), z.string().regex(/^\/(?!\/)[a-z0-9/-]+\/$/)]).optional(),
   github: z.url().optional(),
   caseStudy: z.url().optional(),
   tags: z.array(z.string()).default([]),
