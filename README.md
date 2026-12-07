@@ -246,6 +246,8 @@ The domain is registered and managed at Cloudflare, verified under Kai's GitHub 
 
 The Pages action reads the custom origin and empty base path from GitHub's settings. After a domain or HTTPS setting changes, rebuild and check canonical URLs, assets, nested pages, and the 404 link. Local development still omits canonical metadata unless `SITE_URL` is supplied.
 
+`https://kaitakeuchi.com/interlude-app` opens the private Interlude app through an immediate static redirect configured in `astro.config.mjs`. The generated page includes a fallback link and works without JavaScript. The browser changes to the app's hosted address, where its existing sign-in and access rules still apply. The public case study stays at `/projects/interlude/`.
+
 For custom Actions deployments, GitHub’s Pages setting is authoritative; a source `CNAME` is not needed for this workflow. Consult the official instructions rather than reusing potentially stale DNS addresses:
 
 - [Astro on GitHub Pages](https://docs.astro.build/en/guides/deploy/github/)

@@ -17,6 +17,9 @@ const files = await walk(root);
 const pages = files.filter(file => file.endsWith('.html'));
 const unlistedCase = 'projects/argenx-case-study/index.html';
 assert(files.includes(path.join(root, unlistedCase)), 'Missing unlisted case study');
+const interludeRedirect = 'interlude-app/index.html';
+const interludeDestination = 'https://interlude-learning-kai.ktakeuchi.chatgpt.site/';
+assert(files.includes(path.join(root, interludeRedirect)), 'Missing Interlude app redirect');
 const socialImagePath = '/images/social-preview-studio.png';
 const socialImage = await readFile(path.join(root, socialImagePath));
 assert.equal(socialImage.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'Social preview must be a PNG');
@@ -57,6 +60,15 @@ for (const file of pages) {
   const relative = path.relative(root, file).replaceAll(path.sep, '/');
   const route = relative.replace(/index\.html$/, '');
   const url = new URL(`${base}/${route}`, origin);
+  if (relative === interludeRedirect) {
+    // Astro generates a minimal redirect document instead of the portfolio layout.
+    assert(html.includes(`http-equiv="refresh" content="0;url=${interludeDestination}"`), 'Interlude must redirect immediately to the private app');
+    assert(html.includes(`rel="canonical" href="${interludeDestination}"`), 'Interlude redirect canonical must match its destination');
+    assert(html.includes(`href="${interludeDestination}">`), 'Interlude redirect needs a fallback link');
+    assert(html.includes('name="robots" content="noindex"'), 'The app shortcut should not be indexed');
+    assert(!/<(?:script|iframe)\b/i.test(html), 'The app shortcut needs no scripts or embeds');
+    continue;
+  }
   const isUnlistedCase = relative === unlistedCase;
   if (isUnlistedCase) {
     assert(html.includes('name="referrer" content="no-referrer"'), 'Keep the case URL out of referrers');

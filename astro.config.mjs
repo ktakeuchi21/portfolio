@@ -11,6 +11,9 @@ export default defineConfig({
   site,
   base: base === '/' ? '/' : `${base}/`,
   trailingSlash: 'always',
+  redirects: {
+    '/interlude-app': 'https://interlude-learning-kai.ktakeuchi.chatgpt.site/',
+  },
   integrations: [mdx()],
   vite: { plugins: [tailwindcss()] },
   devToolbar: { enabled: false },
