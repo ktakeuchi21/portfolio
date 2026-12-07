@@ -73,11 +73,13 @@ After changing the website ID or tracker, verify a controlled visit in the priva
 
 ### Microsoft Clarity
 
+The portfolio uses the private **Kai Takeuchi Portfolio** Clarity project (`zpjom6728p`).
+
 Clarity adds optional heatmaps and navigation recordings alongside Umami. Set the public GitHub Actions variable `PUBLIC_CLARITY_PROJECT_ID` to the project ID from the [Clarity dashboard](https://clarity.microsoft.com/projects), then rebuild. A blank or invalid ID disables Clarity. The production domain checks also apply to Clarity; localhost and preview domains never send recordings.
 
 The recorder is not requested until a visitor explicitly allows navigation recordings. Permission is remembered for 180 days in `portfolio.clarity-consent.v1`. The compact prompt links to `/privacy/`, where visitors can change visitor-count and recording preferences separately. Browser Do Not Track and Global Privacy Control requests disable both tools. The existing `?analytics=off` shortcut disables Umami and revokes recording permission; `?analytics=on` restores visitor counts without granting new recording permission.
 
-Before the asynchronous Clarity tag loads, the site queues ConsentV2 with `analytics_Storage: granted` and `ad_Storage: denied`. Revocation sends denied consent, removes this site’s Clarity cookies and reloads the document to remove recorder listeners. In the Clarity dashboard, require consent before cookies, retain Balanced masking and leave bot detection on. Form inputs and dropdown values stay masked. No visitor identity API is used.
+Before the asynchronous Clarity tag loads, the site queues ConsentV2 with `analytics_Storage: granted` and `ad_Storage: denied`. Revocation sends denied consent, removes this site’s Clarity cookies and reloads the document to remove recorder listeners. The site enforces permission before loading any Clarity code. Keep the project’s standard cookies enabled for consented multi-page sessions, retain Balanced masking and leave bot detection on. Form inputs and dropdown values stay masked. No visitor identity API is used.
 
 Unlisted pages, design previews, the healthcare course, interactive app routes, the privacy page and URLs or referrers with unrecognized parameters are excluded from recordings. The public case study for Oʻahu Flow Lab remains eligible, while its simulator does not. `npm run verify:analytics` checks both trackers, including consent, expiry, opt-outs, domain and route boundaries, revocation, cookie cleanup and blocked trackers. Build checks verify production-only Clarity configuration and prevent an unconditional tracker script.
 

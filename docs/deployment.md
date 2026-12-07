@@ -77,8 +77,10 @@ Publish the portfolio and the Pathway Worker as separate releases. After both ar
 
 ## Microsoft Clarity setup
 
-Create or choose the owner’s Clarity project for `https://kaitakeuchi.com`. Keep the dashboard private. In project settings, require consent before cookies, keep Balanced content masking and leave bot detection enabled. Do not connect Microsoft Advertising.
+Create or choose the owner’s Clarity project for `https://kaitakeuchi.com`. Keep the dashboard private. The portfolio itself requires recording permission before loading Clarity. Keep standard project cookies enabled for consented multi-page sessions, with Balanced content masking and bot detection enabled. Do not connect Microsoft Advertising.
 
 Set the public repository variable `PUBLIC_CLARITY_PROJECT_ID` to the project ID and deploy the validated site. The project ID is not a credential. Leave it blank to keep Clarity disabled. The portfolio asks for recording permission and sends ConsentV2 with advertising storage denied. `/privacy/` contains the disclosure and preference controls.
 
 Before reporting collection as live, verify that a visit before consent sends no Clarity request, an allowed controlled visit appears in the owner’s dashboard, and declining or revoking permission prevents further recording. Do not send automated test visits to the production project.
+
+The portfolio project is `zpjom6728p`, named **Kai Takeuchi Portfolio**. The public build variable uses that ID. Neither Microsoft Ads nor Google Ads is connected.
