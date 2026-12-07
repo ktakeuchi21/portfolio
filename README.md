@@ -65,11 +65,21 @@ View the [private portfolio dashboard](https://cloud.umami.is/analytics/us/websi
 
 Set the public GitHub Actions repository variable `PUBLIC_UMAMI_WEBSITE_ID` to the portfolio website ID, then rebuild and deploy. `.env.example` documents the equivalent local build setting. This identifier is public; no account credentials or API keys are needed. Tracking requires a production build with the real `SITE_URL` and an exact HTTPS `kaitakeuchi.com` or `www.kaitakeuchi.com` browser location. Localhost, preview domains, design mocks, and unconfigured builds do not load the Umami tracker.
 
-Collected events are page views, `outbound-link` (destination without query/hash and public link label), `project-category` (Healthcare or Everyday life, including keyboard selection), `visible-30s`, `visible-60s`, and `scroll-75`. Visibility timers pause while the page is hidden; they measure visible time, not attention. Scroll completion and each time milestone are recorded once per page load. Anchor changes do not inflate page views. URLs retain only UTM campaign parameters; referrers are reduced to their origin. No visitor identity, replay, heatmap, or performance recording is enabled.
+Collected events are page views, `outbound-link` (destination without query/hash and public link label), `project-category` (Healthcare or Everyday life, including keyboard selection), `visible-30s`, `visible-60s`, and `scroll-75`. Visibility timers pause while the page is hidden; they measure visible time, not attention. Scroll completion and each time milestone are recorded once per page load. Anchor changes do not inflate page views. URLs retain only UTM campaign parameters; referrers are reduced to their origin. Umami does not record visitor identity, session replay, heatmaps, or performance traces.
 
 To exclude your own browser, visit `https://kaitakeuchi.com/?analytics=off` after deployment. This stores Umami's standard `umami.disabled=1` preference on that origin. Use `?analytics=on` to re-enable tracking. Do Not Track and Global Privacy Control are respected. Ad blockers, network failures, and very short visits can cause undercounting. Tracker failures never interrupt navigation. Tests should intercept collection rather than send synthetic traffic to the live dashboard.
 
 After changing the website ID or tracker, verify a controlled visit in the private Umami dashboard before reporting collection as live. Account website/event limits and retention depend on the selected plan.
+
+### Microsoft Clarity
+
+Clarity adds optional heatmaps and navigation recordings alongside Umami. Set the public GitHub Actions variable `PUBLIC_CLARITY_PROJECT_ID` to the project ID from the [Clarity dashboard](https://clarity.microsoft.com/projects), then rebuild. A blank or invalid ID disables Clarity. The production domain checks also apply to Clarity; localhost and preview domains never send recordings.
+
+The recorder is not requested until a visitor explicitly allows navigation recordings. Permission is remembered for 180 days in `portfolio.clarity-consent.v1`. The compact prompt links to `/privacy/`, where visitors can change visitor-count and recording preferences separately. Browser Do Not Track and Global Privacy Control requests disable both tools. The existing `?analytics=off` shortcut disables Umami and revokes recording permission; `?analytics=on` restores visitor counts without granting new recording permission.
+
+Before the asynchronous Clarity tag loads, the site queues ConsentV2 with `analytics_Storage: granted` and `ad_Storage: denied`. Revocation sends denied consent, removes this site’s Clarity cookies and reloads the document to remove recorder listeners. In the Clarity dashboard, require consent before cookies, retain Balanced masking and leave bot detection on. Form inputs and dropdown values stay masked. No visitor identity API is used.
+
+Unlisted pages, design previews, the healthcare course, interactive app routes, the privacy page and URLs or referrers with unrecognized parameters are excluded from recordings. The public case study for Oʻahu Flow Lab remains eligible, while its simulator does not. `npm run verify:analytics` checks both trackers, including consent, expiry, opt-outs, domain and route boundaries, revocation, cookie cleanup and blocked trackers. Build checks verify production-only Clarity configuration and prevent an unconditional tracker script.
 
 ## Add or update content
 

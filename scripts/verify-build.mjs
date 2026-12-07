@@ -82,6 +82,7 @@ for (const file of pages) {
     assert(html.includes('name="referrer" content="no-referrer"'), 'Keep the case URL out of referrers');
     assert(html.includes('data-portfolio-theme="first-dose"'), 'Use the standalone case-study layout');
     assert(!html.includes('umami-website-id'), 'No tracking on the unlisted case study');
+    assert(!html.includes('clarity-project-id'), 'No Clarity recording on the unlisted case study');
   } else {
     assert(!html.includes('/projects/argenx-case-study'), `${relative}: the case study must stay unlisted`);
   }
@@ -89,6 +90,7 @@ for (const file of pages) {
     // The standalone simulator has its own shell and client-side navigation.
     for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) await checkLink(match[1], relative, url);
     assert(!html.includes('umami-website-id'), `${relative}: unexpected portfolio tracking`);
+    assert(!html.includes('clarity-project-id'), `${relative}: unexpected portfolio tracking`);
     if (relative === `${simulatorFolder}index.html`) {
       assert(html.includes('Current traffic &amp; transit') && html.includes('id="map-container"'), 'Project URL must open the simulator');
       assert(html.includes('href="story/"'), 'Simulator must link to the portfolio story');
@@ -114,6 +116,7 @@ for (const file of pages) {
     } else {
       assert(html.includes('name="description"') && html.includes('property="og:title"'), `${relative}: missing course sharing metadata`);
       assert(html.includes('analytics.js"') && !html.includes('umami-website-id'), `${relative}: incorrect course analytics`);
+      assert(!html.includes('clarity-project-id'), `${relative}: exclude the course from portfolio recordings`);
     }
     continue;
   }
@@ -147,6 +150,12 @@ for (const file of pages) {
   const analyticsEnabled = analyticsId && ['https://kaitakeuchi.com', 'https://www.kaitakeuchi.com'].includes(new URL(origin).origin) &&
     !html.includes('name="robots" content="noindex"');
   assert.equal(meta('umami-website-id'), analyticsEnabled ? analyticsId : undefined, `${relative}: analytics activation mismatch`);
+  const clarityId = process.env.PUBLIC_CLARITY_PROJECT_ID?.trim();
+  const clarityEnabled = clarityId && /^[a-z0-9]{5,32}$/i.test(clarityId) &&
+    ['https://kaitakeuchi.com', 'https://www.kaitakeuchi.com'].includes(new URL(origin).origin) &&
+    !html.includes('name="robots" content="noindex"');
+  assert.equal(meta('clarity-project-id'), clarityEnabled ? clarityId : undefined, `${relative}: Clarity activation mismatch`);
+  assert(!/<script[^>]+src="https:\/\/(?:www\.)?clarity\.ms\//.test(html), `${relative}: Clarity must wait for consent`);
   for (const img of html.matchAll(/<img\b[^>]*>/g)) {
     assert(/alt="[^"]+"/.test(img[0]), `${relative}: image needs meaningful alt text`);
     assert(/width="\d+"/.test(img[0]) && /height="\d+"/.test(img[0]), `${relative}: image dimensions missing`);

@@ -141,3 +141,4 @@ await blocked.load();
 assert.equal(blocked.events.length, 0);
 
 console.log('Analytics checks passed: production-only loading, preferences, sanitized payloads, page/event ordering, outbound clicks, category events, visible-time milestones, scroll deduplication, and tracker failure handling.');
+await import('./verify-clarity.mjs');

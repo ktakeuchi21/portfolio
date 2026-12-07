@@ -74,3 +74,11 @@ The course lives at [kaitakeuchi.com/applied-ai-course/](https://kaitakeuchi.com
 The portfolio retains the Pathway case study at `/project-notes/pathway/`. Project cards offer separate **Case study** and **Live demo** links. The Pages build also includes a fallback at `/projects/pathway/`, with links to the direct Render demo and the case study. That fallback is available in local previews and when the edge route is absent; it does not embed or start the app.
 
 Publish the portfolio and the Pathway Worker as separate releases. After both are active, verify the interactive app, a scenario, the case-study route, and an unrelated portfolio page. The portfolio build checks both routes, their links, and the fallback’s metadata.
+
+## Microsoft Clarity setup
+
+Create or choose the owner’s Clarity project for `https://kaitakeuchi.com`. Keep the dashboard private. In project settings, require consent before cookies, keep Balanced content masking and leave bot detection enabled. Do not connect Microsoft Advertising.
+
+Set the public repository variable `PUBLIC_CLARITY_PROJECT_ID` to the project ID and deploy the validated site. The project ID is not a credential. Leave it blank to keep Clarity disabled. The portfolio asks for recording permission and sends ConsentV2 with advertising storage denied. `/privacy/` contains the disclosure and preference controls.
+
+Before reporting collection as live, verify that a visit before consent sends no Clarity request, an allowed controlled visit appears in the owner’s dashboard, and declining or revoking permission prevents further recording. Do not send automated test visits to the production project.

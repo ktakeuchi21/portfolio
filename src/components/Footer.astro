@@ -8,5 +8,10 @@ import { profile, withBase } from '../lib/site';
     <slot />
     <nav aria-label="Connect"><ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink><ExternalLink href={profile.github}>GitHub</ExternalLink></nav>
   </div>
-  <div class="footer-meta"><span>© {new Date().getFullYear()} Kai Takeuchi</span></div>
+  <div class="footer-meta"><span>© {new Date().getFullYear()} Kai Takeuchi</span><a href={withBase('/privacy/')} data-privacy-link>Privacy & analytics</a></div>
 </footer>
+
+<style>
+  [data-privacy-link] { display: inline-flex; align-items: center; width: fit-content; min-height: 44px; text-underline-offset: 4px; }
+  [data-privacy-link]:hover { text-decoration: underline; }
+</style>

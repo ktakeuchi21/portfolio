@@ -1,0 +1,27 @@
+---
+import { withBase } from '../lib/site';
+---
+<aside class="recording-prompt" data-recording-prompt aria-label="Optional navigation recordings" hidden>
+  <div class="prompt-copy">
+    <p>Allow click and scroll recordings? Microsoft Clarity uses cookies. <a href={withBase('/privacy/')}>Privacy & analytics</a></p>
+  </div>
+  <div class="prompt-actions">
+    <button type="button" data-recording-choice="allow">Allow recordings</button>
+    <button type="button" data-recording-choice="deny">No thanks</button>
+  </div>
+</aside>
+
+<style>
+  .recording-prompt { position: fixed; inset: auto 16px 16px; z-index: 80; display: flex; gap: 16px 28px; align-items: center; justify-content: space-between; max-width: 1120px; margin-inline: auto; padding: 16px 20px; background: var(--color-paper); color: var(--color-ink); border: 1px solid var(--color-line); border-radius: var(--studio-radius, 6px); }
+  .recording-prompt[hidden] { display: none; }
+  .prompt-copy { max-width: 68ch; font-size: .8125rem; line-height: 1.5; }
+  .prompt-copy a { text-decoration: underline; text-underline-offset: 4px; }
+  .prompt-actions { display: flex; gap: 8px; flex-shrink: 0; }
+  button { min-height: 44px; padding: 9px 15px; border: 1px solid var(--color-line); border-radius: 3px; font: inherit; font-size: .8125rem; cursor: pointer; white-space: nowrap; }
+  button:hover { background: var(--color-wash); border-color: var(--color-ink); }
+  @media (max-width: 700px) {
+    .recording-prompt { inset: auto 12px 12px; padding: 12px 16px; flex-direction: column; align-items: stretch; gap: 8px; }
+    .prompt-actions > button { flex: 1; }
+  }
+  @media (max-height: 600px) { .recording-prompt { position: static; margin: 16px; } }
+</style>

@@ -8,6 +8,7 @@ import StudioModeScript from '../components/StudioModeScript.astro';
 import StudioScrollMotion from '../components/StudioScrollMotion.astro';
 import Footer from '../components/Footer.astro';
 import Analytics from '../components/Analytics.astro';
+import AnalyticsPreferences from '../components/AnalyticsPreferences.astro';
 import ProjectTransitions from '../components/ProjectTransitions.astro';
 import { profile, withBase } from '../lib/site';
 interface Props { title?: string; description?: string; noindex?: boolean; homePalette?: string; }
@@ -56,6 +57,7 @@ const socialImageAlt = `${profile.name}, ${profile.positioning}, beside a photo 
     <Header studioTheme={studioTheme} />
     <main id="main" tabindex="-1"><slot /></main>
     <Footer />
+    {!noindex && <AnalyticsPreferences />}
     {studioTheme && <StudioScrollMotion />}
   </body>
 </html>
