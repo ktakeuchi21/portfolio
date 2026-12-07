@@ -112,9 +112,9 @@ const prompts = {
       'Watch an agent reconcile two versions. Where does manual checking add value?',
     ],
     [
-      'Does the pharmacy know a nurse promised to call Friday?',
-      'The nurse promised a coverage update. If the pharmacy calls first, the patient may have to explain the plan all over again.',
-      'Make a callback commitment visible to the next authorized person handling the request.',
+      'Does the pharmacy know what the practice has already sent?',
+      'Two teams may be trying to collect the same coverage information from a patient.',
+      'Show the latest request and its status to the next authorized person handling the case.',
       'Can the team see who owns the next update without asking the patient?',
     ],
     [

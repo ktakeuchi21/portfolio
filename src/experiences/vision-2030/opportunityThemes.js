@@ -201,11 +201,11 @@ export const themes = [
 export const handoffs = [
   {
     id: 'friday',
-    title: 'Friday’s call',
-    question: 'Who makes sure Friday’s call happens?',
+    title: 'Outreach',
+    question: 'How can partners avoid duplicate outreach?',
     source: [
       'Pharmacy update',
-      'The pharmacy reports that coverage is still under review. The nurse has promised to call on Friday.',
+      'The pharmacy reports that coverage is still under review. The patient has already arranged to speak with a nurse.',
     ],
     exchange: [
       'Match the update',
@@ -247,7 +247,7 @@ export const handoffs = [
   },
   {
     id: 'delay',
-    title: 'A missing update',
+    title: 'Reporting delays',
     question: 'Is the patient waiting, or is the report late?',
     source: [
       'An expected report is missing',

@@ -1,4 +1,15 @@
 // Scenarios and decision criteria are hypotheses. References describe the public context.
+export const pressures = [
+  {
+    question: 'Can support teams keep pace with demand?',
+    risks: ['capacity', 'access', 'handoffs', 'continuity'],
+  },
+  {
+    question: 'Can each new program launch faster?',
+    risks: ['launch', 'systems', 'visibility', 'adoption'],
+  },
+]
+
 export const barriers = [
   {
     id: 'capacity',
@@ -80,13 +91,13 @@ export const barriers = [
     group: 'Quality of support',
     name: 'Fragmented experiences',
     refs: 'team network',
-    question: 'Who owns the next call?',
+    question: 'Can patients switch channels without starting over?',
     known:
       'Patients can hear from the practice, the support team and a specialty pharmacy. Each may know a different part of the plan.',
     risk: 'More points of contact could leave patients coordinating their own support. Some might get duplicate calls while others hear nothing.',
     moment:
-      'A patient is waiting for a coverage decision. A nurse has promised to call on Friday. Can the pharmacy see that commitment?',
-    test: 'Compare promised and completed calls across teams. Ask which repeats were helpful and which made patients tell their story again.',
+      'A patient asks about coverage online. When they reach a nurse, they have to explain the request again.',
+    test: 'Follow requests from the website or app to a person. Ask patients which details they had to repeat and check which details the team had permission to use.',
     decision:
       'If the information was available on time, review ownership and backup coverage before adding technology.',
   },
@@ -127,9 +138,9 @@ export const objectives = [
     id: 'reach',
     title: 'Reach more patients',
     focus: ['access', 'capacity', 'visibility'],
-    question: 'Could more patients find the right support?',
+    question: 'How easily can a patient reach a person?',
     problem: 'Someone who wants help after hours may never complete a form or reach a person.',
-    bet: 'Let patients start online, choose a language and ask for a callback without entering the same details again.',
+    bet: 'Let patients choose a language and a time to talk. With permission, give the nurse the request and the steps the patient already completed.',
     tools: 'VYVGART patient site, Jotform, Medisafe and nurse support',
     refs: 'patient gapp teamg',
     measure:
@@ -140,7 +151,7 @@ export const objectives = [
     id: 'start',
     title: 'Help patients start',
     focus: ['initiation', 'connect', 'capacity', 'visibility'],
-    question: 'What is holding up a referral?',
+    question: 'Where could teams shorten the wait for treatment?',
     problem: 'The practice and pharmacy may each be waiting for the other to act.',
     bet: 'Show the access team which coverage step is open, who accepted it and when the patient expects an update.',
     tools: 'MyPathEnroll, CoverMyMeds, Salesforce Health Cloud and the hub',
@@ -182,26 +193,27 @@ export const objectives = [
 export const investments = [
   {
     id: 'followup',
-    title: 'Follow-up ownership',
-    headline: 'Would a change in ownership solve the problem?',
-    signal: 'The update reached the team on time, yet the patient missed a promised call.',
+    title: 'Access across channels',
+    headline: 'What should follow a patient from the app to a nurse?',
+    signal:
+      'If patients have to repeat a request, I’d check whether the nurse can see it, has permission to use it and knows who should respond.',
     choice:
-      'I’d test one named owner and a backup in the existing queue. Patient Services and the hub would agree on when to hand off an overdue call.',
+      'I’d ask patients and nurses to try one handoff in the existing system. The patient chooses how to get help. The nurse picks up where the patient left off.',
     reach:
-      'Patients waiting for an update across access, education and renewal. The same assignment rule could serve several teams.',
+      'A shared way to request help could work across programs. Patients and local teams should shape language options, hours and alternatives to a phone call.',
     effort:
-      'Start with queue settings and training. Check workload with agents and make sure covering staff can only see the cases they need.',
+      'Check staffing, contact preferences and permission to share each detail. If the request is visible but unassigned, change the routing rule first.',
     proof:
-      'Compare promised calls completed on time, duplicate contacts and use of the agreed queue. Include time spent correcting assignments.',
+      'Compare time to reach a person, repeat contacts and how often patients have to tell their story again. Include people who leave before getting help.',
     change:
-      'If the team has no reliable update to act on, investigate the partner connection first.',
+      'If the nurse has the request but still needs an update from the pharmacy, I’d investigate that exchange before investing in another channel.',
   },
   {
     id: 'integration',
     title: 'Partner connectivity',
     headline: 'When would a shared connection be worth building?',
     signal:
-      'The same partner update is late or missing in several programs, and manual reconciliation is delaying support.',
+      'If several programs are missing the same partner update, I’d check whether matching records by hand is delaying patient support.',
     choice:
       'I’d test a shared event definition and acknowledgment with one partner. Digital Technology could assess existing interfaces before considering a new service.',
     reach:
@@ -218,7 +230,7 @@ export const investments = [
     title: 'Renewal support',
     headline: 'Could earlier review prevent avoidable gaps?',
     signal:
-      'Patients report interruptions around reauthorization, and practices often learn about missing documents too late.',
+      'If patients report gaps around reauthorization, I’d check when practices first hear about missing documents.',
     choice:
       'I’d test an upcoming-renewal list with access specialists and practices. Confirm the next review date before offering a reminder.',
     reach:
@@ -229,6 +241,23 @@ export const investments = [
       'Compare renewal completion before expiry and access-related interruptions. Track queue use, unwanted contacts and staff time.',
     change:
       'If cases open on time but decisions still run late, work with Market Access to identify the constraint.',
+  },
+  {
+    id: 'launch',
+    title: 'Launch readiness',
+    headline: 'What should argenx own across programs?',
+    signal:
+      'I’d compare two launches to find work that both teams built from scratch. Scheduling an education session is one place to look.',
+    choice:
+      'I’d ask argenx to define how teams book, confirm and follow up on a session. Partners could deliver it, and each patient community could help shape the content.',
+    reach:
+      'A second program could reuse scheduling and reporting while choosing its own educators, languages and session formats.',
+    effort:
+      'Compare ongoing maintenance and partner fees with the cost of building locally. Confirm who handles support and changes after launch.',
+    proof:
+      'Measure the time from approval to the first available session. Ask patients whether they could attend and got the help they needed.',
+    change:
+      'If adapting the shared service takes longer than setting up a local one, I’d narrow what the programs share.',
   },
 ]
 

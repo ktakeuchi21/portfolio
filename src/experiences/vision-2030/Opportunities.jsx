@@ -5,7 +5,7 @@ import { FileText, ClipboardCheck, LockKeyhole, Plus, Minus, ArrowRight } from '
 import { Refs, Heading, Group, Rail, Block, Link, useStudy, pick } from './ui'
 import { themes, handoffs } from './opportunityThemes'
 
-const sections = [
+const tourSections = [
   ['map', 'Portfolio map'],
   ['portfolio', 'Seven capabilities'],
   ['orchestration', 'Orchestration'],
@@ -13,8 +13,17 @@ const sections = [
   ['model', 'Growth model'],
   ['impact', 'Measuring impact'],
 ]
+const sections = [
+  ['map', 'Strategic opportunities'],
+  ['portfolio', 'Digital capabilities'],
+  ['priorities', 'Investment priorities'],
+  ['orchestration', 'Orchestration'],
+  ['model', 'Growth model'],
+  ['impact', 'Measuring impact'],
+]
 const themeLinks = themes.map(({ id, title }) => [id, title])
-const handoffLinks = handoffs.map(({ id, title }) => [id, title])
+const examples = ['delay', 'renewal', 'friday'].map((id) => handoffs.find((h) => h.id === id))
+const handoffLinks = examples.map(({ id, title }) => [id, title])
 function Portfolio({ parts }) {
   const deep = ['ai', 'scale'].includes(parts[1])
   const active = parts[1] === 'ai' ? 'capacity' : parts[1] === 'scale' ? 'expand' : parts[2]
@@ -69,15 +78,16 @@ function Portfolio({ parts }) {
 }
 
 function Orchestration({ id }) {
-  const example = handoffs.find((item) => item.id === id) ?? handoffs[0]
+  const example = examples.find((item) => item.id === id) ?? examples[0]
   const stages = [example.source, example.exchange, example.action]
   return (
     <section className="orchestration" data-focus="orchestration">
       <div className="handoff-intro">
-        <p className="experience">Could an orchestration layer help across programs?</p>
+        <h2 className="experience">When would a shared orchestration layer help?</h2>
         <p className="approach">
-          I’d explore whether a shared service could connect existing systems, route work to the
-          right person and see where follow-up breaks down.
+          If several programs lose track of the same partner updates, I’d first check what the
+          hub and CRM already handle. A shared service could fill gaps by routing updates to the
+          right team and flagging delays.
         </p>
       </div>
       <Group
@@ -111,8 +121,8 @@ function Orchestration({ id }) {
       <section className="architecture">
         <h2>How a shared layer could work</h2>
         <p>
-          Keep each team in its existing tools. I’d check which of these jobs the hub and CRM
-          can already do before considering another service.
+          Teams could keep their existing tools. I’d agree with partners on which updates they
+          own, what each one means and how to handle exceptions.
         </p>
         <dl>
           {[
@@ -466,6 +476,10 @@ const impact = [
 function Impact() {
   return (
     <>
+      <p className="growth-lead">
+        I’d look for shorter waits, fewer interruptions in treatment and faster launches. If
+        reports arrive sooner but patients wait just as long, I’d revisit the investment.
+      </p>
       <section className="impact" data-focus="measures">
         {impact.map(([t, q, ...data]) => (
           <article key={t}>
@@ -479,7 +493,6 @@ function Impact() {
           </article>
         ))}
       </section>
-      <Closing />
     </>
   )
 }
@@ -493,7 +506,7 @@ export function Opportunities({ parts }) {
       <Heading
         number="03"
         title="Opportunities for 2030"
-        items={sections}
+        items={tour ? tourSections : sections}
         page="opportunities"
         active={tab}
       />
@@ -504,7 +517,10 @@ export function Opportunities({ parts }) {
       ) : tour && parts[1] === 'scale' ? (
         <Explorer parts={parts} />
       ) : tab === 'map' ? (
-        <CapabilityMap id={parts[2]} />
+        <>
+          <PortfolioOutlook />
+          <CapabilityMap id={parts[2]} />
+        </>
       ) : tab === 'portfolio' ? (
         <Portfolio parts={parts} />
       ) : tab === 'orchestration' ? (

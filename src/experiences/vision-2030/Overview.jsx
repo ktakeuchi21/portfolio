@@ -2,21 +2,22 @@ import React from 'react'
 import { ArrowRight, Play } from 'lucide-react'
 import { Refs, Link, useStudy } from './ui'
 import { duration } from './Player'
+import { Closing } from './PortfolioOutlook'
 const items = [
   [
     'ecosystem',
     'The VYVGART ecosystem',
-    'Meet the people, partners and digital services involved in patient support.',
+    'How do support teams, partners and technology help people get started with VYVGART?',
   ],
   [
     'challenges',
     'Barriers to growth',
-    'Where could higher volume, more partners and new launches put pressure on patient support?',
+    'Could more referrals mean longer waits? How much would each new program have to rebuild?',
   ],
   [
     'opportunities',
     'Opportunities for 2030',
-    'What could help patients get support sooner and give each new program a head start?',
+    'Which investments could help patients today and make the next launch easier?',
   ],
 ]
 function Vision() {
@@ -124,7 +125,7 @@ function Vision() {
   )
 }
 export function Overview() {
-  const { start } = useStudy()
+  const { start, tour } = useStudy()
   return (
     <>
       <section className="hero">
@@ -132,14 +133,29 @@ export function Overview() {
           <div className="eyebrow">
             U.S. patient experience <span> / </span> Digital strategy
           </div>
-          <h1>
-            How can argenx scale patient support to <em>50,000 patients by 2030?</em>
-          </h1>
-          <p>
-            I started with VYVGART in the U.S. to understand how patients get help today, where
-            growth could strain support and which digital investments could serve more than one
-            therapy.
-          </p>
+          {tour ? (
+            <>
+              <h1>
+                How can argenx scale patient support to <em>50,000 patients by 2030?</em>
+              </h1>
+              <p>
+                I started with VYVGART in the U.S. to understand how patients get help today,
+                where growth could strain support and which digital investments could serve more
+                than one therapy.
+              </p>
+            </>
+          ) : (
+            <>
+              <h1>
+                How can argenx keep patient support <em>personal as it grows?</em>
+              </h1>
+              <p>
+                By 2030, argenx aims to treat 50,000 patients worldwide. I looked at how
+                patients get help with VYVGART in the U.S., where growth could strain support
+                and what future programs could reuse.
+              </p>
+            </>
+          )}
           <div className="actions">
             <button type="button" className="primary" onClick={() => start(0)}>
               <Play aria-hidden="true" fill="currentColor" /> Watch the overview
@@ -161,6 +177,7 @@ export function Overview() {
           </Link>
         ))}
       </nav>
+      {!tour && <Closing />}
     </>
   )
 }

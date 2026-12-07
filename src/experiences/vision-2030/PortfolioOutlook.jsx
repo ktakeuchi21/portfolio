@@ -106,7 +106,13 @@ export function Closing() {
         {(!tour || !finalLine) && (
           <div className="experience-copy enter">
             <Heading>What I’d bring to argenx</Heading>
-            {(!tour || cue?.fit) && <p className="fit-statement">{fitStatement}</p>}
+            {cue?.fit && <p className="fit-statement">{fitStatement}</p>}
+            {!tour && (
+              <p className="fit-statement">
+                I’ve worked on patient access with health plans, care teams and pharma
+                companies.
+              </p>
+            )}
             {!cue?.fit && (
               <dl className="experience-list enter">
                 {experience.map(([key, label, detail]) => (
@@ -123,7 +129,7 @@ export function Closing() {
             )}
           </div>
         )}
-        {(!tour || finalLine) && (
+        {tour && finalLine && (
           <div className="closing-thought enter">
             {tour && <h1 className="growth-sr">Why this role</h1>}
             <p>What excites me is keeping support personal as argenx grows.</p>

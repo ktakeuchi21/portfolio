@@ -2,30 +2,36 @@ import React, { useState } from 'react'
 import { ArrowRight, ChevronRight } from 'lucide-react'
 import { useStudy, Group, Refs, Link } from './ui'
 import { vendorText } from './VendorText'
-import { barriers, objectives, investments, cohort, baseCase } from './portfolioData'
+import { barriers, pressures, objectives, investments, cohort, baseCase } from './portfolioData'
 import { themes } from './opportunityThemes'
 import { currentCue } from './cues'
 
 const labels = (list) => list.map(({ id, title }) => [id, title])
 const select = (items, id) => items.find((item) => item.id === id) ?? items[0]
-const barrierGroups = [...new Set(barriers.map((b) => b.group))]
+// The filmed view retains the original grouping and row positions for the timed highlights.
+const filmedGroups = [...new Set(barriers.map((b) => b.group))].map((question) => ({
+  question,
+  risks: barriers.filter((b) => b.group === question).map((b) => b.id),
+}))
+const byRisk = new Map(barriers.map((b) => [b.id, b]))
 export function Barriers({ id }) {
   const { tour } = useStudy()
   const barrier = select(barriers, currentCue(tour)?.barrier ?? id)
+  const GroupTitle = tour ? 'h3' : 'h2'
   return (
     <section className="barrier-study" data-focus="barriers">
       <p className="growth-lead">
-        Supporting more patients across more indications could put pressure on staffing, partner
-        coordination and the quality of each interaction. These are the risks I’d investigate
+        More referrals could mean longer waits for a person to help. Rebuilding the same
+        technology for each indication could slow the next launch. I’d investigate both risks
         with U.S. teams. <Refs ids="vision role" />
       </p>
       <div className="risk-grid">
         <nav aria-label="Possible barriers to growth" className="risk-list">
-          {barrierGroups.map((group) => (
-            <div key={group}>
-              <h3>{group}</h3>
-              {barriers
-                .filter((b) => b.group === group)
+          {(tour ? filmedGroups : pressures).map(({ question, risks }) => (
+            <div key={question}>
+              <GroupTitle>{question}</GroupTitle>
+              {risks
+                .map((key) => byRisk.get(key))
                 .map((b) => (
                   <Link
                     key={b.id}
@@ -41,9 +47,16 @@ export function Barriers({ id }) {
           ))}
         </nav>
         <article key={barrier.id} className="risk-detail enter">
-          <h2>{barrier.question}</h2>
+          <h2>
+            {!tour && barrier.id === 'capacity'
+              ? 'Where does the team’s time go?'
+              : barrier.question}
+          </h2>
           <p className="risk-context">
-            {barrier.known} <Refs ids={barrier.refs} />
+            {!tour && barrier.id === 'capacity'
+              ? 'Nurse Case Managers work with patients and access specialists work with practices. I’d look at how much time each team spends tracking down updates.'
+              : barrier.known}{' '}
+            <Refs ids={barrier.refs} />
           </p>
           <div className="risk-stakes">
             <h3>What could change at scale</h3>
@@ -96,17 +109,14 @@ function Links({ goal }) {
 }
 export function CapabilityMap({ id }) {
   const { tour } = useStudy()
-  const goal = select(objectives, currentCue(tour)?.goal ?? id ?? 'start')
+  const goal = select(objectives, currentCue(tour)?.goal ?? id)
   return (
     <section className="portfolio-map" data-focus="growthMap">
-      <p className="growth-lead">
-        Choose a goal to see which U.S. services could work together and how I’d measure
-        progress.
-      </p>
+      <h2 className="map-title">What would each goal take?</h2>
       <div className="cap-system">
         <div className="map-flow">
-          <h3 className="goal-label">Four goals</h3>
-          <h3 className="cap-label">Seven digital capabilities</h3>
+          <h3 className="goal-label">Patient and program goals</h3>
+          <h3 className="cap-label">Digital capabilities</h3>
           <nav className="goal-choice" aria-label="Portfolio goals">
             {objectives.map((g) => (
               <Link
@@ -139,7 +149,7 @@ export function CapabilityMap({ id }) {
             <p className="goal-bet">{goal.bet}</p>
             <dl>
               <div className="goal-systems">
-                <dt>Existing touchpoints to check</dt>
+                <dt>Where I’d start</dt>
                 <dd>
                   {vendorText(goal.tools)} <Refs ids={goal.refs} />
                 </dd>
@@ -157,8 +167,8 @@ export function CapabilityMap({ id }) {
         <p>{goal.problem}</p>
       </div>
       <p className="note">
-        These connections show where I’d explore investment. Public sources identify the tools
-        and services. Their internal data flows need confirmation.
+        The lines show which capabilities could support each goal. I’d confirm how the existing
+        services share information with the teams that use them.
       </p>
     </section>
   )
@@ -186,10 +196,15 @@ export function Priorities({ id }) {
   const item = select(investments, currentCue(tour)?.priority ?? id)
   return (
     <section className="priorities" data-focus="priorities">
-      <p className="growth-lead">
-        When a patient misses a promised call, I’d ask what kept the team from acting. The
-        answer could change where I’d invest.
-      </p>
+      <div className="handoff-intro">
+        <h2 className="experience">
+          Which investment would help patients now and make the next launch easier?
+        </h2>
+        <p className="approach">
+          I’d start with access. If patients get help sooner, I’d look for a second program that
+          could reuse the change.
+        </p>
+      </div>
       <Group
         prefix="opportunities/priorities"
         items={labels(investments)}
@@ -228,11 +243,10 @@ export function Priorities({ id }) {
           ))}
         </ol>
         <p className="growth-ownership">
-          <strong>Who makes the call?</strong> I’d own the digital roadmap, priorities and
-          adoption measures. Patient Experience and Patient Services would own service design
-          and operations. Digital Technology would own architecture and delivery. I’d take major
-          funding or staffing trade-offs to leadership with evidence from each team.{' '}
-          <Refs ids="role role2" />
+          <strong>Who decides what to share?</strong> I’d bring patient and partner feedback to
+          Patient Services, check feasibility with Digital Technology and agree on outcomes with
+          Analytics. Before recommending a shared investment, I’d ask the next program what it
+          could adopt and what it would need to change. <Refs ids="role role2" />
         </p>
       </div>
     </section>
@@ -252,7 +266,7 @@ function difference(n) {
 }
 export function GrowthModel() {
   const { tour } = useStudy()
-  const [inputs, update] = useState(baseCase)
+  const [inputs, update] = useState(() => ({ ...baseCase, start: 75 }))
   const values = tour
     ? { ...baseCase, start: currentCue(tour)?.startRate ?? baseCase.start }
     : inputs
@@ -266,11 +280,46 @@ export function GrowthModel() {
   ]
   return (
     <section className="growth-model" data-focus="model">
-      <h2>What could a higher start rate mean?</h2>
+      <h2>If more patients start, can support teams keep up?</h2>
       <p className="model-assumptions">
-        This example follows one group of U.S. referrals. All rates and workloads are
-        assumptions. The global goal covers every market and therapy.
+        Imagine 1,000 U.S. referrals. At a 70% start rate, 700 patients start treatment. If 80%
+        continue, 560 are still on treatment six months later. That’s the baseline for this
+        example.
       </p>
+      <div className="cohort-comparison" aria-live="polite" aria-atomic="true">
+        <p className="model-change">
+          {delta ? (
+            <>
+              <b>
+                {difference(delta)} {Math.abs(delta) === 1 ? 'patient' : 'patients'}
+              </b>{' '}
+              on treatment at six months
+            </>
+          ) : (
+            <>
+              An unchanged total of <b>{fmt(initial.retained)} patients</b> on treatment at six
+              months
+            </>
+          )}
+          {newStarts ? (
+            <>
+              {' '}
+              and{' '}
+              <b>
+                {difference(newStarts)} {Math.abs(newStarts) === 1 ? 'hour' : 'hours'}
+              </b>{' '}
+              of first-month follow-up.
+            </>
+          ) : (
+            ' with no change in first-month follow-up hours.'
+          )}
+        </p>
+        <p className="workload">
+          With {fmt(values.referrals)} referrals and a {values.start}% start rate, intake takes{' '}
+          <b>{fmt(hours)} hours</b>. At one hour per new patient, follow-up takes{' '}
+          <b>{fmt(started)} hours</b>.
+        </p>
+      </div>
       <div className="model-grid">
         <fieldset className="model-inputs">
           <legend>Assumptions</legend>
@@ -311,28 +360,6 @@ export function GrowthModel() {
               </div>
             ))}
           </figure>
-          <div className="cohort-comparison" aria-live="polite" aria-atomic="true">
-            <p className="model-change">
-              {delta ? (
-                <>
-                  <b>
-                    {difference(delta)} {Math.abs(delta) === 1 ? 'patient' : 'patients'}
-                  </b>{' '}
-                  on treatment at six months compared with the original 560.
-                </>
-              ) : (
-                <>
-                  The six-month count matches the baseline of <b>560 patients</b>.
-                  {values === baseCase && ' Try a 75% start rate.'}
-                </>
-              )}
-            </p>
-            <p className="workload">
-              Intake takes <b>{fmt(hours)} hours</b>. At one hour of follow-up per starter, the
-              team would need <b>{fmt(started)} hours</b> for follow-up
-              {newStarts ? ', ' + difference(newStarts) + ' than before' : ''}.
-            </p>
-          </div>
         </div>
       </div>
       <details className="model-method">

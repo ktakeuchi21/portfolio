@@ -21,6 +21,12 @@ const pages = {
   opportunities: Opportunities,
   sources: Sources,
 }
+const landingSection = {
+  ecosystem: 'map',
+  challenges: 'barriers',
+  opportunities: 'map',
+  sources: 'evidence',
+}
 const old = {
   journey: 'ecosystem/journey',
   decisions: 'challenges',
@@ -70,7 +76,8 @@ function App() {
     if (location.hash !== '#' + to) history.pushState(null, '', '#' + to)
     reset()
     setRoute(to)
-    if (tour || to === route) window.scrollTo({ top: 0, behavior: 'instant' })
+    if (tour || !to.includes('/') || (to === route && !parts[2]))
+      window.scrollTo({ top: 0, behavior: 'instant' })
   }
   useEffect(() => {
     const follow = () => {
@@ -93,20 +100,27 @@ function App() {
   useLayoutEffect(() => {
     if (tour) return
     const [last, sub] = prev.current.split('/')
+    const sameSection = (sub ?? landingSection[last]) === (section ?? landingSection[page])
+    const mapGoal = page === 'opportunities' && section === 'map' && parts[2]
     document.title =
       (page === 'overview'
-        ? 'How can argenx scale patient support to 50,000 patients by 2030?'
+        ? 'How can argenx keep patient support personal as it grows?'
         : acts.find((t) => t[0] === page)[1] + ' · argenx') + ' · Kai Takeuchi'
     if (last !== page) {
       window.scrollTo({ top: 0, behavior: 'instant' })
       document.querySelector('main')?.focus({ preventScroll: true })
     } else if (
-      section !== sub &&
+      !sameSection &&
       scrollY > 120 &&
       !(['ai', 'scale'].includes(section) && sub === 'portfolio')
     )
       window.scrollTo({ top: 0, behavior: 'instant' })
-    let sel =
+    if (mapGoal && (last !== page || !sameSection)) {
+      document
+        .querySelector('.portfolio-map')
+        ?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    }
+    const sel =
       page === 'ecosystem' && section === 'map'
         ? '.inspector'
         : page === 'challenges' && section === 'barriers'
@@ -114,7 +128,7 @@ function App() {
           : page === 'opportunities' && section === 'priorities'
             ? '.priority-case'
             : page === 'opportunities' && section === 'map'
-              ? '.cap-rail'
+              ? '.goal-story'
               : section === 'assets' || section === 'technology'
                 ? '.entry'
                 : section === 'cases'
@@ -127,8 +141,9 @@ function App() {
     if (
       sel &&
       last === page &&
-      (section === sub || (!sub && (section === 'map' || section === 'barriers'))) &&
+      sameSection &&
       parts[2] &&
+      !(page === 'ecosystem' && section === 'map' && parts[2] === 'technology' && !parts[3]) &&
       innerWidth < 851 &&
       prev.current !== route
     ) {

@@ -268,31 +268,52 @@ const platformUses = [
     'Patients',
     'Enroll in support online and log treatments in the app.',
     ['jotform', 'medisafe'],
+    'Jotform powers online enrollment. Patients can log treatments in the My VYVGART App from Medisafe.',
+    'patient gapp',
   ],
   [
     'Practices',
     'Start enrollment and request prior authorization.',
     ['practice', 'covermymeds'],
+    'Practice staff can enroll patients through MyPathEnroll and request prior authorization through CoverMyMeds.',
+    'portal pa',
   ],
   [
     'Field and support teams',
     'Work with practices and follow up with patients.',
     ['veeva', 'salesforce'],
+    'Field teams use Veeva CRM to work with practices. Salesforce Health Cloud supports patient engagement.',
+    'veeva healthLead',
   ],
 ]
 
 function PlatformOverview({ current }) {
+  const { tour } = useStudy()
   return (
     <div className="platform-uses">
       <h2>Who uses these tools?</h2>
       <dl>
-        {platformUses.map(([role, use, ids]) => (
+        {platformUses.map(([role, use, ids, example, refs]) => (
           <div key={role} aria-current={ids.includes(current) ? 'step' : undefined}>
             <dt>{role}</dt>
-            <dd>{use}</dd>
+            <dd>
+              {tour ? (
+                use
+              ) : (
+                <>
+                  {vendorText(example)} <Refs ids={refs} />
+                </>
+              )}
+            </dd>
           </div>
         ))}
       </dl>
+      {!tour && (
+        <p className="note">
+          Public sources identify the tools. I’d verify which updates teams can share and when
+          patients need to give permission.
+        </p>
+      )}
     </div>
   )
 }
@@ -300,7 +321,7 @@ function PlatformOverview({ current }) {
 function NetworkView({ id, tech }) {
   const { tour } = useStudy()
   const cue = currentCue(tour)
-  const guidedPlatforms = tech && !!tour
+  const showRoles = tech && (!!tour || !id)
   if (cue?.node) id = cue.node
   const nodes = tech
     ? stack.map((t, i) => [
@@ -334,9 +355,7 @@ function NetworkView({ id, tech }) {
             ['people', 'People & services'],
             ['technology', 'Platforms'],
           ]}
-          prefix={(v) =>
-            'ecosystem/map/' + (v === 'technology' ? 'technology/salesforce' : 'path')
-          }
+          prefix={(v) => 'ecosystem/map/' + (v === 'technology' ? 'technology' : 'path')}
           value={tech ? 'technology' : 'people'}
         />
         <span>
@@ -379,9 +398,7 @@ function NetworkView({ id, tech }) {
                     <Link
                       to={base + k}
                       data-node={k}
-                      aria-current={
-                        (guidedPlatforms ? cue?.node : key) === k ? 'true' : undefined
-                      }
+                      aria-current={(showRoles ? cue?.node : key) === k ? 'true' : undefined}
                       className={'node ' + (related.has(i * 3 + j) ? 'related' : '')}
                     >
                       {!startsWithVendor(title) && <I />}
@@ -405,7 +422,7 @@ function NetworkView({ id, tech }) {
           ))}
         </div>
         <aside className="inspector" data-focus="inspector" aria-live="polite">
-          {guidedPlatforms ? (
+          {showRoles ? (
             <PlatformOverview current={cue?.node} />
           ) : (
             <div key={key} className="enter">
@@ -650,13 +667,22 @@ export function Library({ isTech, id, slide, base }) {
     Object.values(t).join(' ').toLowerCase().includes(q.toLowerCase().trim()),
   )
   const entry = match.find((t) => t.id === (id || (isTech ? 'salesforce' : 'app'))) || match[0]
+  const showRoles = !tour && base === 'ecosystem/technology' && !id && !q.trim()
   return (
     <>
       <Finder
         q={q}
         set={setQ}
         count={match.length}
-        label={isTech ? 'Search platforms or evidence' : 'Search assets, roles or stages'}
+        label={
+          tour
+            ? isTech
+              ? 'Search platforms or evidence'
+              : 'Search assets, roles or stages'
+            : isTech
+              ? 'Search platforms'
+              : 'Search assets'
+        }
       />
       {entry && (
         <div className="library">
@@ -665,78 +691,84 @@ export function Library({ isTech, id, slide, base }) {
               <Link
                 key={t.id}
                 to={base + '/' + t.id}
-                aria-current={entry.id === t.id ? 'true' : undefined}
+                aria-current={!showRoles && entry.id === t.id ? 'true' : undefined}
               >
                 {label(t.name)}
                 <small>{isTech ? t.area : t.stage}</small>
               </Link>
             ))}
           </nav>
-          <article
-            className="entry enter"
-            key={entry.id}
-            data-focus={isTech ? 'tech' : 'asset'}
-          >
-            <small>
-              {isTech
-                ? entry.area
-                : entry.level === 'Unknown'
-                  ? 'Open question'
-                  : entry.level === 'Inferred'
-                    ? entry.who
-                    : entry.who + ' · ' + entry.stage}
-            </small>
-            <h2>{label(entry.name)}</h2>
-            {isTech ? (
-              <>
-                <p>
-                  {label(entry.finding)} <Refs ids={entry.refs} />
-                </p>
-                {entry.questions && base === 'ecosystem/technology' ? (
-                  <div className="before-call">
-                    {entry.questions.map(([title, question]) => (
-                      <Block key={title} title={title}>
-                        <p>{label(question)}</p>
+          {showRoles ? (
+            <article className="entry role-summary">
+              <PlatformOverview />
+            </article>
+          ) : (
+            <article
+              className="entry enter"
+              key={entry.id}
+              data-focus={isTech ? 'tech' : 'asset'}
+            >
+              <small>
+                {isTech
+                  ? entry.area
+                  : entry.level === 'Unknown'
+                    ? 'Open question'
+                    : entry.level === 'Inferred'
+                      ? entry.who
+                      : entry.who + ' · ' + entry.stage}
+              </small>
+              <h2>{label(entry.name)}</h2>
+              {isTech ? (
+                <>
+                  <p>
+                    {label(entry.finding)} <Refs ids={entry.refs} />
+                  </p>
+                  {entry.questions && base === 'ecosystem/technology' ? (
+                    <div className="before-call">
+                      {entry.questions.map(([title, question]) => (
+                        <Block key={title} title={title}>
+                          <p>{label(question)}</p>
+                        </Block>
+                      ))}
+                    </div>
+                  ) : (
+                    <>
+                      <Block title="Public evidence">
+                        <p>{label(entry.evidence)}</p>
                       </Block>
-                    ))}
-                  </div>
-                ) : (
-                  <>
-                    <Block title="Public evidence">
-                      <p>{label(entry.evidence)}</p>
-                    </Block>
-                    <Block
-                      title={entry.limit.endsWith('?') ? 'What I’d ask' : 'What remains open'}
-                    >
-                      <p>{label(entry.limit)}</p>
-                    </Block>
-                  </>
-                )}
-              </>
-            ) : (
-              <>
-                <p>
-                  {label(entry.desc)} <Refs ids={entry.refs} />
-                </p>
-                {entry.images.length > 0 && <Gallery entry={entry} slide={slide} />}
-                <dl className="pairs">
-                  <div>
-                    <dt>Information in</dt>
-                    <dd>{label(entry.input)}</dd>
-                  </div>
-                  <div>
-                    <dt>What comes out</dt>
-                    <dd>{label(entry.output)}</dd>
-                  </div>
-                </dl>
-                <p className="question">
-                  {tour?.id === 0 && entry.id === 'app'
-                    ? 'Could a patient log a treatment and pick up the conversation with a nurse without repeating themselves?'
-                    : label(entry.q)}
-                </p>
-              </>
-            )}
-          </article>
+                      <Block
+                        title={entry.limit.endsWith('?') ? 'What I’d ask' : 'What remains open'}
+                      >
+                        <p>{label(entry.limit)}</p>
+                      </Block>
+                    </>
+                  )}
+                </>
+              ) : (
+                <>
+                  <p>
+                    {label(entry.desc)} <Refs ids={entry.refs} />
+                  </p>
+                  {entry.images.length > 0 && <Gallery entry={entry} slide={slide} />}
+                  <dl className="pairs">
+                    <div>
+                      <dt>Information in</dt>
+                      <dd>{label(entry.input)}</dd>
+                    </div>
+                    <div>
+                      <dt>What comes out</dt>
+                      <dd>{label(entry.output)}</dd>
+                    </div>
+                  </dl>
+                  <p className="question">
+                    {tour?.id === 0 && entry.id === 'app'
+                      ? 'Could a patient log a treatment and pick up the conversation with a nurse without repeating themselves?'
+                      : label(entry.q)}
+                  </p>
+                </>
+              )}
+            </article>
+          )}
         </div>
       )}
     </>
@@ -755,6 +787,12 @@ export function Ecosystem({ parts }) {
         page="ecosystem"
         active={section}
       />
+      {!tour && section === 'map' && (
+        <p className="growth-lead ecosystem-lead">
+          A patient can turn to a nurse, a practice or a pharmacy for help. What happens when
+          more patients need answers and new programs need the same services?
+        </p>
+      )}
       {section === 'map' ? (
         <NetworkView
           id={parts[2] === 'technology' ? parts[3] : parts[2]}
