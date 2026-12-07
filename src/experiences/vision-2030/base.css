@@ -1,0 +1,116 @@
+@font-face {
+  font-family: Instrument;
+  src: url('@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2')
+    format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Inria;
+  src: url('@fontsource/inria-serif/files/inria-serif-latin-400-italic.woff2') format('woff2');
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: Inria;
+  src: url('@fontsource/inria-serif/files/inria-serif-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  --ink: #062936;
+  --deep: #004f45;
+  --teal: #006d5c;
+  --blue: #007d82;
+  --bright: #009586;
+  --fog: #ecf9f5;
+  --pale: #f4faf8;
+  --muted: #48616b;
+  --line: #c2d1d2;
+  --light: #dce6e4;
+  --gold: #d99619;
+  --white: #fff;
+  --serif: Inria, Georgia, serif;
+  --gutter: clamp(25px, 3.8vw, 70px);
+  font-family: Instrument, Arial, sans-serif;
+  color: var(--ink);
+  background: #fff;
+  font-size: clamp(16px, 1.2vw, 18px);
+  line-height: 1.52;
+  letter-spacing: -0.011em;
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
+  accent-color: var(--teal);
+  caret-color: var(--teal);
+  scrollbar-color: #91b7ae #f4f8f7;
+  -webkit-font-smoothing: antialiased;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+.site-footer {
+  width: 100%;
+  max-width: 1770px;
+  margin: clamp(52px, 6vw, 94px) auto 0;
+  padding: 0 var(--gutter) 28px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.footer-main,
+.footer-main nav,
+.footer-main a {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.footer-main {
+  border-top: 1px solid var(--line);
+  padding-top: 30px;
+  gap: 16px 32px;
+}
+.footer-main > div {
+  margin-right: auto;
+}
+.footer-main nav {
+  gap: 10px 24px;
+}
+.footer-main a {
+  gap: 3px;
+  min-height: 28px;
+}
+.footer-main svg {
+  width: 15px;
+  height: 15px;
+}
+.footer-name {
+  color: var(--ink);
+  font-size: 1.07rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+.footer-main a:hover {
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.footer-meta {
+  margin-top: 24px;
+  font-size: 0.75rem;
+}
+@media (max-width: 760px) {
+  .footer-main {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+@media print {
+  .site-footer {
+    display: none;
+  }
+}

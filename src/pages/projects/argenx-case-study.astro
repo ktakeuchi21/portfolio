@@ -1,13 +1,15 @@
 ---
+import Footer from '../../components/Footer.astro';
 import { profile, withBase } from '../../lib/site';
-import '../../experiences/first-dose/style.css';
-import '../../experiences/first-dose/pilot.css';
-import '../../experiences/first-dose/technology.css';
+import '../../experiences/vision-2030/base.css';
+import '../../experiences/vision-2030/style.css';
+import '../../experiences/vision-2030/growth.css';
+
 
 // Deliberately outside the projects collection. Only people with the link should see the case.
-const heading = 'How can we make starting treatment easier?';
+const heading = 'How can argenx scale patient support to 50,000 patients by 2030?';
 const title = heading + ' · ' + profile.name;
-const description = 'An independent case study by Kai Takeuchi on the first dose of VYVGART Hytrulo, the pharmacy report and a call a patient could skip.';
+const description = 'Kai Takeuchi explores the U.S. VYVGART experience, potential barriers to growth and digital investments that could support the global ambition of 50,000 patients by 2030.';
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const image = new URL(withBase('/images/social-preview-studio.png'), Astro.site ?? Astro.url.origin);
 const imageAlt = profile.name + ', ' + profile.positioning + ', beside a photo of a stairway along a mountain ridge.';
@@ -41,23 +43,41 @@ const imageAlt = profile.name + ', ' + profile.positioning + ', beside a photo o
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
   </head>
   <body>
-    <div id="root" data-projects={withBase('/projects/')}>
+    <div id="root">
       <!-- A readable case summary remains available when scripts cannot run. -->
       <main id="main" class="reading" tabindex="-1">
         <a href={withBase('/projects/')} class="textlink">← {profile.name} · Projects</a>
         <h1>{heading}</h1>
-        <p>In this example, a patient starts VYVGART Hytrulo on day 12. The pharmacy records it on day 13. The argenx support team finds out on day 15. Could a faster update spare the patient a repeat call?</p>
-        <h2>Trace 50 referrals</h2>
-        <p>I’d compare the patient’s account with the pharmacy and support records. If reports already arrive on time, I’d focus on the access problem patients say cost them the most time.</p>
-        <h2>Test one follow-up rule</h2>
-        <p>When the same first-dose report arrives twice, record one start and cancel the extra call. Keep the coverage review open with the same owner and deadline.</p>
-        <h2>Decide whether to expand</h2>
-        <p>Ask patients if they had to repeat themselves. Check for missed follow-ups and extra work for nurses before testing with a second team.</p>
-        <p class="muted">An independent case study by Kai Takeuchi. The dates illustrate a possible patient journey.</p>
+        <p>By 2030, argenx aims to have 50,000 patients on treatment worldwide. I started with VYVGART in the U.S. to understand how support could grow across indications.</p>
+        <h2>The VYVGART ecosystem</h2>
+        <p>My VYVGART Path connects patients with a Nurse Case Manager. Access Managers and Field Access Specialists work with practices on coverage. Pharmacies and treatment sites each handle parts of the journey.</p>
+        <h2>Barriers to growth</h2>
+        <p>I’d examine pressure on staffing, access and affordability, gaps between partner systems, delays in reporting, repeated launch work, fragmented support, coverage renewals and staff adoption.</p>
+        <h2>Opportunities for 2030</h2>
+        <p>Patients could move between the app, website and phone without starting over. Connecting enrollment, coverage and pharmacy updates could help teams see delays and prevent gaps in treatment. New programs could reuse those connections and tailor education to each patient community.</p>
+        <p>I’d look for shorter waits, fewer interruptions in treatment and faster launches.</p>
+        <h2>What I’d bring to argenx</h2>
+        <p>I’d be a strong fit for this role because I’ve worked on patient access with health plans, care teams, and pharma companies.</p>
+        <dl>
+          <div><dt>0–1 product development</dt><dd>Founded Optum Match and advised teams building new products at UnitedHealth Group.</dd></div>
+          <div><dt>Enterprise scale</dt><dd>Scaled digital acquisition for UnitedHealthcare’s ACA business, which covers 1M+ members.</dd></div>
+          <div><dt>Care delivery</dt><dd>Built tools for the daily work of clinicians and staff in practices and health systems.</dd></div>
+          <div><dt>Pharma patient services</dt><dd>Building an AI orchestration layer at Syneos Health to coordinate patient support across partners.</dd></div>
+          <div><dt>AI leadership</dt><dd>Coaching 30 product managers to build with Codex and make AI part of their daily work.</dd></div>
+        </dl>
+        <p>What excites me is keeping support personal as argenx grows.</p>
+        <h2 id="sources/method">Scope and method</h2>
+        <p>This independent study uses public patient guides, enrollment forms, app walkthroughs and job descriptions. Its examples raise questions about internal workflows. The interactive maps and narrated tours require JavaScript.</p>
       </main>
     </div>
+    <Footer>
+      <nav aria-label="Case study and portfolio">
+        <a href="#sources/method">Scope and method</a>
+        <a href={withBase('/projects/')}>All projects</a>
+      </nav>
+    </Footer>
     <script>
-      import '../../experiences/first-dose/main.jsx';
+      import '../../experiences/vision-2030/main.jsx';
     </script>
   </body>
 </html>
@@ -66,5 +86,4 @@ const imageAlt = profile.name + ', ' + profile.positioning + ', beside a photo o
   .reading { max-width: 43rem; margin: 0 auto; padding: clamp(1.25rem, 5vw, 3rem); }
   .reading h1 { font-size: clamp(2.3rem, 5vw, 4rem); margin: 2rem 0 1rem; text-wrap: balance; }
   .reading h2 { font-size: 1.4rem; margin: 1.5rem 0 .5rem; }
-  .reading .muted { margin-top: 2rem; font-size: .9rem; }
 </style>
