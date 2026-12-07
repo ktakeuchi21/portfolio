@@ -55,7 +55,7 @@ npm run preview
 
 `npm run verify:content` temporarily adds entries in both project categories and employer Work, proves that they generate cards and detail routes, then removes them and restores the normal build. Use it when changing the content infrastructure, not for ordinary copy edits. Avoid running content builds alongside the development server: Astro shares its content cache. Use the production preview after validation to inspect the final catalog.
 
-Routes include `/`, `/work/`, `/projects/`, `/about/`, `/404.html`, the nine case studies listed above, and `/project-notes/briefing-room/evaluation/`. The résumé route is intentionally absent.
+Routes include `/`, `/work/`, `/projects/`, `/about/`, `/404.html`, the nine case studies listed above, and `/project-notes/briefing-room/evaluation/`. Pathway’s case study lives at `/project-notes/pathway/`; `/projects/pathway/` is reserved for its interactive app, served by Cloudflare with a useful GitHub Pages fallback. The résumé route is intentionally absent.
 
 ## Visitor analytics
 

@@ -58,6 +58,7 @@ export function projectStorySlug(slug: string) {
 
 export function caseStudyPath(entry: CollectionEntry<'work'> | CollectionEntry<'projects'>) {
   if (!entry.data.draft) {
+    if (entry.collection === 'projects' && entry.data.slug === 'pathway') return '/project-notes/pathway/';
     const slug = entry.collection === 'projects' ? projectStorySlug(entry.data.slug) : entry.data.slug;
     return `/${entry.collection}/${slug}/`;
   }

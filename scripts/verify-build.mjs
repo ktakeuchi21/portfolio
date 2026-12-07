@@ -28,7 +28,7 @@ const socialImage = await readFile(path.join(root, socialImagePath));
 assert.equal(socialImage.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'Social preview must be a PNG');
 assert.equal(socialImage.readUInt32BE(16), 1200, 'Social preview width must match its metadata');
 assert.equal(socialImage.readUInt32BE(20), 630, 'Social preview height must match its metadata');
-for (const route of ['index.html', 'work/index.html', 'projects/index.html', 'about/index.html', 'projects/pathway/index.html', 'projects/patient-access-orchestration/index.html', 'projects/what-i-made/index.html', 'projects/interlude/index.html', 'projects/table-for-one/index.html', '404.html']) {
+for (const route of ['index.html', 'work/index.html', 'projects/index.html', 'about/index.html', 'projects/pathway/index.html', 'project-notes/pathway/index.html', 'projects/patient-access-orchestration/index.html', 'projects/what-i-made/index.html', 'projects/interlude/index.html', 'projects/table-for-one/index.html', '404.html']) {
   assert(files.includes(path.join(root, route)), `Missing required page: ${route}`);
 }
 
@@ -188,7 +188,8 @@ for (const collection of ['projects', 'work']) {
     const slug = source.match(/^slug:\s*(.+)$/m)?.[1].trim();
     const published = /^draft:\s*false\s*$/m.test(source);
     const route = collection === 'projects' && slug === 'oahu-flow-lab' ? `${slug}/story` : slug;
-    const output = path.join(root, collection, route || '', 'index.html');
+    const caseDirectory = collection === 'projects' && slug === 'pathway' ? 'project-notes' : collection;
+    const output = path.join(root, caseDirectory, route || '', 'index.html');
     assert.equal(files.includes(output), published, `${file}: draft route visibility mismatch`);
   }
 }
@@ -209,7 +210,7 @@ for (const [category, slugs] of Object.entries({professional: ['patient-access-o
     assert(cardPosition > previousCard, `${slug}: incorrect project order`);
     previousCard = cardPosition;
     const route = slug === 'oahu-flow-lab' ? `${slug}/story` : slug;
-    const detail = await readFile(path.join(root, 'projects', route, 'index.html'), 'utf8');
+    const detail = await readFile(path.join(root, slug === 'pathway' ? 'project-notes' : 'projects', route, 'index.html'), 'utf8');
     assert(detail.includes('class="architecture-flow"') && detail.includes('class="technology-stack"'), `${slug}: missing architecture or stack`);
     assert(detail.includes('Decisions and design lessons') && detail.includes('Current state and next step'), `${slug}: missing decisions or status`);
     assert(!/Reflection in progress|Case study forthcoming|Project preview forthcoming/.test(detail), `${slug}: placeholder narrative`);
@@ -221,5 +222,11 @@ for (const [category, slugs] of Object.entries({professional: ['patient-access-o
     }
   }
 }
+const pathwayFallback = await readFile(path.join(root, 'projects/pathway/index.html'), 'utf8');
+assert(pathwayFallback.includes('data-pathway-app-fallback'), 'Pathway requires a Pages fallback for its edge-served app');
+assert(pathwayFallback.includes('https://case-resolution-frontend.onrender.com/'), 'Pathway fallback needs the direct demo link');
+assert(pathwayFallback.includes(`${base}/project-notes/pathway/`), 'Pathway fallback needs its case-study link');
+assert(!pathwayFallback.includes('<iframe'), 'Pathway is served directly, not embedded');
+assert(listing.includes(`${base}/project-notes/pathway/`) && listing.includes(`${base}/projects/pathway/`), 'Pathway needs distinct case-study and app links');
 assert(!listing.includes('github.com/ktakeuchi21/patient-access-ai'), 'The private repository must not become a public action');
 console.log(`Verified ${pages.length} pages and ${checked} local asset/link targets at ${base || '/'}. Metadata, images, drafts, and résumé removal passed.`);

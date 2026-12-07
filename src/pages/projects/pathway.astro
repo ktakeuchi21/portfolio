@@ -1,0 +1,16 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import LinkButton from '../../components/LinkButton.astro';
+---
+<!-- Cloudflare serves the interactive app at this route. Keep a useful Pages fallback. -->
+<SiteLayout title="Pathway app" description="Open the Pathway synthetic support demo or read how it was built.">
+  <div class="page-width page-intro" data-pathway-app-fallback>
+    <p class="eyebrow">Pathway</p>
+    <h1>The app isn’t available at this address.</h1>
+    <p>You can still open the demo on Render or read the case study.</p>
+    <div class="hero-actions">
+      <LinkButton href="https://case-resolution-frontend.onrender.com/" variant="solid" external>Open Pathway on Render</LinkButton>
+      <LinkButton href="/project-notes/pathway/">Read the case study</LinkButton>
+    </div>
+  </div>
+</SiteLayout>

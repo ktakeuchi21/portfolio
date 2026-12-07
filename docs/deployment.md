@@ -65,3 +65,12 @@ Reference: [GitHub Pages HTTPS setup](https://docs.github.com/en/pages/getting-s
 ## Applied AI in Healthcare
 
 The course lives at [kaitakeuchi.com/applied-ai-course/](https://kaitakeuchi.com/applied-ai-course/). Its public build is checked into `public/applied-ai-course/`. Refresh those files from the course project when publishing a new edition. The standard Pages workflow verifies the links and serves both course formats. Course traffic uses the course’s own PostHog project.
+
+
+## Pathway app and case study
+
+`/projects/pathway/` is the interactive Pathway app route, handled by a narrowly scoped Cloudflare Worker maintained with the Pathway repository. Its application server and database remain on Render and Supabase. Keep the Worker limited to `/projects/pathway` and its child paths so the portfolio and project notes continue to use GitHub Pages.
+
+The portfolio retains the Pathway case study at `/project-notes/pathway/`. Project cards offer separate **Case study** and **Live demo** links. The Pages build also includes a fallback at `/projects/pathway/`, with links to the direct Render demo and the case study. That fallback is available in local previews and when the edge route is absent; it does not embed or start the app.
+
+Publish the portfolio and the Pathway Worker as separate releases. After both are active, verify the interactive app, a scenario, the case-study route, and an unrelated portfolio page. The portfolio build checks both routes, their links, and the fallback’s metadata.

@@ -5,7 +5,12 @@ const overviewPaths = [withBase('/'), withBase('/projects/')];
 <!-- This tiny head script runs before the incoming document's first paint. -->
 <script is:inline define:vars={{overviewPaths}}>
   (() => {
-    const projectSlug = url => new URL(url, location.href).pathname.match(/\/projects\/([a-z0-9-]+)\/?$/)?.[1];
+    const projectSlug = url => {
+      const pathname = new URL(url, location.href).pathname;
+      if (/\/project-notes\/pathway\/?$/.test(pathname)) return 'pathway';
+      const slug = pathname.match(/\/projects\/([a-z0-9-]+)\/?$/)?.[1];
+      return slug === 'pathway' ? undefined : slug;
+    };
     const isOverview = url => overviewPaths.some(path => path.replace(/\/$/, '') === new URL(url, location.href).pathname.replace(/\/$/, ''));
     const images = () => Array.from(document.querySelectorAll('[data-project-image]'));
     const restore = () => images().forEach(image => { image.style.viewTransitionName = `project-${image.dataset.projectImage}`; });

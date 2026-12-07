@@ -33,7 +33,7 @@ const ImageFrame = imageLink ? 'a' : 'div';
     <div class="tags">{tags.map(tag => <Tag>{tag}</Tag>)}</div>
     <div class="project-actions">
       {caseStudy ? <LinkButton href={caseStudy} external={caseStudy.startsWith('https:')}>Case study</LinkButton> : <span class="forthcoming">Case study forthcoming</span>}
-      {liveDemo && (liveDemo.startsWith('/') ? <LinkButton href={liveDemo}>Open simulator</LinkButton> : <ExternalLink href={liveDemo}>{slug === 'what-i-made' ? 'Public sample' : 'Live demo'}</ExternalLink>)}
+      {liveDemo && (liveDemo.startsWith('/') ? <LinkButton href={liveDemo}>{slug === 'oahu-flow-lab' ? 'Open simulator' : 'Live demo'}</LinkButton> : <ExternalLink href={liveDemo}>{slug === 'what-i-made' ? 'Public sample' : 'Live demo'}</ExternalLink>)}
       {github && <ExternalLink href={github}>GitHub</ExternalLink>}
     </div>
     </div>
