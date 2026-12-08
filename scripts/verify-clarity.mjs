@@ -15,6 +15,7 @@ const saved = (granted, savedAt = now) => JSON.stringify({ version: 1, granted, 
 function harness({ href = 'https://kaitakeuchi.com/projects/next-chapter/', referrer = 'https://www.linkedin.com/', storage = {}, storageError = false, cookieError = false, dnt, gpc, noindex = false, ui = false } = {}) {
   const scripts = [];
   const writes = [];
+  const documentListeners = new Map();
   let reloads = 0;
   class Element {
     listeners = new Map(); removed = false;
@@ -34,6 +35,7 @@ function harness({ href = 'https://kaitakeuchi.com/projects/next-chapter/', refe
   })[selector] ?? null });
   const document = {
     referrer,
+    addEventListener: (name, handler) => { const handlers = documentListeners.get(name) ?? []; handlers.push(handler); documentListeners.set(name, handlers); },
     querySelector: selector => selector === 'meta[name="robots"]' && noindex ? { content: 'noindex' } :
       ui && selector === '[data-recording-prompt]' ? prompt :
       ui && selector === '[data-analytics-settings]' ? settings : null,
@@ -48,7 +50,7 @@ function harness({ href = 'https://kaitakeuchi.com/projects/next-chapter/', refe
   const url = new URL(href);
   const window = new Element();
   const context = vm.createContext({
-    exports: {}, require: undefined, URL, URLSearchParams, Set, window, document,
+    exports: {}, require: undefined, URL, URLSearchParams, Set, window, document, Element,
     location: { href, hostname: url.hostname, pathname: url.pathname, reload: () => reloads++ },
     navigator: { doNotTrack: dnt, globalPrivacyControl: gpc },
     Date: { now: () => now },
@@ -74,7 +76,13 @@ function harness({ href = 'https://kaitakeuchi.com/projects/next-chapter/', refe
     throw Error(`Unexpected import: ${path}`);
   };
   run(preferences);
-  return { api, initialize: context.exports.initializeAnalyticsPreferences, storage, scripts, writes, window, prompt, allow, deny, settings, counts, recordings, save, status, get reloads() { return reloads; } };
+  return { api, initialize: context.exports.initializeAnalyticsPreferences, storage, scripts, writes, window, prompt, allow, deny, settings, counts, recordings, save, status, documentListeners,
+    click(href, {type = 'click', button = 0, explicitEvent = null, defaultPrevented = false} = {}) {
+      const anchor = Object.assign(new Element(), {href, getAttribute: () => explicitEvent});
+      anchor.closest = () => anchor;
+      const event = {type, button, defaultPrevented, target: anchor};
+      for (const handler of documentListeners.get(type) ?? []) handler(event);
+    }, get reloads() { return reloads; } };
 }
 
 for (const options of [{}, { storage: { [consentKey]: saved(false) } }, { storageError: true }, { storage: { [consentKey]: 'bad-json' } }]) {
@@ -82,7 +90,34 @@ for (const options of [{}, { storage: { [consentKey]: saved(false) } }, { storag
   assert.equal(page.api.startClarity(projectId), false);
   assert.equal(page.scripts.length, 0, 'Clarity must not load without valid, explicit permission');
   assert.equal(page.window.clarity, undefined);
+  assert.equal(page.api.trackClarityEvent('github_clicked'), false);
 }
+
+const interactions = harness({storage: {[consentKey]: saved(true)}});
+interactions.api.startClarity(projectId);
+interactions.api.startClarity(projectId);
+assert.equal(interactions.documentListeners.get('click').length, 1, 'Install only one click handler');
+interactions.click('https://github.com/ktakeuchi21');
+interactions.click('https://www.linkedin.com/in/kai-takeuchi/', {type: 'auxclick', button: 1});
+interactions.click('https://example.com/demo?token=never-include-this', {explicitEvent: 'live_demo_opened'});
+interactions.click('https://kaitakeuchi.com/project-notes/pathway/');
+interactions.click('https://github.com/ktakeuchi21', {type: 'auxclick', button: 2});
+interactions.click('https://github.com/ktakeuchi21', {defaultPrevented: true});
+assert.equal(interactions.api.trackClarityEvent('private@email.example'), false);
+assert.deepEqual(JSON.parse(JSON.stringify(interactions.window.clarity.q.slice(1))), [
+  ['event', 'github_clicked'], ['event', 'linkedin_clicked'], ['event', 'live_demo_opened'], ['event', 'case_study_opened'],
+], 'Only fixed names are sent; labels and link query data never enter event payloads');
+interactions.api.saveRecordingConsent(false);
+assert.equal(interactions.api.trackClarityEvent('github_clicked'), false);
+assert.equal(interactions.window.clarity.q.length, 5, 'Withdrawal blocks later events immediately');
+for (const [href, expected] of [
+  ['https://kaitakeuchi.com/projects/', undefined],
+  ['https://kaitakeuchi.com/projects/oahu-flow-lab/', undefined],
+  ['https://kaitakeuchi.com/projects/oahu-flow-lab/story/', 'case_study_opened'],
+  ['https://kaitakeuchi.com/projects/next-chapter/', 'case_study_opened'],
+  ['https://github.com.evil.test/', undefined],
+  ['mailto:private@email.test', undefined],
+]) assert.equal(interactions.api.clarityLinkEvent(href), expected, href);
 const allowed = { storage: { [consentKey]: saved(true) } };
 for (const options of [
   { href: 'http://127.0.0.1:4324/' }, { href: 'http://localhost:4324/' },

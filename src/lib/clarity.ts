@@ -7,6 +7,43 @@ type Clarity = ((...args: unknown[]) => void) & { q?: unknown[][] };
 type ClarityWindow = Window & { clarity?: Clarity };
 const trackerId = 'portfolio-clarity';
 const campaignKeys = new Set(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'analytics']);
+const clarityEvents = new Set(['case_study_opened', 'live_demo_opened', 'github_clicked', 'linkedin_clicked']);
+let clickListenersInstalled = false;
+
+export function clarityLinkEvent(href: string, explicitEvent?: string | null): string | undefined {
+  if (explicitEvent && clarityEvents.has(explicitEvent)) return explicitEvent;
+  try {
+    const url = new URL(href, location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    if (['github.com', 'www.github.com'].includes(url.hostname)) return 'github_clicked';
+    if (['linkedin.com', 'www.linkedin.com'].includes(url.hostname)) return 'linkedin_clicked';
+    if (url.origin === new URL(location.href).origin &&
+        /^\/(?:projects|project-notes)\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\/$/.test(url.pathname) &&
+        !['/projects/pathway/', '/projects/oahu-flow-lab/'].includes(url.pathname)) return 'case_study_opened';
+  } catch { /* Ignore malformed links without affecting navigation. */ }
+}
+
+export function trackClarityEvent(name: string): boolean {
+  const clarity = (window as ClarityWindow).clarity;
+  if (!clarityEvents.has(name) || !document.getElementById(trackerId) || !clarity ||
+      !isRecordingPage() || browserDisablesAnalytics() || recordingConsent() !== 'granted') return false;
+  try { clarity('event', name); return true; } catch { return false; }
+}
+
+function installClickEvents() {
+  if (clickListenersInstalled) return;
+  clickListenersInstalled = true;
+  function clicked(event: MouseEvent) {
+    if (event.type === 'auxclick' && event.button !== 1) return;
+    if (event.defaultPrevented) return;
+    const anchor = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
+    if (!anchor) return;
+    const name = clarityLinkEvent(anchor.href, anchor.getAttribute('data-clarity-event'));
+    if (name) trackClarityEvent(name);
+  }
+  document.addEventListener('click', clicked, true);
+  document.addEventListener('auxclick', clicked, true);
+}
 
 export function validClarityProjectId(value: string | undefined): value is string {
   return !!value && /^[a-z0-9]{5,32}$/i.test(value);
@@ -75,6 +112,7 @@ export function startClarity(projectId: string | undefined): boolean {
   script.referrerPolicy = 'strict-origin-when-cross-origin';
   script.addEventListener('error', () => script.remove(), { once: true });
   document.head.append(script);
+  installClickEvents();
   return true;
 }
 

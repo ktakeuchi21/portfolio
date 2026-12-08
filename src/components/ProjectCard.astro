@@ -12,6 +12,7 @@ const { entry, headingLevel: Heading = 'h3', interactiveImage = false, compact =
 const { title, summary, image, tags, liveDemo, github, slug, status, category } = entry.data;
 const caseStudy = caseStudyPath(entry);
 const primary = caseStudy || liveDemo || github;
+const primaryEvent = caseStudy ? 'case_study_opened' : liveDemo ? 'live_demo_opened' : github ? 'github_clicked' : undefined;
 const imageLink = interactiveImage && primary ? primary : undefined;
 const ImageFrame = imageLink ? 'a' : 'div';
 ---
@@ -20,21 +21,21 @@ const ImageFrame = imageLink ? 'a' : 'div';
     <img src={withBase(image.src)} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" draggable={imageLink ? false : undefined} />
     {imageLink && <span class="project-preview-cue" aria-hidden="true">Explore project <Icon kind="arrow" /></span>}
   </ImageFrame>}
-  {compact && caseStudy ? <a class="project-copy project-overview-link" href={withBase(caseStudy)} {...externalLinkAttributes(caseStudy, Astro.site ?? Astro.url)} aria-label={`${title}: read case study`}>
+  {compact && caseStudy ? <a class="project-copy project-overview-link" href={withBase(caseStudy)} data-clarity-event="case_study_opened" {...externalLinkAttributes(caseStudy, Astro.site ?? Astro.url)} aria-label={`${title}: read case study`}>
     <Heading class="card-title">{title}<Icon kind="arrow" /></Heading>
     <p class="project-summary">{overviewSummary ?? summary}</p>
   </a> : <div class="project-copy">
     <div class="project-heading">
-      <Heading class="card-title">{primary ? <a href={withBase(primary)} {...externalLinkAttributes(primary, Astro.site ?? Astro.url)}>{title}</a> : title}</Heading>
+      <Heading class="card-title">{primary ? <a href={withBase(primary)} data-clarity-event={primaryEvent} {...externalLinkAttributes(primary, Astro.site ?? Astro.url)}>{title}</a> : title}</Heading>
       <p class="project-status">{projectStatuses[status]}</p>
     </div>
     <div class="project-detail">
     <p class="project-summary">{summary}</p>
     <div class="tags">{tags.map(tag => <Tag>{tag}</Tag>)}</div>
     <div class="project-actions">
-      {caseStudy ? <LinkButton href={caseStudy} external={caseStudy.startsWith('https:')}>Case study</LinkButton> : <span class="forthcoming">Case study forthcoming</span>}
-      {liveDemo && (liveDemo.startsWith('/') ? <LinkButton href={liveDemo}>{slug === 'oahu-flow-lab' ? 'Open simulator' : 'Live demo'}</LinkButton> : <ExternalLink href={liveDemo}>{slug === 'what-i-made' ? 'Public sample' : 'Live demo'}</ExternalLink>)}
-      {github && <ExternalLink href={github}>GitHub</ExternalLink>}
+      {caseStudy ? <LinkButton href={caseStudy} clarityEvent="case_study_opened" external={caseStudy.startsWith('https:')}>Case study</LinkButton> : <span class="forthcoming">Case study forthcoming</span>}
+      {liveDemo && (liveDemo.startsWith('/') ? <LinkButton href={liveDemo} clarityEvent="live_demo_opened">{slug === 'oahu-flow-lab' ? 'Open simulator' : 'Live demo'}</LinkButton> : <ExternalLink href={liveDemo} clarityEvent="live_demo_opened">{slug === 'what-i-made' ? 'Public sample' : 'Live demo'}</ExternalLink>)}
+      {github && <ExternalLink href={github} clarityEvent="github_clicked">GitHub</ExternalLink>}
     </div>
     </div>
   </div>}
