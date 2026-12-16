@@ -12,6 +12,9 @@ export default defineConfig({
   base: base === '/' ? '/' : `${base}/`,
   trailingSlash: 'always',
   redirects: {
+    '/projects/novartis-case-study': '/novartis/',
+    '/projects/novartis': '/novartis/',
+    '/projects/novaos': '/novartis/',
     '/interlude-app': 'https://interlude-learning-kai.ktakeuchi.chatgpt.site/',
   },
   integrations: [mdx()],

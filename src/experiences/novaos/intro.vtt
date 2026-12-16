@@ -1,0 +1,154 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:01.875
+As a NovaOS product owner,
+
+00:00:01.875 --> 00:00:04.125
+I’d build AI that scales across Novartis
+
+00:00:04.125 --> 00:00:08.125
+and makes care easier for patients, clinicians, and support teams.
+
+00:00:08.125 --> 00:00:09.625
+Here’s one test I’d use.
+
+00:00:09.625 --> 00:00:12.625
+If an AI agent saves a case manager five minutes,
+
+00:00:12.625 --> 00:00:15.083
+but the patient has to call their doctor’s office again,
+
+00:00:15.083 --> 00:00:17.750
+have we reduced the work or just shifted it?
+
+00:00:17.750 --> 00:00:20.667
+I’m Kai Takeuchi, and those are the types of tradeoffs
+
+00:00:20.667 --> 00:00:23.250
+I think through every day at Syneos Health.
+
+00:00:23.250 --> 00:00:25.833
+I lead product for an AI orchestration platform
+
+00:00:25.833 --> 00:00:28.750
+we’re building for multiple patient services clients.
+
+00:00:28.750 --> 00:00:31.875
+We’re connecting teams, systems, and AI agents
+
+00:00:31.875 --> 00:00:34.250
+to help patients get access to treatment.
+
+00:00:34.250 --> 00:00:36.042
+One question I tackle with our teams
+
+00:00:36.042 --> 00:00:40.167
+is what we can build once and what we need to tailor to each program.
+
+00:00:40.167 --> 00:00:45.500
+That’s why I think a NovaOS product owner has to be fluent in all four layers.
+
+00:00:45.500 --> 00:00:49.792
+Imagine a patient who says, “My doctor already sent that paperwork.”
+
+00:00:49.792 --> 00:00:54.000
+At the data layer, can we find the latest document and see where it came from?
+
+00:00:54.000 --> 00:00:57.667
+At the semantic layer, what does “complete” mean for this program?
+
+00:00:57.667 --> 00:01:01.208
+We received the doctor’s note, but it’s missing a signature.
+
+00:01:01.208 --> 00:01:04.708
+At the agentic layer, I’d ask where we really need AI.
+
+00:01:04.708 --> 00:01:06.917
+A rule can check a required field.
+
+00:01:06.917 --> 00:01:09.542
+An agent can piece together the case history,
+
+00:01:09.542 --> 00:01:12.000
+cite the sources, and draft a follow-up.
+
+00:01:12.000 --> 00:01:15.250
+At the experience layer, the case manager can review the evidence
+
+00:01:15.250 --> 00:01:18.042
+and ask the doctor’s office for just the signature.
+
+00:01:18.042 --> 00:01:21.000
+The patient doesn’t have to make that second call.
+
+00:01:21.000 --> 00:01:23.833
+We can reuse that review process across programs
+
+00:01:23.833 --> 00:01:26.667
+and let each program set its own requirements.
+
+00:01:26.667 --> 00:01:30.208
+Two roles shaped how I think about building for enterprise scale.
+
+00:01:30.208 --> 00:01:32.750
+As the founding product manager for Optum Match,
+
+00:01:32.750 --> 00:01:36.375
+I wanted to help patients find a doctor they’d feel comfortable talking to.
+
+00:01:36.375 --> 00:01:38.667
+I built the business case, secured funding,
+
+00:01:38.667 --> 00:01:40.750
+and helped bring on our first client.
+
+00:01:40.750 --> 00:01:45.792
+Our team took Optum Match from concept to an enterprise pilot in five months.
+
+00:01:45.792 --> 00:01:49.792
+At UnitedHealthcare, I scaled digital acquisition across 22 states
+
+00:01:49.792 --> 00:01:53.417
+for our ACA business, which covered more than a million members.
+
+00:01:53.417 --> 00:01:56.083
+We tested ways to make it easier to apply for coverage
+
+00:01:56.083 --> 00:01:59.708
+and improved application conversion by 13 percent.
+
+00:01:59.708 --> 00:02:04.125
+That habit of testing ideas carries over to the AI tools I build at home.
+
+00:02:04.125 --> 00:02:06.083
+Remember that missing signature?
+
+00:02:06.083 --> 00:02:08.292
+You can try that very case in Pathway,
+
+00:02:08.292 --> 00:02:11.167
+an AI agent I built using synthetic records.
+
+00:02:11.167 --> 00:02:15.250
+I was also curious how different AI models would handle that same case.
+
+00:02:15.250 --> 00:02:17.375
+Would they recommend the same next step?
+
+00:02:17.375 --> 00:02:22.292
+That’s what led me to build the AI Evaluation and Governance Lab with Microsoft Foundry.
+
+00:02:22.292 --> 00:02:24.958
+I use it to check whether the evidence in each case
+
+00:02:24.958 --> 00:02:27.375
+actually supports the recommendation.
+
+00:02:27.375 --> 00:02:30.917
+I’ve learned how to take a product from concept to its first customers,
+
+00:02:30.917 --> 00:02:33.458
+and how to lead it at enterprise scale.
+
+00:02:33.458 --> 00:02:37.583
+That’s the experience I’d love to bring to NovaOS at Novartis.

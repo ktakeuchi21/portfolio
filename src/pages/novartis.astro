@@ -1,0 +1,129 @@
+---
+import { profile, withBase } from '../lib/site';
+import Introduction from '../experiences/novaos/Introduction.astro';
+import LayerCase from '../experiences/novaos/LayerCase.astro';
+import Projects from '../experiences/novaos/Projects.astro';
+import Mark from '../experiences/novaos/Mark.astro';
+import Icon from '../experiences/novaos/Icon.astro';
+import '../experiences/novaos/page.css';
+
+// Keep application pages outside the public project collection.
+const title = 'Building for NovaOS | ' + profile.name;
+const description = 'How I’d approach the NovaOS product owner role at Novartis, from a patient services workflow to the decisions behind enterprise scale.';
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
+const image = new URL(withBase('/images/social-preview-studio.png'), Astro.site ?? Astro.url.origin);
+const imageAlt = profile.name + ', ' + profile.positioning + ', beside a mountain ridge.';
+const experience = [
+  {
+    company:'Syneos Health', role:'Principal Product Manager', at:17.75, stamp:'0:18',
+    text:'I lead product for an AI orchestration platform we’re building for multiple patient services clients. For workflows like benefits verification, I work with our teams to decide what we can reuse, where AI helps and when a person should step in.',
+  },
+  {
+    company:'OptumInsight', role:'Director, Product Management',
+    text:'I led product for patient access and engagement, connecting clinician search, matching and scheduling. I developed the plan to expand Optum Match to 90,000 clinicians across 20 states.',
+  },
+  {
+    company:'Optum Match', role:'Founding Product Manager', at:86.667, stamp:'1:27',
+    text:'A patient–clinician matching platform built around care preferences and communication styles. I led product vision and discovery, secured $6M in internal venture funding, and worked across clinical, design, engineering, and legal teams.',
+  },
+  {
+    company:'UnitedHealthcare', role:'Senior Product Manager', at:105.792, stamp:'1:46',
+    text:'Digital acquisition for individual and family ACA plans. I owned the product roadmap, experimentation, and performance analytics for uhc.com/aca, with a focus on the application experience and eligibility and subsidy pathways.',
+  },
+  {
+    company:'Optum Virtual Care', role:'Product Manager',
+    text:'Making digital care work better for clinicians and patients. My work focused on intake, documentation, follow-up, and the handoffs that connect a virtual visit to the rest of a person’s care.',
+  },
+];
+---
+<!doctype html>
+<html lang="en" data-portfolio-theme="novaos">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#fcfcfc" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={image} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="mast">
+      <div class="wrap">
+        <Mark />
+        <nav aria-label="On this page">
+          <a href="#case">Case study</a>
+          <a href="#experience">Experience</a>
+          <a href="#projects">Projects</a>
+        </nav>
+        <a class="portfolio" href={withBase('/')}>View portfolio <Icon name="external" size={16} /></a>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <Introduction />
+      <LayerCase />
+      <section id="experience" class="wrap section" aria-labelledby="experience-heading">
+        <h2 id="experience-heading">From the first client to <em>enterprise scale.</em></h2>
+        <div class="roles">
+          {experience.map(({company, role, at, stamp, text}) => (
+            <article class="role">
+              <div><h3>{company}</h3><p>{role}</p></div>
+              <p>{text}</p>
+              {at !== undefined && (
+                <a class="chapter" href={withBase('/videos/novaos/kai-takeuchi.mp4#t='+at)} data-play={at} aria-label={'Play the '+company+' section at '+stamp}>
+                  <Icon name="play" size={14} /> {stamp}
+                </a>
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
+      <Projects />
+    </main>
+    <footer>
+      <div class="wrap">
+        <Mark />
+        <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">Connect on LinkedIn <Icon name="external" size={16} /></a>
+        <a href="#top">Back to top <Icon name="up" size={16}/></a>
+        <p>My independent perspective on the NovaOS role at Novartis. The patient services example uses synthetic records.</p>
+      </div>
+    </footer>
+    <script>
+      // Keep section jumps in the current document, including in embedded browsers.
+      for (const link of document.querySelectorAll<HTMLAnchorElement>('.mast nav a[href^="#"]')) {
+        link.addEventListener('click', event => {
+          if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          const section = document.getElementById(link.hash.slice(1));
+          if (!section) return;
+
+          event.preventDefault();
+          if (location.hash !== link.hash) history.pushState(history.state, '', link.hash);
+          const heading = section.querySelector('h2');
+          if (heading) {
+            heading.tabIndex = -1;
+            heading.focus({ preventScroll: true });
+          }
+          section.scrollIntoView({ block: 'start' });
+        });
+      }
+    </script>
+  </body>
+</html>

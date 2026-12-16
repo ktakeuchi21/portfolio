@@ -1,0 +1,155 @@
+---
+import { Image } from 'astro:assets';
+import { withBase } from '../../lib/site';
+import portrait from '../../assets/kai-takeuchi.jpg';
+import Icon from './Icon.astro';
+import captions from './intro.vtt?raw';
+import captionsLink from './intro.vtt?url';
+
+const movie = withBase('/videos/novaos/kai-takeuchi.mp4');
+// Keep a text equivalent of the open captions available to screen readers.
+const cues = captions.trim().split(/\r?\n\r?\n/).slice(1).map(block => block.split(/\r?\n/).slice(1).join(' '));
+const sections = [
+  { first: 1, title: 'My goal for NovaOS' },
+  { first: 8, title: 'Leading product at Syneos Health' },
+  { first: 16, title: 'One case across four layers' },
+  { first: 30, title: 'Starting Optum Match' },
+  { first: 36, title: 'Scaling at UnitedHealthcare' },
+  { first: 40, title: 'Pathway' },
+  { first: 44, title: 'AI Evaluation & Governance Lab' },
+  { first: 49, title: 'What I’d bring to Novartis' },
+];
+---
+<section class="wrap intro" aria-labelledby="headline">
+  <div class="intro-copy">
+    <h1 id="headline">Building for <em>NovaOS.</em></h1>
+    <p class="lede">At Syneos Health, I lead product for an AI orchestration platform in patient services. Here’s how I’d scale AI at Novartis to make care easier for patients, clinicians, and support teams.</p>
+  </div>
+  <div class="media" id="film">
+    <div class="screen">
+    <video id="intro-film" controls playsinline preload="none" width="1920" height="1080" poster={withBase('/videos/novaos/poster.jpg')} aria-label="Kai Takeuchi’s pitch for NovaOS, with English captions" aria-details="transcript">
+      <source src={movie} type="video/mp4" />
+      <track kind="metadata" src={captionsLink} srclang="en" label="Caption timing" default />
+      <a href={movie}>Watch the video</a>
+    </video>
+    <span class="mobile-cue" aria-hidden="true"></span>
+    <button type="button" class="cover" aria-controls="intro-film" aria-label="Play “My pitch for NovaOS”, 2 minutes 39 seconds" hidden>
+      <Image src={portrait} alt="Kai Takeuchi" widths={[640,960,1280]} sizes="(max-width: 900px) 76vw, min(48vw, 752px)" format="webp" quality={88} loading="eager" fetchpriority="high" />
+      <svg class="waves" viewBox="0 0 800 450" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
+            <stop stop-color="var(--paper)" stop-opacity=".4" />
+            <stop offset=".76" stop-color="var(--paper)" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke="url(#ribbon)" stroke-width=".9">
+          {Array.from({ length: 30 }, (_, i) => (
+            <path d={`M-30 ${310 - i*5.3} C150 ${80 + i*12}, 232 ${580 - i*1.4}, 562 ${380-i*9}`} />
+          ))}
+        </g>
+      </svg>
+      <span class="play"><Icon name="play" size={28} /></span>
+      <span class="video-label">My pitch for NovaOS</span>
+      <span class="runtime">2:39</span>
+    </button>
+    </div>
+    <div class="transport" hidden role="group" aria-label="Video controls">
+      <button type="button" class="resume" aria-label="Play"><Icon name="play" size={17}/><Icon name="pause" /></button>
+      <span class="elapsed">0:00</span>
+      <input type="range" min="0" step="0.1" value="0" max="159.417" aria-label="Seek video" />
+      <span class="duration">2:39</span>
+      <button type="button" class="volume" aria-label="Mute"><Icon name="audio"/><Icon name="muted"/></button>
+      <button type="button" class="expand" aria-label="Enter fullscreen"><Icon name="fullscreen"/></button>
+    </div>
+    <p class="playback-error" hidden>Can’t play the video here? <a href={movie} download>Download the MP4</a> or <a href={captionsLink} download="Kai-Takeuchi-NovaOS.vtt">download the captions</a>.</p>
+  </div>
+  <div class="actions">
+    <a class="button" href={movie} data-play aria-controls="intro-film"><Icon name="play" size={17} /> Watch the video</a>
+  </div>
+</section>
+
+<section id="transcript" aria-labelledby="transcript-heading">
+  <h2 id="transcript-heading">Video transcript</h2>
+  {sections.map(({first, title}, i) => (
+    <div>
+      <h3>{title}</h3>
+      <p>{cues.slice(first - 1, (sections[i + 1]?.first ?? cues.length + 1) - 1).join(' ')}</p>
+    </div>
+  ))}
+</section>
+
+<script>
+  import './player';
+</script>
+
+<style>
+  .intro { display:grid; align-items:center; grid-template-columns:clamp(22rem,29vw,28.5rem) minmax(0,1fr); column-gap:min(3vw,3rem); padding-block:clamp(3rem,4.5vw,5rem) clamp(3.5rem,5vw,5.5rem); }
+  .intro-copy { align-self:end; }
+  h1 { font-size:clamp(4.1rem,5.66vw,5.55rem); font-weight:400; line-height:1.01; letter-spacing:-.055em; margin-bottom:1.55rem; }
+  h1 em { display:block; font-size:1.08em; margin-top:.03em; margin-left:-.02em; line-height:1; letter-spacing:-.05em; }
+  .lede { font-size:clamp(1.025rem,1.32vw,1.24rem); max-width:46ch; line-height:1.55; letter-spacing:.002em; }
+  .actions { display:flex; margin-top:2rem; align-self:start; }
+  .media { grid-area:1/2/3/3; min-width:0; background:var(--ink); overflow:hidden; border-radius:1.2rem; box-shadow:0 23px 46px -27px #16161642; }
+  .screen { position:relative; container-type:inline-size; aspect-ratio:16/9; }
+  video, .cover { display:block; width:100%; height:100%; }
+  video { cursor:pointer; }
+  .transport { background:var(--ink); color:white; display:flex; gap:.25rem; align-items:center; padding:.14rem .66rem .3rem; font-size:.77rem; font-variant-numeric:tabular-nums; }
+  .transport button { display:grid; place-items:center; width:2.65rem; height:2.65rem; border-radius:50%; flex:none; }
+  .transport button:hover { color:var(--orange); background:#ffffff15; }
+  .transport :focus-visible { outline-color:var(--orange); outline-offset:0; }
+  .transport button :global(svg:last-child:not(:first-child)), button:is(.playing,.muted) :global(svg:first-child) { display:none; }
+  .transport button:is(.playing,.muted) :global(svg:last-child) { display:block; }
+  .resume :global(svg:last-child) { stroke-width:4; }
+  .transport input { flex:1; min-width:0; appearance:none; margin:0 .7rem; height:2rem; background:linear-gradient(90deg,var(--orange) var(--progress),#7a7a7a var(--progress)) center/100% 4px no-repeat; cursor:pointer; }
+  .transport input::-webkit-slider-thumb { appearance:none; width:.77rem; height:.77rem; border-radius:50%; background:var(--orange); }
+  .transport input::-moz-range-thumb { width:.77rem; height:.77rem; border:0; border-radius:50%; background:var(--orange); }
+  .playback-error { color:white; padding:1rem; }
+  .playback-error a { text-decoration:underline; }
+  .mobile-cue { display:none; }
+  @container (max-width: 540px) {
+    .mobile-cue:not(:empty) { display:grid; place-items:center; text-align:center; min-height:17.8%; position:absolute; bottom:0; left:0; width:100%; background:var(--ink); padding:1.1% 3%; pointer-events:none; color:white; font:500 clamp(.74rem,3.1cqw,.95rem)/1.25 var(--type); text-wrap:balance; }
+  }
+  video:focus-visible, .cover:focus-visible { outline-offset:-5px; outline-color:white; }
+  .cover { background:var(--ink); container-type:inline-size; position:absolute; inset:0; isolation:isolate; text-align:left; color:white; }
+  .cover img { position:absolute; z-index:-3; inset:0 0 0 auto; width:80%; height:100%; object-fit:cover; object-position:center top; mask-image:linear-gradient(90deg,transparent 0%,#0002 10%,#000d 32%,#000 50%); }
+  .cover::before { content:''; position:absolute; inset:0; z-index:-2; background:linear-gradient(0deg, #101010e6, transparent 35%), linear-gradient(90deg,#161616 1%,#16161677 32%, transparent 59%); }
+  .waves { width:100%; height:100%; position:absolute; inset:0; z-index:-1; }
+  .play { position:absolute; top:46%; left:21%; transform:translate(-50%,-50%); display:grid; place-items:center; background:var(--paper); color:var(--ink); width:clamp(3rem,11.8cqw,5.9rem); aspect-ratio:1; border-radius:50%; box-shadow:0 0 0 1px #fff5,0 0 0 11px #ffffff17; transition:background .2s,transform .2s; }
+  .play :global(svg) { width:40%; height:40%; }
+  .cover:hover .play { background:var(--ink); color:var(--orange); transform:translate(-50%,-50%) scale(1.06); }
+  .video-label, .runtime { position:absolute; bottom:7%; font-size:clamp(.84rem,2.65cqw,1.2rem); font-weight:500; letter-spacing:0; }
+  .video-label { left:5.6%; }
+  .runtime { right:5.5%; font-size:clamp(.75rem,2.4cqw,1rem); font-variant-numeric:tabular-nums; background:#161616d9; padding:.18em .58em; border-radius:.28rem; }
+  #transcript { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  @media(min-width:901px) and (max-width:1340px) {
+    .actions a { font-size:.95rem; gap:.6rem; }
+    .actions .button { padding-inline:1rem; }
+  }
+  @media(max-width: 1060px) {
+    .lede {font-size:1rem;}
+  }
+  @media(max-width: 900px) {
+    .intro { width:95%; grid-template-columns:minmax(0,1fr); gap:1.7rem; padding-block:3.4rem 4rem; }
+    .intro-copy, .actions { padding-inline:2.5vw; }
+    .media {grid-area:auto;}
+    h1 { font-size:clamp(3.4rem,8.65vw,4.6rem); margin-bottom:1.2rem; }
+    h1 em {display:inline; font-size:1em; margin-left:0; }
+    .lede {max-width:62ch; font-size:1.08rem;}
+    .actions {margin-top:0;}
+  }
+  @media(max-width: 620px) {
+    .intro { padding-block:2.35rem 2.5rem; gap:1.4rem; }
+    h1 { font-size:clamp(3.25rem,14vw,4.8rem); margin-bottom:1rem; }
+    h1 em {display:block;font-size:1.1em;}
+    .lede {font-size:1rem; line-height:1.58;}
+    .media {border-radius:.85rem;}
+    .transport {gap:.04rem; padding:0 .25rem .15rem; font-size:.7rem;}
+    .transport input {margin:0 .55rem;}
+    .transport button {width:2.4rem;}
+    .play {box-shadow:0 0 0 7px #ffffff1e;}
+  }
+  @media(max-width:365px) {
+    .actions a {font-size:.79rem; gap:.35rem;}
+    .actions .button {padding-inline:.75rem;}
+  }
+</style>

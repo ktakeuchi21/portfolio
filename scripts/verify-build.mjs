@@ -18,8 +18,19 @@ const simulatorViews = new Set(['simulation', 'transit', 'roads', 'results', 'sa
 const simulatorPages = new Set(['index.html', 'transit.html', 'stations.html', 'case-study.html', 'explorer.html', 'rail.html'].map(name => simulatorFolder + name));
 const files = await walk(root);
 const pages = files.filter(file => file.endsWith('.html'));
-const unlistedCase = 'projects/argenx-case-study/index.html';
-assert(files.includes(path.join(root, unlistedCase)), 'Missing unlisted case study');
+const unlistedCases = new Map([
+  ['projects/argenx-case-study/index.html', 'first-dose'],
+  ['novartis/index.html', 'novaos'],
+]);
+const novartisRedirects = new Set([
+  'projects/novartis-case-study/index.html',
+  'projects/novartis/index.html',
+  'projects/novaos/index.html',
+]);
+const hiddenRoutes = [...unlistedCases.keys(), ...novartisRedirects];
+for (const route of hiddenRoutes) {
+  assert(files.includes(path.join(root, route)), `Missing unlisted route: ${route}`);
+}
 const interludeRedirect = 'interlude-app/index.html';
 const interludeDestination = 'https://interlude-learning-kai.ktakeuchi.chatgpt.site/';
 assert(files.includes(path.join(root, interludeRedirect)), 'Missing Interlude app redirect');
@@ -77,14 +88,31 @@ for (const file of pages) {
     assert(!/<(?:script|iframe)\b/i.test(html), 'The app shortcut needs no scripts or embeds');
     continue;
   }
-  const isUnlistedCase = relative === unlistedCase;
+  if (novartisRedirects.has(relative)) {
+    const target = `${base}/novartis/`;
+    const canonical = process.env.SITE_URL ? new URL(target, origin).href : target;
+    assert(html.includes(`http-equiv="refresh" content="0;url=${target}"`), `${relative}: wrong redirect`);
+    assert(html.includes(`rel="canonical" href="${canonical}"`), `${relative}: wrong canonical`);
+    assert(html.includes('name="robots" content="noindex"'), `${relative}: keep shortcut unlisted`);
+    assert(!/<(?:script|iframe)\b/i.test(html), `${relative}: unexpected script or embed`);
+    continue;
+  }
+  const isUnlistedCase = unlistedCases.has(relative);
   if (isUnlistedCase) {
     assert(html.includes('name="referrer" content="no-referrer"'), 'Keep the case URL out of referrers');
-    assert(html.includes('data-portfolio-theme="first-dose"'), 'Use the standalone case-study layout');
+    assert(html.includes(`data-portfolio-theme="${unlistedCases.get(relative)}"`), 'Use the standalone case-study layout');
     assert(!html.includes('umami-website-id'), 'No tracking on the unlisted case study');
     assert(!html.includes('clarity-project-id'), 'No Clarity recording on the unlisted case study');
-  } else {
-    assert(!html.includes('/projects/argenx-case-study'), `${relative}: the case study must stay unlisted`);
+  }
+  for (const entry of hiddenRoutes) {
+    if (relative === entry) continue;
+    const hiddenPath = '/' + entry.replace('/index.html', '');
+    assert(!html.includes(hiddenPath), `${relative}: ${hiddenPath} must stay unlisted`);
+  }
+  if (relative === 'novartis/index.html') {
+    assert(html.includes('NovaOS') && !html.includes('NOVAOS'), 'Preserve NovaOS branding');
+    assert(html.includes('<video') && html.includes('/videos/novaos/kai-takeuchi.mp4'), 'Missing NovaOS introduction');
+    assert(html.includes('id="transcript"') && html.includes('id="panel-experience"'), 'Missing transcript or case');
   }
   if (simulatorPages.has(relative)) {
     // The standalone simulator has its own shell and client-side navigation.

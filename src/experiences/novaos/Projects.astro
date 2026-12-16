@@ -1,0 +1,107 @@
+---
+import { caseStudyPath, getProjects, homeProjectThumbnails } from '../../lib/content';
+import { externalLinkAttributes, withBase } from '../../lib/site';
+import Icon from './Icon.astro';
+
+const groups = [
+  { id:'professional', label:'Healthcare' },
+  { id:'personal', label:'Personal' },
+];
+const picks = [
+  {
+    slug:'pathway', featured:true,
+    image:{
+      src:'/images/pathway-workspace.png', width:1440, height:900,
+      alt:'Pathway showing an answer about an unsigned office note with links to the synthetic case records.',
+    },
+    text:'I built a support agent that lets you ask what’s missing, check the source records and draft a message to the doctor’s office. You can try the unsigned note from the video.',
+  },
+  {
+    slug:'ai-evaluation-governance-lab', featured:true,
+    text:'I tested two prompts on the same Microsoft Foundry model across 36 synthetic cases. When a file belonged to a different patient, only the checklist prompt flagged the mismatch for review.',
+  },
+  {
+    slug:'patient-access-orchestration',
+    text:'What happens when an insurer asks for more paperwork? My simulation shows which steps can run automatically and when a case manager steps in.',
+  },
+  {
+    slug:'briefing-room',
+    text:'Before a follow-up call, a case manager can check each point in an AI-generated brief against the original discharge notes.',
+  },
+  {
+    slug:'next-chapter', featured:true,
+    text:'My wife’s aunt helps seniors downsize. I built an app that uses a photo and a voice note to identify an item, research prices and draft a resale listing for her to review.',
+  },
+  {
+    slug:'oahu-flow-lab', featured:true,
+    text:'I grew up in Kapolei and spent a lot of time in traffic. I built a simulator to see how a trip across Oʻahu changes when you move a rail stop, add a ferry or run buses more often.',
+  },
+  {
+    slug:'interlude',
+    text:'I wanted to spend less time scrolling. I built an app with five-minute lessons on topics I care about, including AI in healthcare.',
+  },
+  {
+    slug:'what-i-made',
+    text:'I wanted to remember what I’d change the next time I cooked a dish. Now I can save a photo and a voice note before dinner gets cold.',
+  },
+];
+
+const portfolio = await getProjects();
+const projects = picks.flatMap(pick => {
+  const entry = portfolio.find(({ data }) => data.slug === pick.slug && !data.draft);
+  if (!entry) return [];
+  const image = pick.image ?? homeProjectThumbnails[pick.slug] ?? entry.data.image;
+  const path = caseStudyPath(entry);
+  if (!image || !path) return [];
+  const { title, category, liveDemo } = entry.data;
+  return [{ ...pick, title, category, liveDemo, image, path:withBase(path) }];
+});
+---
+<section id="projects" class="wrap section" aria-labelledby="projects-heading">
+  <h2 id="projects-heading">What I build <em>on my own time.</em></h2>
+  <div class="project-filters" role="group" aria-label="Filter projects" hidden>
+    <button type="button" data-filter="all" aria-pressed="true">All</button>
+    {groups.map(group => <button type="button" data-filter={group.id} aria-pressed="false">{group.label}</button>)}
+  </div>
+  {groups.map(group => (
+    <div class="projects" data-group={group.id} role="group" aria-label={group.label}>
+      {projects.filter(project => project.category === group.id).map(({ slug, title, path, text, image, featured, liveDemo }) => (
+        <article class:list={{ compact:!featured }}>
+          <a class="project" href={path} aria-labelledby={'title-'+slug}>
+            <div class="project-visual">
+              <!-- Reserve the image space before a nav jump or a change of filter. -->
+              <img src={withBase(image.src)} width={image.width} height={image.height} alt={image.alt}
+                loading={featured ? 'eager' : 'lazy'} fetchpriority="low" decoding="async" />
+            </div>
+            <div>
+              <h3 id={'title-'+slug}>{title} <Icon name="arrow" size={featured ? 24 : 20} /></h3>
+              <p>{text}</p>
+            </div>
+          </a>
+          {slug === 'pathway' && liveDemo && (
+            <a class="text-action" href={withBase(liveDemo)} {...externalLinkAttributes(liveDemo, Astro.site ?? Astro.url)}>Try Pathway <Icon name={liveDemo.startsWith('/') ? 'arrow' : 'external'} size={16} /></a>
+          )}
+          {slug === 'ai-evaluation-governance-lab' && (
+            <a class="text-action" href={path+'#what-the-first-experiments-showed'}>See the evaluation results <Icon name="arrow" size={16} /></a>
+          )}
+        </article>
+      ))}
+    </div>
+  ))}
+</section>
+
+<script>
+  const filters = document.querySelector<HTMLElement>('#projects .project-filters');
+  if (filters) {
+    const buttons = filters.querySelectorAll<HTMLButtonElement>('button');
+    const groups = document.querySelectorAll<HTMLElement>('#projects [data-group]');
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const selected = button.dataset.filter;
+        for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
+        for (const group of groups) group.hidden = selected !== 'all' && selected !== group.dataset.group;
+      });
+    }
+    filters.hidden = false;
+  }
+</script>

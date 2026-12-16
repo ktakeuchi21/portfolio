@@ -1,0 +1,224 @@
+---
+import Icon from './Icon.astro';
+const layers = [
+  { id:'data', name:'Data', question:'What do we already have?',
+    description:'I’d connect the case record to the latest office note. The case manager should be able to see who sent it, when it arrived and which version they’re reading.' },
+  { id:'semantic', name:'Semantic', question:'What counts as complete?',
+    description:'“Received” tells us a file arrived. “Complete” depends on the program. I’d work with operations to define that distinction once and let each program set its signature rule.' },
+  { id:'agentic', name:'Agentic', question:'Where does AI earn its place?',
+    description:'A rule can check the signature field. I’d use an agent to piece together the history, point to the evidence and prepare the next step for review.' },
+  { id:'experience', name:'Experience', question:'Who needs to act next?',
+    description:'The case manager sees the source and the proposed action together. They can edit or reject the draft before anything goes out. Either way, the patient avoids a repeat request.' },
+] as const;
+---
+<section class="case" id="case" aria-labelledby="case-heading">
+  <div class="wrap section">
+    <div class="case-intro">
+      <h2 id="case-heading">One case. <em>Four layers.</em></h2>
+      <p class="brief">A patient says, “My doctor already sent that paperwork.”<br class="wide" /> The office note is on file, but it’s unsigned.</p>
+    </div>
+    <div class="workspace">
+      <div class="tab-list" hidden>
+        {layers.map(({id, name}) => (
+          <button type="button" id={'tab-'+id} aria-controls={'panel-'+id}>
+            <Icon name={id} size={23} />{name}
+          </button>
+        ))}
+      </div>
+      {layers.map(({id, question, description}, i) => (
+        <div class="panel" id={'panel-'+id}>
+          <div class="decision">
+            <h3>{question}</h3>
+            <p>{description}</p>
+            <button type="button" class="text-action" data-layer={(i+1)%layers.length} hidden>
+              {i === 3 ? 'Back to data' : 'Next layer'} <Icon name={i === 3 ? 'restart' : 'arrow'} size={17} />
+            </button>
+          </div>
+          <div class="evidence">
+            {id === 'data' && (
+              <div class="record sheet">
+                <h4><Icon name="document" />Office note <small>Received</small></h4>
+                <dl>
+                  <div><dt>Source</dt><dd>Doctor’s office</dd></div>
+                  <div><dt>Received</dt><dd>Today, 9:14 AM</dd></div>
+                  <div><dt>Signature</dt><dd class="blank">Unsigned</dd></div>
+                </dl>
+                <div class="finding" data-optional="This note meets the program requirements.">This program needs a signed copy.</div>
+              </div>
+            )}
+            {id === 'semantic' && (
+              <div class="record">
+                <h4><Icon name="compare" />Program requirements</h4>
+                <dl>
+                  <div><dt>Office note</dt><dd>Required</dd></div>
+                  <div><dt>Signature</dt><dd data-optional="Optional">Required</dd></div>
+                  <div><dt>Document received</dt><dd>Yes</dd></div>
+                </dl>
+                <div class="finding" data-optional="Complete · No signature needed">Incomplete · Missing signature</div>
+              </div>
+            )}
+            {id === 'agentic' && (
+              <div class="record">
+                <h4><Icon name="agentic" />Proposed next step</h4>
+                <p class="small-label">Rule check</p>
+                <p data-optional="The program accepts an unsigned note.">The required signature field is empty.</p>
+                <p class="small-label">Agent recommendation</p>
+                <p data-optional="The latest note is on file. Prepare a summary for the next review.">Ask the doctor’s office for the signed page only. The rest of the note is already on file.</p>
+                <small>Sources · Office note and program rule</small>
+              </div>
+            )}
+            {id === 'experience' && (
+              <div class="record">
+                <h4><Icon name="review" />Case manager review</h4>
+                <p class="small-label" data-optional="Internal case note">Draft to the doctor’s office</p>
+                <p data-optional="We received the office note. It meets this program’s requirements and is ready for the next review.">Thanks for sending the office note. We have the full document. Could you send just the signed page?</p>
+                <div class="finding" data-optional="No outreach needed">Awaiting review · Nothing sent</div>
+              </div>
+            )}
+          </div>
+        </div>
+      ))}
+      <div class="rule-control" hidden>
+        <label><input type="checkbox" role="switch" checked aria-describedby="rule-hint" /><span class="switch"></span>Signature required</label>
+        <p id="rule-hint" aria-live="polite">Change the program rule to see how the same note leads to a different action.</p>
+      </div>
+    </div>
+    <div class="scale-test">
+      <h3>What would I scale?</h3>
+      <p>I’d reuse the review workflow and let each program set its own rules. Before expanding, I’d track review time, cost per resolved case, repeat calls and missed follow-ups. If the team saves time but patients have to call back more often, I’d revisit the design.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.workspace')!;
+  const tabs = root.querySelector<HTMLElement>('.tab-list')!;
+  const buttons = [...tabs.querySelectorAll('button')];
+  const panels = [...root.querySelectorAll<HTMLElement>('.panel')];
+  const rule = root.querySelector<HTMLInputElement>('input')!;
+  const hint = root.querySelector<HTMLElement>('#rule-hint')!;
+  const requirements = [...root.querySelectorAll<HTMLElement>('[data-optional]')]
+    .map(item => ({ item, required: item.textContent!, optional: item.dataset.optional! }));
+
+  function choose(index: number, focus = true) {
+    buttons.forEach((button, i) => {
+      button.setAttribute('aria-selected', String(i === index));
+      button.tabIndex = i === index ? 0 : -1;
+      panels[i].hidden = i !== index;
+    });
+    if (focus) buttons[index].focus({preventScroll:true});
+  }
+  function updateRule() {
+    for (const { item, required, optional } of requirements) {
+      item.textContent = rule.checked ? required : optional;
+    }
+    root.classList.toggle('optional', !rule.checked);
+    hint.textContent = rule.checked
+      ? 'The office needs to send the signed page. Turn the rule off to compare.'
+      : 'The same note is complete. Nobody needs to request a signature.';
+  }
+  tabs.setAttribute('role','tablist');
+  tabs.setAttribute('aria-label','NovaOS layers');
+  buttons.forEach((button, i) => {
+    button.setAttribute('role','tab');
+    panels[i].setAttribute('role','tabpanel');
+    panels[i].setAttribute('aria-labelledby',button.id);
+    panels[i].tabIndex = 0;
+    button.addEventListener('click', () => choose(i));
+    button.addEventListener('keydown', e => {
+      const n = buttons.length;
+      const targets: Record<string,number> = { ArrowRight:(i+1)%n, ArrowLeft:(i+n-1)%n, Home:0, End:n-1 };
+      if (Object.hasOwn(targets,e.key)) {
+        e.preventDefault();
+        choose(targets[e.key]);
+      }
+    });
+  });
+  root.querySelectorAll<HTMLButtonElement>('[data-layer]').forEach(button => {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      choose(Number(button.dataset.layer));
+      if (tabs.getBoundingClientRect().top < 0) tabs.scrollIntoView({ block:'start' });
+    });
+  });
+  rule.addEventListener('change', updateRule);
+  choose(0, false);
+  updateRule();
+  tabs.hidden = false;
+  root.querySelector<HTMLElement>('.rule-control')!.hidden = false;
+</script>
+
+<style>
+  .case {background:var(--surface); border-block:1px solid var(--rule);}
+  .case .section {padding-top:clamp(3.5rem,5.2vw,5.3rem);}
+  .case-intro, .scale-test {display:grid; grid-template-columns:1fr 1fr; gap:5%; align-items:center;}
+  .brief {font-size:clamp(1.025rem,1.36vw,1.22rem); line-height:1.65; color:var(--ink);}
+  .workspace {background:white; border:1px solid var(--rule); border-radius:1rem; margin-top:2.7rem; box-shadow:0 10px 50px -30px #16161618;}
+  .tab-list {display:grid; grid-template-columns:repeat(4,1fr); border-bottom:1px solid var(--rule);}
+  .tab-list button {display:flex; align-items:center; justify-content:center; gap:.8rem; position:relative; padding:1.35rem .5rem; color:var(--muted); font:500 1.14rem/1.4 var(--type); letter-spacing:-.01em; border-radius:.9rem .9rem 0 0;}
+  .tab-list button:hover {color:var(--ink); background:var(--paper);}
+  .tab-list button:focus-visible {outline-offset:-5px;}
+  .tab-list button[aria-selected=true] {color:var(--ink); background:var(--surface);}
+  .tab-list button[aria-selected=true]::after {content:''; position:absolute; height:3px; bottom:-1px; left:0; right:0; background:var(--orange);}
+  .panel {display:grid; grid-template-columns:1fr 1.04fr; gap:7%; align-items:center; padding:2.5rem 5%;}
+  .panel + .panel {border-top:1px solid var(--rule);}
+  .panel:focus-visible {outline-offset:-5px;}
+  .decision h3 {margin-bottom:1rem; font-size:clamp(1.9rem,2.75vw,2.7rem); letter-spacing:-.045em;}
+  .decision .text-action {margin-top:1.45rem;}
+  .evidence {background:radial-gradient(#1616161c .9px,transparent 1px) 0 0/13px 13px, var(--surface); display:grid; place-items:center; padding:1.6rem 7%; border-radius:.75rem; min-height:22rem;}
+  .record {width:min(100%,25rem); background:#fff; padding:1.3rem 1.5rem; font-size:.9rem; border:1px solid var(--rule); box-shadow:0 5px 17px #16161610; border-radius:.65rem;}
+  .sheet {box-shadow:4px -4px #ececec, 5px -5px var(--rule),0 6px 20px #16161615;}
+  h4 {display:flex; gap:.6rem; align-items:center; padding-bottom:1rem; font-size:1.13rem; letter-spacing:-.02em; border-bottom:1px solid var(--rule);}
+  small {display:block; font:500 .77rem/1.5 var(--type); color:var(--muted); margin-top:1rem;}
+  h4 small {margin:0 0 0 auto; font-size:.73rem; padding:.21rem .6rem; border-radius:3rem; background:var(--surface); color:var(--ink);}
+  dl {margin:1rem 0;}
+  dl div {display:flex; align-items:baseline; gap:1rem; justify-content:space-between; padding:.22rem 0;}
+  dt {color:var(--muted);}
+  dd {font-weight:500; text-align:right;}
+  .blank {border-bottom:1px dashed var(--orange);}
+  .small-label {font-weight:500; color:var(--muted); font-size:.78rem; margin:.8rem 0 .1rem;}
+  .finding {margin-top:1rem; border-left:3px solid var(--orange); padding:.65rem .8rem; font-size:.84rem; font-weight:500; background:var(--surface);}
+  .optional .finding, #panel-experience .finding {border-color:var(--rule);}
+  .rule-control {border-top:1px solid var(--rule); display:flex; gap:2.5rem; align-items:center; padding:1rem 5%;}
+  .rule-control p {font-size:.88rem;}
+  label {position:relative; display:inline-flex; align-items:center; gap:.8rem; min-height:2.75rem; cursor:pointer; font-size:.92rem; font-weight:500; flex:none;}
+  input {position:absolute; left:0; top:0; height:100%; width:100%; opacity:0; cursor:pointer; margin:0;}
+  .switch {background:var(--muted); height:1.55rem; width:2.78rem; border-radius:99px; padding:.2rem;}
+  input:focus-visible + .switch {outline:3px solid var(--ink); outline-offset:3px;}
+  input:checked + .switch {background:var(--ink);}
+  .switch::after {content:''; display:block; background:white; height:100%; aspect-ratio:1; border-radius:50%; transition:transform .2s ease;}
+  input:checked + .switch::after {transform:translateX(1.23rem);}
+  .scale-test {grid-template-columns:27% 1fr; margin-top:2.8rem; align-items:start;}
+  @media(max-width:1000px) {
+    .wide {display:none;}
+    .panel {gap:4%; padding:1.6rem 3%;}
+    .evidence {padding:1.4rem 5%;}
+    .record {padding:1.1rem 1rem;}
+    .rule-control {gap:1.6rem;}
+  }
+  @media(max-width:800px) {
+    .case-intro,.panel,.scale-test {grid-template-columns:1fr; gap:1.2rem;}
+    .case .section {padding-top:3.2rem;}
+    .scale-test {margin-top:2rem; gap:.85rem;}
+    .workspace {margin-top:1.7rem;}
+    .tab-list button {flex-direction:column; gap:.35rem; font-size:clamp(.75rem,3.3vw,1rem); padding:1rem .08rem;}
+    .panel {padding:1.6rem 5% 1.25rem; gap:.7rem;}
+    .decision h3 {font-size:1.78rem; margin-bottom:.6rem;}
+    .decision p {font-size:.96rem;}
+    .decision .text-action {margin-top:.38rem;}
+    .rule-control {display:grid; gap:.24rem; padding-block:.8rem 1.25rem;}
+    .rule-control label {justify-self:start;}
+    .evidence {min-height:17rem; padding:1.3rem 5%;}
+    .record {font-size:.82rem;}
+    h4 {font-size:1.05rem;}
+    dl div {gap:.5rem;}
+    .finding {font-size:.8rem;}
+  }
+  @media(max-width:380px) {
+    .panel {padding-inline:4%;}
+    .record {padding:1rem .76rem;}
+    .evidence {padding:1.1rem 3%;}
+    .record h4 {gap:.32rem; font-size:.95rem;}
+    h4 small {font-size:.66rem;}
+  }
+</style>
