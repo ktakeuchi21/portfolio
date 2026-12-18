@@ -14,9 +14,9 @@ A static Astro + TypeScript portfolio for healthcare and AI product building. Ta
 
 Employer experience is separate from independent projects. Healthcare describes the subject of a project; case studies carry the ownership label **Independent build**. Listing cards omit the repeated label.
 
-| Category | Case study | Current status |
+| Category | Project | Current status |
 | --- | --- | --- |
-| Healthcare | [Patient Access Orchestration](https://kaitakeuchi.com/projects/patient-access-orchestration/) | Public synthetic demo |
+| Healthcare | Patient Access Orchestration | Illustration and summary only |
 | Healthcare | [AI Evaluation & Governance Lab](https://kaitakeuchi.com/projects/ai-evaluation-governance-lab/) | In development; Foundry evaluations, source comparison, saved assessments, and section walkthroughs implemented |
 | Healthcare | [Briefing Room](https://kaitakeuchi.com/projects/briefing-room/) | In development; source-linked pre-call briefs, review controls, and recorded evaluation evidence; third in Healthcare, excluded from the homepage |
 | Healthcare | [Pathway](https://kaitakeuchi.com/projects/pathway/) | Public synthetic demo |
@@ -55,7 +55,7 @@ npm run preview
 
 `npm run verify:content` temporarily adds entries in both project categories and employer Work, proves that they generate cards and detail routes, then removes them and restores the normal build. Use it when changing the content infrastructure, not for ordinary copy edits. Avoid running content builds alongside the development server: Astro shares its content cache. Use the production preview after validation to inspect the final catalog.
 
-Routes include `/`, `/work/`, `/projects/`, `/about/`, `/404.html`, the nine case studies listed above, and `/project-notes/briefing-room/evaluation/`. Pathway’s case study lives at `/project-notes/pathway/`; `/projects/pathway/` is reserved for its interactive app, served by Cloudflare with a useful GitHub Pages fallback. The résumé route is intentionally absent.
+Routes include `/`, `/work/`, `/projects/`, `/about/`, `/404.html`, the eight case studies listed above, and `/project-notes/briefing-room/evaluation/`. Pathway’s case study lives at `/project-notes/pathway/`; `/projects/pathway/` is reserved for its interactive app, served by Cloudflare with a useful GitHub Pages fallback. The résumé route is intentionally absent.
 
 ## Visitor analytics
 
@@ -127,6 +127,8 @@ Next Chapter’s case study leads with its narrated 1:28 product walkthrough. Th
 The homepage shows actual app screenshots for Oʻahu Flow Lab and Table for One. Oʻahu Flow Lab uses its case-study image; Table for One uses the earlier simulator's order composer through `homeProjectThumbnails`. That mapping also retains Next Chapter's item research screenshot for future curation. The equal-height thumbnails frame the top of each screenshot. The full Projects listing retains the workflow diagrams for Next Chapter and Table for One. Table for One also uses its diagram as the case-study cover.
 
 ### Drafts and external case studies
+
+Patient Access Orchestration has an illustration and a short summary on Home and Projects. Keep its entry as a draft without a body, screenshots, external destinations or technical details. The build checks enforce this boundary.
 
 - `draft: true` is the safe default: the MDX body does not become a public route, but its intentionally written summary is visible on the listing page. Draft frontmatter is **not private storage**.
 - A completed local narrative with `draft: false` gets an internal case-study link automatically.
@@ -271,4 +273,4 @@ For custom Actions deployments, GitHub’s Pages setting is authoritative; a sou
 
 ## Content and review status
 
-See `docs/content-status.md` for the nine project narratives and deferred content, `docs/verification.md` for validation evidence and limits, and `docs/deployment.md` for hosting configuration. Clinician Matching is pending a verified repository link. Private content questions are in ignored `artifacts/project-content-review.md`; browser review scripts, captures, and research downloads are excluded from Git.
+See `docs/content-status.md` for the project summaries and deferred content, `docs/verification.md` for validation evidence and limits, and `docs/deployment.md` for hosting configuration. Clinician Matching is pending a verified repository link. Private content questions are in ignored `artifacts/project-content-review.md`; browser review scripts, captures, and research downloads are excluded from Git.

@@ -20,14 +20,6 @@ export const projectArchitecture: Record<string, ProjectArchitecture> = {
     ],
     note: 'eBay approval pending. Live sale sync and automatic delisting are planned.',
   },
-  'patient-access-orchestration': {
-    steps: [
-      { title: 'Define the policy', technology: 'Python rules & measurement' },
-      { title: 'Export the behavior', technology: 'Versioned JSON manifests' },
-      { title: 'Explore the workflow', technology: 'React · TypeScript · React Flow' },
-    ],
-    note: 'A browser simulation. No runtime backend.',
-  },
   'briefing-room': {
     steps: [
       { title: 'Inspect the case packet', technology: 'Three records · frozen cases' },

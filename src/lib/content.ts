@@ -14,7 +14,6 @@ const homeSelections = {
 export const homeProjectGroups = projectCategories.map(category => ({ ...category, ...homeSelections[category.id] }));
 
 export const homeProjectSummaries: Record<string, string> = {
-  'patient-access-orchestration': 'Exploring the decisions and human handoffs between a prescription and therapy initiation.',
   'ai-evaluation-governance-lab': 'Testing AI case preparation with source evidence, prompt comparisons, and human review.',
   'next-chapter': 'Turning photos and voice notes into inventory, pricing research, and resale listing drafts.',
   'oahu-flow-lab': 'Exploring how rail, buses, and ferries could work together to reduce traffic on the island where I grew up.',

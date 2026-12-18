@@ -434,6 +434,7 @@ summary { cursor:pointer; }
 .instructor-experience li p { color:var(--muted); }
 .instructor-projects { border-top:1px solid var(--line); padding-top:24px; }
 .instructor-project-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+@media (min-width: 1001px) { .instructor-project-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 .instructor-project-grid article { display:flex; flex-direction:column; min-width:0; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
 .project-preview { position:relative; display:flex; align-items:center; justify-content:center; width:100%; height:310px; padding:16px; border:0; border-bottom:1px solid var(--line); background:#f0eeeb; cursor:zoom-in; }
 .project-preview img { display:block; width:100%; height:100%; object-fit:contain; }

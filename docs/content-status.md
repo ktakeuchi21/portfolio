@@ -1,10 +1,10 @@
 # Content status
 
-Updated October 12, 2026. The site includes Healthcare and Everyday life project tabs and nine complete case-study narratives. Kai requested the reviewed changes be merged and deployed, including the supplied portrait and personal images. GitHub Actions publishes revisions after they reach `main`; deployment completion is recorded in the repository’s Actions history.
+Updated October 12, 2026. The site includes Healthcare and Everyday life project tabs and eight case studies and one overview. Kai requested the reviewed changes be merged and deployed, including the supplied portrait and personal images. GitHub Actions publishes revisions after they reach `main`; deployment completion is recorded in the repository’s Actions history.
 
 | Item | Release content | Remaining content |
 | --- | --- | --- |
-| Patient Access Orchestration | Healthcare; local narrative, public synthetic demo, stack, architecture and design lessons | Optional firsthand reflection; repository remains private |
+| Patient Access Orchestration | Illustration and short summary on Home and Projects | Keep details out of public files |
 | AI Evaluation & Governance Lab | Healthcare, second; local narrative, synthetic workspace screenshot, public source link, architecture and stack | In development; agent execution and evaluation remain planned |
 | Briefing Room | Healthcare, third; source-linked pre-call brief workspace, review controls, fictional records, and recorded evaluation evidence; excluded from the homepage | In development; evaluations are AI-assisted assessments, not human validation or production evidence |
 | Pathway | Healthcare; existing URL retained and narrative revised | Optional firsthand reflection; no duplicate Pathway Agent entry |
@@ -21,7 +21,7 @@ Updated October 12, 2026. The site includes Healthcare and Everyday life project
 | Favorite episodes | One horizontal row with show tabs; six Lenny’s Podcast episodes and four How I AI episodes in Kai’s requested order | None |
 | Clinician Matching | Not included in this release | Repository link needed to verify the project before adding it last under Healthcare |
 
-Product maturity is separate from narrative visibility. All nine project narratives use `draft: false`; private apps and unfinished products can still have useful case studies. Every case study is labeled “Independent build”; listing cards omit the repeated label. The internal category values and existing `#professional`/`#personal` links remain stable while the visible labels describe the subject. Employer experience remains under Work.
+Product maturity is separate from narrative visibility. The eight full project narratives use `draft: false`. Private apps and unfinished products can still have useful case studies. Every case study is labeled “Independent build”; listing cards omit the repeated label. The internal category values and existing `#professional`/`#personal` links remain stable while the visible labels describe the subject. Employer experience remains under Work.
 
 Case-study bodies are concise accounts of the product question, experience, architecture, technology, decisions, and current state. Design lessons are grounded in implementation and documentation. The October 9 Table for One update includes Kai's supplied first-person motivation. Other design lessons remain grounded in project documentation. Questions and detailed local-source references are retained in ignored `artifacts/project-content-review.md`.
 

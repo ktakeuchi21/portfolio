@@ -40,7 +40,7 @@ const socialImage = await readFile(path.join(root, socialImagePath));
 assert.equal(socialImage.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'Social preview must be a PNG');
 assert.equal(socialImage.readUInt32BE(16), 1200, 'Social preview width must match its metadata');
 assert.equal(socialImage.readUInt32BE(20), 630, 'Social preview height must match its metadata');
-for (const route of ['index.html', 'work/index.html', 'projects/index.html', 'about/index.html', 'projects/pathway/index.html', 'project-notes/pathway/index.html', 'projects/patient-access-orchestration/index.html', 'projects/what-i-made/index.html', 'projects/interlude/index.html', 'projects/table-for-one/index.html', '404.html']) {
+for (const route of ['index.html', 'work/index.html', 'projects/index.html', 'about/index.html', 'projects/pathway/index.html', 'project-notes/pathway/index.html', 'projects/what-i-made/index.html', 'projects/interlude/index.html', 'projects/table-for-one/index.html', '404.html']) {
   assert(files.includes(path.join(root, route)), `Missing required page: ${route}`);
 }
 
@@ -239,6 +239,29 @@ for (const collection of ['projects', 'work']) {
 assert(!files.includes(path.join(root, 'resume/index.html')), 'The résumé page is intentionally removed');
 assert(files.every(file => !/Amgen.*\.pdf$/i.test(file)), 'An application PDF must not be published');
 const listing = await readFile(path.join(root, 'projects/index.html'), 'utf8');
+// This project has two summary cards and no other public content.
+const previewOnly = 'patient-access-orchestration';
+const previewSource = await readFile(`src/content/projects/${previewOnly}.mdx`, 'utf8');
+assert(/^draft: true$/m.test(previewSource) && previewSource.trim().endsWith('\n---'), 'Keep the overview free of case-study content');
+assert(!/^(?:caseStudy|liveDemo|github|image|tags|demoVideo):/m.test(previewSource), 'Keep the overview free of links and attachments');
+for (const file of files) {
+  const name = path.relative(root, file);
+  assert(!name.includes(previewOnly) && !name.includes('patient-access-workflow'), `Unexpected overview artifact: ${name}`);
+  if (!/\.(?:html|css|m?js|json|xml|txt|svg|vtt|map)$/i.test(name)) continue;
+  const output = await readFile(file, 'utf8');
+  assert(!/(?:projects|project-notes)\/patient-access-orchestration|patient-access-orchestration\.|patient-access-workflow|patient-access-ai|workflow-overview-/i.test(output), `Private project reference in ${name}`);
+  if (!name.endsWith('.html')) continue;
+  const cards = output.match(/<article\b[^>]*data-project="patient-access-orchestration"[^>]*>[\s\S]*?<\/article>/g) ?? [];
+  const allowOverview = name === 'index.html' || name === 'projects/index.html';
+  assert.equal(cards.length, allowOverview ? 1 : 0, `Unexpected overview visibility in ${name}`);
+  if (allowOverview) {
+    assert(cards[0].includes('patient-preview') && cards[0].includes('project-summary'), 'Missing overview illustration or summary');
+    assert(!/<(?:a|button|img|video|iframe)\b|project-(?:actions|status|detail)|visual-architecture|data-visual-tabs|class="tags"/i.test(cards[0]), 'The overview must contain only the illustration, title and summary');
+  } else {
+    assert(!output.includes('Patient Access Orchestration'), `Unexpected overview in ${name}`);
+  }
+}
+
 const professionalStart = listing.indexOf('id="professional"');
 const personalStart = listing.indexOf('id="personal"');
 assert(professionalStart >= 0 && personalStart > professionalStart, 'Project category sections are missing or out of order');
@@ -251,6 +274,7 @@ for (const [category, slugs] of Object.entries({professional: ['patient-access-o
     const cardPosition = section.indexOf(`data-project="${slug}"`);
     assert(cardPosition > previousCard, `${slug}: incorrect project order`);
     previousCard = cardPosition;
+    if (slug === previewOnly) continue;
     const route = slug === 'oahu-flow-lab' ? `${slug}/story` : slug;
     const detail = await readFile(path.join(root, slug === 'pathway' ? 'project-notes' : 'projects', route, 'index.html'), 'utf8');
     assert(detail.includes('class="architecture-flow"') && detail.includes('class="technology-stack"'), `${slug}: missing architecture or stack`);
@@ -270,5 +294,4 @@ assert(pathwayFallback.includes('https://case-resolution-frontend.onrender.com/'
 assert(pathwayFallback.includes(`${base}/project-notes/pathway/`), 'Pathway fallback needs its case-study link');
 assert(!pathwayFallback.includes('<iframe'), 'Pathway is served directly, not embedded');
 assert(listing.includes(`${base}/project-notes/pathway/`) && listing.includes(`${base}/projects/pathway/`), 'Pathway needs distinct case-study and app links');
-assert(!listing.includes('github.com/ktakeuchi21/patient-access-ai'), 'The private repository must not become a public action');
 console.log(`Verified ${pages.length} pages and ${checked} local asset/link targets at ${base || '/'}. Metadata, images, drafts, and résumé removal passed.`);

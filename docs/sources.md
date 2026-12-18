@@ -12,7 +12,6 @@ Reviewed September 13, 2026. The sources below provide facts and assets, not dev
 
 ## Personal projects
 
-- [Patient Access Orchestration](https://patient-access-orchestration.ktakeuchi.chatgpt.site/): synthetic workflow demonstration and existing case-study destination. The unauthenticated repository API returned 404 during implementation, so no GitHub action is shown for this project.
 - [Pathway README](https://github.com/ktakeuchi21/case-resolution-agent): verified the current frontend URL, roles, case/context separation, retrieval and citation behavior, human-reviewed drafts, system design, and demonstration boundaries. A demo’s documentation is not proof of real-world efficacy; the case study makes no such claim.
 - [What I Made README](https://github.com/ktakeuchi21/what-i-made): product motivation, photo-first capture, voice-assisted notes, local archive, culinary map, and public sample URL.
 
@@ -20,7 +19,6 @@ Reviewed September 13, 2026. The sources below provide facts and assets, not dev
 
 The screenshots come from Kai’s project documentation and demos, copied unchanged at his request. Interlude, What I Made, and Table for One were added or refreshed September 15, 2026; the new What I Made image came from the README-update checkout. Table for One's cover changed to an original workflow diagram on October 10, recorded below. No fictional employer interface or architecture was created. Project source URLs and third-party photo licenses are retained in `public/credits.txt`, accessible from the Projects page.
 
-- `patient-access-workflow.png`: 1600 × 1150, the public site’s existing workflow-overview image.
 - `pathway-workspace.png`: 1440 × 900, the public repository’s desktop workspace screenshot with a synthetic case.
 - `what-i-made-map.png`: 390 × 844, the public repository’s fictional sample map screenshot, recaptured September 15 with the current country-density map. The source app’s complete media attribution is preserved to retain the provenance of any visible thumbnail fragments; its country boundaries use public-domain Natural Earth data.
 - `interlude-today.jpg`: 1280 × 720, the public Interlude repository’s Today view, captured September 15 with a synthetic Demo profile and learning history. The same image appears on its project card and case-study cover.

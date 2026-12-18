@@ -35,7 +35,7 @@ The sections below record the original foundation verification before résumé r
 - Visible source copy was reviewed for the agreed employer boundaries. Syneos is described as early strategy and prototyping. Unverified résumé-only metrics and patent-grant claims are omitted.
 - The application PDFs were not copied into the repository. No résumé PDF, phone number, internal employer product name, confidential case data, or invented outcome is published.
 - The three personal projects are labeled as personal projects and as synthetic or fictional demonstrations where applicable.
-- The public Patient Access demo, Pathway frontend, and What I Made public sample returned HTTP 200. Public repository documentation supplied project descriptions and current destinations. The Patient Access repository was unavailable through the unauthenticated API, so its GitHub action is omitted.
+- The Pathway frontend and What I Made public sample returned HTTP 200.
 - Image provenance, third-party attribution, and font licenses are retained. See `sources.md` and `../public/credits.txt`.
 
 ## Limits and deferred work
@@ -57,8 +57,8 @@ The expanded portfolio is validated locally and has not been pushed or deployed.
 - Browser review used Chromium at widths 390, 768, and 1440, with a 900px viewport height, across Home, Projects, five case studies, and About: 24 route/viewport combinations. All returned 200, had one h1 and no skipped heading levels, loaded images, and had no horizontal overflow. Main navigation, action links, and summary controls met a 44px height check. Inline prose/title links were not claimed to meet that height.
 - Browser actions verified visible 2px keyboard focus on the skip link, Enter moving focus to main, a Personal category jump with its heading visible, Interlude navigation and return to the Personal category, the credits disclosure, and employer Work navigation. Removed `/resume/` and an unknown route returned 404.
 - Screenshots were captured in ignored `output/playwright/`. Visual inspection covered the desktop catalog, mobile Personal section, tablet homepage, mobile case introduction, mobile/desktop technology lists, and representative mobile/desktop architecture flows. No clipped text or awkward figure wrapping was observed in those inspected views.
-- Rendered case-study body word counts: Orchestration 523, Pathway 545, What I Made 567, Interlude 576, Table for One 590, including figure and stack text.
-- Direct read-only HTTP checks returned 200 for the two public healthcare demos, Orchestration case study, two public project repositories, What I Made's fictional sample, and its linked media manifest. Private or unavailable destinations are omitted.
+- Rendered case-study body word counts: Pathway 545, What I Made 567, Interlude 576, Table for One 590, including figure and stack text.
+- Direct read-only HTTP checks returned 200 for the Pathway demo, two public project repositories, What I Made's fictional sample, and its linked media manifest. Private or unavailable destinations are omitted.
 - `git diff --check` passed. Employer content and dependency/hosting configuration were not changed.
 
 The first development preview showed stale collection entries after fixture builds shared its Astro content cache. Browser inspection caught this; the dev server was stopped and the final production output served at the same URL. The production browser review confirmed all five catalog entries. A browser helper initially used a JavaScript global unavailable in that tool sandbox; the helper was corrected and the interaction suite then passed. Neither issue is represented as a passing initial check.

@@ -13,7 +13,6 @@ Portrait credits (Pexels License, https://www.pexels.com/license/):
 - Fulfillment: Mikhail Nilov, https://www.pexels.com/photo/headshot-of-a-man-smiling-7625294/
 Original app image preparation: resized/cropped for role avatars and converted to WebP. The portfolio screenshots are copied unchanged.
 Full attribution: https://github.com/ktakeuchi21/case-resolution-agent/blob/main/docs/stock-portraits.md
-Patient Access Orchestration: https://patient-access-orchestration.ktakeuchi.chatgpt.site/assets/workflow-overview-Ch28Rs4H.png
 What I Made: https://github.com/ktakeuchi21/what-i-made/blob/main/docs/assets/readme/map.png
 Interlude: https://github.com/ktakeuchi21/interlude/blob/main/docs/screenshots/today.jpg
 Table for One: Earlier desktop voice-order composer screenshot, 1440 × 2998, copied unchanged October 9, 2026 from the private project documentation (docs/screenshots/voice-order-desktop.png). Captured from the local simulator with synthetic orders and dummy payment behavior; no real calls, charges, or transcription requests. Used as the homepage thumbnail; the Projects listing and case-study cover use table-for-one-workflow.svg. The private repository and app are not linked publicly.
