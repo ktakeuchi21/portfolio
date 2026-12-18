@@ -1,0 +1,30 @@
+---
+import { withBase } from '../lib/site';
+
+// Static HTML redirects need a small script to carry section links through the move.
+export function getStaticPaths() {
+  return ['novartis', 'projects/novartis-case-study', 'projects/novartis', 'projects/novaos']
+    .map(novartisAlias => ({ params: { novartisAlias } }));
+}
+
+const target = withBase('/novartis-case-study/');
+const canonical = Astro.site ? new URL(target, Astro.site).href : target;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="canonical" href={canonical} />
+    <title>Building for NovaOS | Kai Takeuchi</title>
+    <script is:inline define:vars={{ target }}>
+      location.replace(target + location.search + location.hash);
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0;url=${target}`} /></noscript>
+  </head>
+  <body>
+    <a href={target}>View the Novartis case study</a>
+  </body>
+</html>

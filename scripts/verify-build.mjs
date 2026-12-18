@@ -20,9 +20,10 @@ const files = await walk(root);
 const pages = files.filter(file => file.endsWith('.html'));
 const unlistedCases = new Map([
   ['projects/argenx-case-study/index.html', 'first-dose'],
-  ['novartis/index.html', 'novaos'],
+  ['novartis-case-study/index.html', 'novaos'],
 ]);
 const novartisRedirects = new Set([
+  'novartis/index.html',
   'projects/novartis-case-study/index.html',
   'projects/novartis/index.html',
   'projects/novaos/index.html',
@@ -89,12 +90,14 @@ for (const file of pages) {
     continue;
   }
   if (novartisRedirects.has(relative)) {
-    const target = `${base}/novartis/`;
+    const target = `${base}/novartis-case-study/`;
     const canonical = process.env.SITE_URL ? new URL(target, origin).href : target;
     assert(html.includes(`http-equiv="refresh" content="0;url=${target}"`), `${relative}: wrong redirect`);
     assert(html.includes(`rel="canonical" href="${canonical}"`), `${relative}: wrong canonical`);
     assert(html.includes('name="robots" content="noindex"'), `${relative}: keep shortcut unlisted`);
-    assert(!/<(?:script|iframe)\b/i.test(html), `${relative}: unexpected script or embed`);
+    assert(html.includes('name="referrer" content="no-referrer"'), `${relative}: unexpected referrer policy`);
+    assert(html.includes('location.search + location.hash'), `${relative}: preserve section links`);
+    assert(!/<(?:script[^>]*\bsrc=|iframe\b)/i.test(html), `${relative}: unexpected external script or embed`);
     continue;
   }
   const isUnlistedCase = unlistedCases.has(relative);
@@ -107,9 +110,9 @@ for (const file of pages) {
   for (const entry of hiddenRoutes) {
     if (relative === entry) continue;
     const hiddenPath = '/' + entry.replace('/index.html', '');
-    assert(!html.includes(hiddenPath), `${relative}: ${hiddenPath} must stay unlisted`);
+    assert(!new RegExp(hiddenPath + '(?=[/?#"\'\\s]|$)').test(html), `${relative}: ${hiddenPath} must stay unlisted`);
   }
-  if (relative === 'novartis/index.html') {
+  if (relative === 'novartis-case-study/index.html') {
     assert(html.includes('NovaOS') && !html.includes('NOVAOS'), 'Preserve NovaOS branding');
     assert(html.includes('<video') && html.includes('/videos/novaos/kai-takeuchi.mp4'), 'Missing NovaOS introduction');
     assert(html.includes('id="transcript"') && html.includes('id="panel-experience"'), 'Missing transcript or case');
