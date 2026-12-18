@@ -1,6 +1,7 @@
 ---
 import { profile, withBase } from '../lib/site';
 import Introduction from '../experiences/novaos/Introduction.astro';
+import Strategy from '../experiences/novaos/Strategy.astro';
 import Projects from '../experiences/novaos/Projects.astro';
 import Mark from '../experiences/novaos/Mark.astro';
 import Icon from '../experiences/novaos/Icon.astro';
@@ -8,7 +9,7 @@ import '../experiences/novaos/page.css';
 
 // Keep application pages outside the public project collection.
 const title = 'Building for NovaOS | ' + profile.name;
-const description = 'How I’d approach the NovaOS product owner role at Novartis, from a patient services workflow to the decisions behind enterprise scale.';
+const description = 'How I’d pilot AI-assisted document review for NovaOS at Novartis and decide when to expand it across patient support programs.';
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const image = new URL(withBase('/images/social-preview-studio.png'), Astro.site ?? Astro.url.origin);
 const imageAlt = profile.name + ', ' + profile.positioning + ', beside a mountain ridge.';
@@ -71,6 +72,7 @@ const experience = [
         <Mark />
         <nav aria-label="On this page">
           <a href="#experience">Experience</a>
+          <a href="#strategy">NovaOS strategy</a>
           <a href="#projects">Projects</a>
         </nav>
         <a class="portfolio" href={withBase('/')}>View portfolio <Icon name="external" size={16} /></a>
@@ -94,6 +96,7 @@ const experience = [
           ))}
         </div>
       </section>
+      <Strategy />
       <Projects />
     </main>
     <footer>

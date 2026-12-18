@@ -117,7 +117,11 @@ for (const file of pages) {
     assert(html.includes('<video') && html.includes('/videos/novaos/kai-takeuchi.mp4'), 'Missing NovaOS introduction');
     assert(html.includes('id="transcript"'), 'Missing NovaOS video transcript');
     const headings = [...html.matchAll(/<section\b[^>]*\baria-labelledby="([^"]+)"/g)].map(match => match[1]);
-    assert.deepEqual(headings, ['headline', 'experience-heading', 'projects-heading'], 'Show experience directly after the NovaOS introduction');
+    assert.deepEqual(headings, ['headline', 'experience-heading', 'strategy-heading', 'projects-heading'], 'Keep experience directly after the pitch and strategy before projects');
+    assert(html.includes('href="#strategy"') && html.includes('id="strategy"'), 'Link to the NovaOS product strategy');
+    for (const phase of ['pilot', 'reuse', 'rollout']) {
+      assert(html.includes(`aria-controls="strategy-${phase}"`) && html.includes(`id="strategy-${phase}"`), `Missing NovaOS rollout phase: ${phase}`);
+    }
   }
   if (simulatorPages.has(relative)) {
     // The standalone simulator has its own shell and client-side navigation.

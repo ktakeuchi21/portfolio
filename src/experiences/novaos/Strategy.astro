@@ -1,0 +1,226 @@
+---
+import { withBase } from '../../lib/site';
+
+const phases = [
+  {
+    id: 'pilot',
+    label: 'Pilot program',
+    question: 'Did we save work for everyone involved?',
+    decision: 'I’d compare similar cases with and without the agent. I’d expand if teams resolve cases faster, repeat requests fall and reviewers catch at least as many missing items.',
+    measures: 'Time to a complete file, staff minutes per case, repeat requests to patients and offices, and the share of missing items reviewers catch.',
+  },
+  {
+    id: 'reuse',
+    label: 'Second program',
+    question: 'Can a new team launch by changing the rules?',
+    decision: 'I’d choose a program with different documentation requirements. If it needs its own version of the agent, I’d revisit the shared design before adding a third program.',
+    measures: 'Time and cost to launch, engineering hours and the share of workflow steps the second team can reuse unchanged.',
+  },
+  {
+    id: 'rollout',
+    label: 'Wider rollout',
+    question: 'Do teams keep using it, and can they trust it?',
+    decision: 'I’d expand in stages and review exceptions with case managers. If the agent misses a patient mismatch, I’d pause that workflow and retest it before resuming.',
+    measures: 'Weekly adoption among case managers, plus the number of unsupported recommendations, missed escalations and staff corrections per 100 cases.',
+  },
+];
+---
+<section id="strategy" class="wrap section" aria-labelledby="strategy-heading">
+  <h2 id="strategy-heading">What I’d prioritize for <em>NovaOS.</em></h2>
+  <p class="proposal">I’d build a shared document review workflow for patient support programs. We could then test whether faster reviews for case managers also mean fewer repeat requests for patients and doctors’ offices.</p>
+
+  <div class="priorities">
+    <article>
+      <svg viewBox="0 0 132 84" aria-hidden="true">
+        <path class="back" d="M2 12h50v68H2z"/>
+        <path class="page" d="M13 4h39l15 15v53H13z"/>
+        <path d="M52 4v15h15M24 20h16M24 31h31M24 39h25"/>
+        <path class="accent" stroke-dasharray="3 4" d="M24 58h31"/>
+        <circle class="page" cx="71" cy="49" r="22"/>
+        <path stroke-width="4" d="m87 65 14 14"/>
+        <path class="accent" d="M55 56c8-7 13-22 8-18-4 3-5 23 0 19s6-13 6-9c-1 9 4 9 7 4 0 4 4 2 7 0"/>
+      </svg>
+      <h3>Find what’s missing</h3>
+      <p>A rule flags an unsigned note. An agent looks for a signed copy. If it finds none, it shows the case manager the source and drafts a request for just the missing page.</p>
+    </article>
+    <article>
+      <svg viewBox="0 0 132 84" aria-hidden="true">
+        <path d="M29 42h19c8 0 8-7 8-14V17q0-6 7-6h13M46 42h30M46 42c10 0 10 7 10 14v11q0 6 7 6h13"/>
+        <circle class="back" cx="20" cy="48" r="17"/>
+        <circle class="page" cx="22" cy="42" r="16"/>
+        <path class="accent" d="m15 42 5 5 9-10"/>
+        <path d="M76 11h51M76 42h51M76 73h51"/>
+        <g class="accent page">
+          <circle cx="90" cy="11" r="6"/>
+          <circle cx="115" cy="42" r="6"/>
+          <circle cx="99" cy="73" r="6"/>
+        </g>
+      </svg>
+      <h3>Let programs set the rules</h3>
+      <p>I’d build search, evidence links and drafting once. Each program could specify which documents it accepts, whose signature it needs and who approves outreach.</p>
+    </article>
+    <article>
+      <svg viewBox="0 0 132 84" aria-hidden="true">
+        <path class="back" d="M2 12h82v68H2z"/>
+        <rect class="page" x="12" y="4" width="82" height="67" rx="5"/>
+        <path d="m23 21 3 3 6-7M42 21h35m-54 33 3 3 6-7M42 54h25"/>
+        <rect class="page accent" x="18" y="29" width="100" height="17" rx="3"/>
+        <path class="accent" d="M28 33v5m0 4v.1M42 38h43m9 0h11"/>
+      </svg>
+      <h3>Test when AI should stop</h3>
+      <p>I <a href={withBase('/projects/ai-evaluation-governance-lab/#what-the-first-experiments-showed')}>tested two prompts</a> on 36 synthetic cases in Microsoft Foundry. Only the checklist prompt flagged a patient mismatch for review. I’d require every release to catch that error and pause outreach.</p>
+    </article>
+  </div>
+
+  <div class="roadmap">
+    <div class="roadmap-top">
+      <h3 id="rollout-heading">How I’d roll it out</h3>
+      <div class="phases" role="tablist" aria-labelledby="rollout-heading" hidden>
+        {phases.map(({id, label}) => (
+          <button type="button" role="tab" id={'phase-'+id} aria-controls={'strategy-'+id}>{label}</button>
+        ))}
+      </div>
+    </div>
+    {phases.map(({id, label, question, decision, measures}) => (
+      <div class="phase" id={'strategy-'+id}>
+        <h4>{label}</h4>
+        <div>
+          <p class="prompt">{question}</p>
+          <p>{decision}</p>
+        </div>
+        <div>
+          <p class="prompt">What I’d measure</p>
+          <p>{measures}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  // Keep the full rollout readable in print and without JavaScript.
+  const list = document.querySelector<HTMLElement>('#strategy [role="tablist"]')!;
+  const tabs = Array.from(list.querySelectorAll('button'));
+  const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')!)!);
+
+  function selectPhase(index: number) {
+    tabs.forEach((tab, i) => {
+      tab.tabIndex = i === index ? 0 : -1;
+      tab.setAttribute('aria-selected', String(i === index));
+      panels[i].hidden = i !== index;
+    });
+  }
+
+  tabs.forEach((tab, index) => {
+    const panel = panels[index];
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', tab.id);
+    panel.tabIndex = 0;
+    tab.addEventListener('click', () => selectPhase(index));
+    tab.addEventListener('keydown', event => {
+      let next = index;
+      switch (event.key) {
+        case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
+        case 'ArrowRight': next = (index + 1) % tabs.length; break;
+        case 'Home': next = 0; break;
+        case 'End': next = tabs.length - 1; break;
+        default: return;
+      }
+      event.preventDefault();
+      selectPhase(next);
+      tabs[next].focus();
+    });
+  });
+  selectPhase(0);
+  list.hidden = false;
+</script>
+
+<style>
+  #strategy { border-top:1px solid var(--rule); }
+  .proposal {
+    max-width:69ch;
+    margin-top:1.3rem;
+    font-size:clamp(1.12rem,1.45vw,1.4rem);
+    line-height:1.48;
+    letter-spacing:-.012em;
+  }
+  .priorities {
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0,1fr));
+    gap:4.3%;
+    margin-block:clamp(2.45rem,3.5vw,3.85rem);
+  }
+  .priorities svg {
+    display:block;
+    height:clamp(3.8rem,5.4vw,5.3rem);
+    fill:none;
+    stroke:currentColor;
+    stroke-width:2;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    margin-bottom:1.45rem;
+  }
+  .back { stroke:none; fill:#eaeaea; }
+  .page { fill:var(--paper); }
+  .accent { stroke:var(--orange); stroke-width:2.5; }
+  .priorities h3 { font-size:clamp(1.36rem,1.85vw,1.8rem); line-height:1.16; margin-bottom:.85rem; }
+  .priorities a { text-decoration:underline; text-decoration-thickness:1px; }
+  .priorities a:hover { text-decoration-color:var(--orange); }
+  .roadmap {
+    background:var(--surface);
+    border-radius:1rem;
+    padding:clamp(1.45rem,2.6vw,2.5rem);
+  }
+  .roadmap-top, .phases { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; }
+  .roadmap h3 { font-size:clamp(1.5rem,2vw,2rem); }
+  .phases { gap:clamp(1.5rem,3vw,3.25rem); }
+  .phases button {
+    min-height:2.85rem;
+    font-weight:500;
+    color:var(--muted);
+    border-bottom:3px solid transparent;
+  }
+  .phases button:hover { border-color:#aaa; color:var(--ink); }
+  .phases button[aria-selected="true"] { border-color:var(--orange); color:var(--ink); }
+  .phase {
+    display:grid;
+    grid-template-columns:1.38fr 1fr;
+    gap:1rem 6%;
+    border-top:1px solid #d1d1d1;
+    margin-top:1.4rem;
+    padding-top:1.6rem;
+  }
+  h4 { grid-column:1/-1; font-size:1.25rem; }
+  .phase[role="tabpanel"] h4 { display:none; }
+  .prompt { font-size:1.12rem; line-height:1.35; font-weight:600; letter-spacing:-.02em; margin-bottom:.55rem; }
+  @media(max-width:1030px) {
+    .priorities { gap:3%; }
+    .priorities h3 { font-size:1.32rem; }
+  }
+  @media(max-width:900px) {
+    .priorities { grid-template-columns:1fr; gap:1.75rem; }
+    .priorities article { display:grid; grid-template-columns:7rem 1fr; column-gap:1.7rem; }
+    .priorities svg { grid-row:1/3; margin:0; }
+    .priorities h3 { font-size:1.5rem; margin-bottom:.6rem; }
+    .roadmap-top { flex-direction:column; align-items:start; gap:.85rem; }
+    .phase { margin-top:-1px; padding-top:1.25rem; }
+    .phase + .phase:not([role="tabpanel"]) { margin-top:1.25rem; }
+  }
+  @media(max-width:680px) {
+    .priorities { margin-block:2rem; }
+    .priorities article { grid-template-columns:3.4rem 1fr; column-gap:.8rem; align-items:center; }
+    .priorities svg { grid-row:1; width:100%; height:auto; }
+    .priorities h3 { margin:0; font-size:1.28rem; }
+    .priorities p { grid-column:1/-1; margin-top:.8rem; }
+    .roadmap { padding:1.25rem; }
+    .phases { width:100%; gap:.55rem; }
+    .phases button { font-size:.9rem; line-height:1.2; text-wrap:balance; }
+    .phase { grid-template-columns:1fr; gap:1.2rem; }
+    .prompt { font-size:1.05rem; margin-bottom:.4rem; }
+  }
+  @media print {
+    .phases { display:none; }
+    .roadmap .phase { display:grid !important; margin-top:1.25rem; break-inside:avoid; }
+    .phase[role="tabpanel"] h4 { display:block; }
+  }
+</style>
