@@ -23,20 +23,43 @@ function sync() {
   updateCue();
 }
 
+// Keep the portrait over the native player until it can actually display a frame.
+function revealVideo() {
+  if (cover.hidden || video.paused || video.seeking || video.readyState < video.HAVE_CURRENT_DATA) return;
+  const focused = document.activeElement === cover;
+  cover.removeAttribute('aria-busy');
+  cover.hidden = true;
+  controls.hidden = false;
+  if (focused) {
+    playback.focus({ preventScroll:true });
+    frame.scrollIntoView({ block:'nearest' });
+  }
+}
+
+video.addEventListener('playing', () => {
+  if (cover.hidden) return;
+  if (typeof video.requestVideoFrameCallback === 'function') {
+    video.requestVideoFrameCallback(revealVideo);
+  } else {
+    // Give older browsers a paint cycle after playback starts.
+    requestAnimationFrame(() => requestAnimationFrame(revealVideo));
+  }
+});
+
 async function play() {
   try {
     await video.play();
   } catch {
     // Allow another user gesture if a browser declined the original play request.
+    cover.removeAttribute('aria-busy');
     sync();
   }
 }
 
 function watch(at?: number) {
-  cover.hidden = true;
-  controls.hidden = false;
   if (at !== undefined) video.currentTime = at;
-  playback.focus({ preventScroll:true });
+  if (!cover.hidden) cover.setAttribute('aria-busy', 'true');
+  (cover.hidden ? playback : cover).focus({ preventScroll:true });
   frame.scrollIntoView({ block:'nearest' });
   play();
 }
@@ -65,6 +88,7 @@ video.addEventListener('ended', () => {
   if (focused) cover.focus({preventScroll:true});
 });
 video.addEventListener('error', () => {
+  cover.removeAttribute('aria-busy');
   frame.querySelector<HTMLElement>('.playback-error')!.hidden = false;
 });
 
@@ -103,4 +127,6 @@ document.querySelectorAll<HTMLAnchorElement>('[data-play]').forEach(link => {
 });
 video.controls = false;
 cover.hidden = false;
+// The native poster is only for visitors using the player without JavaScript.
+video.removeAttribute('poster');
 sync();

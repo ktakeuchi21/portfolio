@@ -111,6 +111,7 @@ const sections = [
   }
   video:focus-visible, .cover:focus-visible { outline-offset:-5px; outline-color:white; }
   .cover { background:var(--ink); container-type:inline-size; position:absolute; inset:0; isolation:isolate; text-align:left; color:white; }
+  .cover[aria-busy="true"] { cursor:progress; }
   .cover img { position:absolute; z-index:-3; inset:0 0 0 auto; width:80%; height:100%; object-fit:cover; object-position:center top; mask-image:linear-gradient(90deg,transparent 0%,#0002 10%,#000d 32%,#000 50%); }
   .cover::before { content:''; position:absolute; inset:0; z-index:-2; background:linear-gradient(0deg, #101010e6, transparent 35%), linear-gradient(90deg,#161616 1%,#16161677 32%, transparent 59%); }
   .waves { width:100%; height:100%; position:absolute; inset:0; z-index:-1; }
