@@ -115,7 +115,9 @@ for (const file of pages) {
   if (relative === 'novartis-case-study/index.html') {
     assert(html.includes('NovaOS') && !html.includes('NOVAOS'), 'Preserve NovaOS branding');
     assert(html.includes('<video') && html.includes('/videos/novaos/kai-takeuchi.mp4'), 'Missing NovaOS introduction');
-    assert(html.includes('id="transcript"') && html.includes('id="panel-experience"'), 'Missing transcript or case');
+    assert(html.includes('id="transcript"'), 'Missing NovaOS video transcript');
+    const headings = [...html.matchAll(/<section\b[^>]*\baria-labelledby="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(headings, ['headline', 'experience-heading', 'projects-heading'], 'Show experience directly after the NovaOS introduction');
   }
   if (simulatorPages.has(relative)) {
     // The standalone simulator has its own shell and client-side navigation.

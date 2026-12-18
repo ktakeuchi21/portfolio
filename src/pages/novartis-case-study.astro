@@ -1,7 +1,6 @@
 ---
 import { profile, withBase } from '../lib/site';
 import Introduction from '../experiences/novaos/Introduction.astro';
-import LayerCase from '../experiences/novaos/LayerCase.astro';
 import Projects from '../experiences/novaos/Projects.astro';
 import Mark from '../experiences/novaos/Mark.astro';
 import Icon from '../experiences/novaos/Icon.astro';
@@ -71,7 +70,6 @@ const experience = [
       <div class="wrap">
         <Mark />
         <nav aria-label="On this page">
-          <a href="#case">Case study</a>
           <a href="#experience">Experience</a>
           <a href="#projects">Projects</a>
         </nav>
@@ -80,7 +78,6 @@ const experience = [
     </header>
     <main id="main" tabindex="-1">
       <Introduction movie={movie} />
-      <LayerCase />
       <section id="experience" class="wrap section" aria-labelledby="experience-heading">
         <h2 id="experience-heading">From the first client to <em>enterprise scale.</em></h2>
         <div class="roles">

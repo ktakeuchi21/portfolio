@@ -62,7 +62,9 @@ svg { flex:none; }
 .role:last-child { padding-bottom:0; }
 .role div p { color:var(--muted); margin-top:.55rem; font-size:.93rem; }
 .chapter { justify-self:end; font-size:.84rem; font-variant-numeric:tabular-nums; border:1px solid var(--rule); border-radius:99px; padding:.57rem 1.1rem; }
-#projects { border-top:1px solid var(--rule); display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; column-gap:2rem; }
+#experience, #projects { border-top:1px solid var(--rule); }
+#experience { padding-top:clamp(2.5rem,4vw,4rem); }
+#projects { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; column-gap:2rem; }
 #projects-heading em { display:inline-block; }
 .project-filters { display:flex; align-items:center; gap:1.25rem; }
 .project-filters button { min-height:2.75rem; min-width:2.75rem; font-weight:500; border-bottom:2px solid transparent; }

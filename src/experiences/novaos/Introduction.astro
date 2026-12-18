@@ -13,7 +13,7 @@ const cues = captions.trim().split(/\r?\n\r?\n/).slice(1).map(block => block.spl
 const sections = [
   { first: 1, title: 'My goal for NovaOS' },
   { first: 8, title: 'Leading product at Syneos Health' },
-  { first: 16, title: 'One case across four layers' },
+  { first: 16, title: 'Reviewing an unsigned office note' },
   { first: 30, title: 'Starting Optum Match' },
   { first: 36, title: 'Scaling at UnitedHealthcare' },
   { first: 40, title: 'Pathway' },
@@ -67,16 +67,15 @@ const sections = [
   <div class="actions">
     <a class="button" href={movie} data-play aria-controls="intro-film"><Icon name="play" size={17} /> Watch the video</a>
   </div>
-</section>
-
-<section id="transcript" aria-labelledby="transcript-heading">
-  <h2 id="transcript-heading">Video transcript</h2>
-  {sections.map(({first, title}, i) => (
-    <div>
-      <h3>{title}</h3>
-      <p>{cues.slice(first - 1, (sections[i + 1]?.first ?? cues.length + 1) - 1).join(' ')}</p>
-    </div>
-  ))}
+  <div id="transcript">
+    <h2 id="transcript-heading">Video transcript</h2>
+    {sections.map(({first, title}, i) => (
+      <div>
+        <h3>{title}</h3>
+        <p>{cues.slice(first - 1, (sections[i + 1]?.first ?? cues.length + 1) - 1).join(' ')}</p>
+      </div>
+    ))}
+  </div>
 </section>
 
 <script>
