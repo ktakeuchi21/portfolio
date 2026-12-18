@@ -6,7 +6,8 @@ import Icon from './Icon.astro';
 import captions from './intro.vtt?raw';
 import captionsLink from './intro.vtt?url';
 
-const movie = withBase('/videos/novaos/kai-takeuchi.mp4');
+interface Props { movie: string }
+const { movie } = Astro.props;
 // Keep a text equivalent of the open captions available to screen readers.
 const cues = captions.trim().split(/\r?\n\r?\n/).slice(1).map(block => block.split(/\r?\n/).slice(1).join(' '));
 const sections = [

@@ -13,6 +13,7 @@ const description = 'How I’d approach the NovaOS product owner role at Novarti
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const image = new URL(withBase('/images/social-preview-studio.png'), Astro.site ?? Astro.url.origin);
 const imageAlt = profile.name + ', ' + profile.positioning + ', beside a mountain ridge.';
+const movie = withBase('/videos/novaos/kai-takeuchi.mp4?v=866ddd9d');
 const experience = [
   {
     company:'Syneos Health', role:'Principal Product Manager', at:17.75, stamp:'0:18',
@@ -78,7 +79,7 @@ const experience = [
       </div>
     </header>
     <main id="main" tabindex="-1">
-      <Introduction />
+      <Introduction movie={movie} />
       <LayerCase />
       <section id="experience" class="wrap section" aria-labelledby="experience-heading">
         <h2 id="experience-heading">From the first client to <em>enterprise scale.</em></h2>
@@ -88,7 +89,7 @@ const experience = [
               <div><h3>{company}</h3><p>{role}</p></div>
               <p>{text}</p>
               {at !== undefined && (
-                <a class="chapter" href={withBase('/videos/novaos/kai-takeuchi.mp4#t='+at)} data-play={at} aria-label={'Play the '+company+' section at '+stamp}>
+                <a class="chapter" href={movie+'#t='+at} data-play={at} aria-label={'Play the '+company+' section at '+stamp}>
                   <Icon name="play" size={14} /> {stamp}
                 </a>
               )}
