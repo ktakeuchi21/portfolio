@@ -60,17 +60,17 @@ At the semantic layer, what does “complete” mean for this program?
 00:00:57.667 --> 00:01:01.208
 We received the doctor’s note, but it’s missing a signature.
 
-00:01:01.208 --> 00:01:04.708
-At the agentic layer, I’d ask where we really need AI.
+00:01:01.208 --> 00:01:04.208
+At the agentic layer, I’d use a deterministic rule
 
-00:01:04.708 --> 00:01:06.917
-A rule can check a required field.
+00:01:04.208 --> 00:01:06.042
+to flag the missing signature.
 
-00:01:06.917 --> 00:01:09.542
-An agent can piece together the case history,
+00:01:06.042 --> 00:01:08.958
+The agent calls a tool to check for a signed copy.
 
-00:01:09.542 --> 00:01:12.000
-cite the sources, and draft a follow-up.
+00:01:08.958 --> 00:01:12.000
+If it finds none, it drafts a follow-up.
 
 00:01:12.000 --> 00:01:15.250
 At the experience layer, the case manager can review the evidence
