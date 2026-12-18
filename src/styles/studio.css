@@ -215,10 +215,32 @@ html[data-portfolio-theme='studio'][data-studio-home] .home-hero::before {
   border-radius: var(--studio-radius);
 }
 
+/* Paired cards share rows for the preview, title, status, summary, tags and links. */
+@media (min-width: 701px) {
+  @supports (grid-template-rows: subgrid) {
+    [data-portfolio-theme='studio'] .projects-list .project-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: subgrid;
+      grid-row: span 6;
+    }
+    [data-portfolio-theme='studio'] .projects-list .project-card .project-copy {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: 2 / span 5;
+      row-gap: 0;
+      align-items: start;
+    }
+    [data-portfolio-theme='studio'] .projects-list .project-copy :is(.project-heading, .project-detail) { display: contents; }
+  }
+}
+
 @media (min-width: 1001px) {
   [data-portfolio-theme='studio'] .projects-list .project-card:first-child {
     display: grid;
     grid-column: 1 / -1;
+    grid-row: auto;
+    grid-template-rows: auto;
     grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr);
     align-items: start;
     gap: clamp(28px, 5vw, 80px);
@@ -233,6 +255,8 @@ html[data-portfolio-theme='studio'][data-studio-home] .home-hero::before {
   [data-portfolio-theme='studio'] .projects-list .project-card:first-child .project-copy {
     padding-inline: 0;
     align-self: center;
+    grid-row: auto;
+    grid-template-rows: auto;
   }
   [data-portfolio-theme='studio'] .projects-list .project-card:first-child .card-title { font-size: clamp(2rem, 4.2vw, 4.5rem); }
 }
@@ -245,7 +269,8 @@ html[data-portfolio-theme='studio'][data-studio-home] .home-hero::before {
 [data-portfolio-theme='studio'] .project-copy .card-title { letter-spacing: -.051em; }
 [data-portfolio-theme='studio'] .projects-list .project-copy .card-title { font-size: clamp(1.5rem, 3vw, 2.5rem); margin-top: 0; }
 [data-portfolio-theme='studio'] .projects-list .project-detail { display: flex; flex-direction: column; flex: 1; }
-[data-portfolio-theme='studio'] .projects-list .project-actions { margin-top: auto; }
+[data-portfolio-theme='studio'] .projects-list .project-summary { flex-grow: 1; }
+[data-portfolio-theme='studio'] .projects-list .project-actions { margin-top: 0; }
 [data-portfolio-theme='studio'] .projects-list .tags { margin-block: 14px 20px; }
 [data-portfolio-theme='studio'] .tag { border-radius: 3px; }
 

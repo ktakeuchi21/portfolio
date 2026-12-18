@@ -1,0 +1,119 @@
+---
+import InterludePreview from './InterludePreview.astro';
+import NextChapterPreview from './NextChapterPreview.astro';
+import TableForOnePreview from './TableForOnePreview.astro';
+import WhatIMadePreview from './WhatIMadePreview.astro';
+import type { PreviewSlug } from '../lib/product-previews';
+
+interface Props { slug: PreviewSlug }
+const { slug } = Astro.props;
+const Artwork = {
+  'what-i-made': WhatIMadePreview,
+  'table-for-one': TableForOnePreview,
+  interlude: InterludePreview,
+  'next-chapter': NextChapterPreview,
+}[slug];
+---
+<span class="preview" data-product-preview={slug} data-project-image={slug} style={`view-transition-name: project-${slug}`} aria-hidden="true">
+  <Artwork />
+</span>
+
+<style>
+  .preview {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template: minmax(0,1fr) / minmax(0,1fr);
+    pointer-events: none;
+    color: #193e31;
+    font-family: var(--font-sans);
+    background: radial-gradient(ellipse at 50% 44%, #fcfbf2, #dbe4d4 90%);
+  }
+  [data-product-preview="what-i-made"] {
+    background: radial-gradient(ellipse at 48% 38%, #fff9ec, #e9dcc6);
+  }
+  [data-product-preview="interlude"] {
+    background: radial-gradient(ellipse at 58% 30%, #f6f7f2, #d1dedb);
+  }
+  [data-product-preview="next-chapter"] {
+    background: radial-gradient(ellipse at 50% 40%, #fff6e1, #e1c8ab);
+  }
+</style>
+
+<script>
+  import { previewTimelines, type PreviewSlug } from '../lib/product-previews';
+
+  function setupPreview(scene: HTMLElement) {
+    const card = scene.closest<HTMLElement>('[data-project]');
+    const button = card?.querySelector<HTMLButtonElement>('[data-demo-toggle]');
+    const link = scene.closest('a');
+    if (!card || !button || !link) return;
+
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const title = button.dataset.demoToggle;
+    const makePreview = previewTimelines[scene.dataset.productPreview as PreviewSlug];
+    let timeline: ReturnType<typeof makePreview> | undefined;
+    let hovered = false;
+    let focused = false;
+
+    const label = (action: 'Play' | 'Pause' | 'Resume' | 'Replay') => {
+      button.toggleAttribute('data-paused', action !== 'Pause');
+      button.setAttribute('aria-label', `${action} ${title} preview`);
+    };
+    const reset = () => {
+      timeline?.revert();
+      timeline = undefined;
+      label('Play');
+    };
+    const play = () => {
+      if (!timeline) {
+        timeline = makePreview(scene);
+        timeline.eventCallback('onComplete', () => label('Replay'));
+      }
+      if (timeline.progress() === 1) timeline.restart();
+      else timeline.play();
+      label('Pause');
+    };
+    const autoPlay = () => {
+      if (!timeline && !reduced.matches && !document.hidden && scene.getClientRects().length) play();
+    };
+    const leave = () => { if (!hovered && !focused) reset(); };
+
+    card.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'touch') return;
+      hovered = true;
+      autoPlay();
+    });
+    card.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'touch') return;
+      hovered = false;
+      leave();
+    });
+    link.addEventListener('focus', () => {
+      focused = link.matches(':focus-visible');
+      if (focused) autoPlay();
+    });
+    link.addEventListener('blur', event => {
+      focused = false;
+      if (event.relatedTarget !== button) leave();
+    });
+    button.addEventListener('blur', leave);
+    button.addEventListener('click', () => {
+      if (timeline && !timeline.paused() && timeline.progress() < 1) {
+        timeline.pause();
+        label('Resume');
+      } else play();
+    });
+    button.hidden = false;
+
+    // A hidden category or architecture panel also removes the scene from view.
+    new IntersectionObserver(entries => {
+      if (!entries[entries.length - 1].isIntersecting) reset();
+      else if (hovered || focused) autoPlay();
+    }).observe(scene);
+    reduced.addEventListener('change', reset);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-product-preview]').forEach(setupPreview);
+</script>

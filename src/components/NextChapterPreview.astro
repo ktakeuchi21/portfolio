@@ -1,0 +1,107 @@
+---
+// Follow the same fictional lamp and asking price as the Next Chapter walkthrough.
+const wave = [8, 14, 20, 10, 17, 35, 25, 15, 26, 11, 17, 29, 21, 12, 9];
+const edges = [221, 230, 241, 255, 272, 292, 312, 331, 351, 370, 386, 400, 412, 419];
+---
+<svg viewBox="0 0 640 380" fill="#353126" aria-hidden="true">
+  <defs>
+    <linearGradient id="chapter-brass">
+      <stop stop-color="#714523"/><stop offset=".34" stop-color="#ffdc91"/><stop offset=".6" stop-color="#b7833f"/><stop offset="1" stop-color="#573a1f"/>
+    </linearGradient>
+    <linearGradient id="chapter-linen">
+      <stop stop-color="#ab6135"/><stop offset=".2" stop-color="#e6aa65"/><stop offset=".55" stop-color="#f4c887"/>
+      <stop offset=".79" stop-color="#dea15b"/><stop offset="1" stop-color="#ac6134"/>
+    </linearGradient>
+    <radialGradient id="chapter-glaze" cx=".32" cy=".27" r=".76">
+      <stop stop-color="#9da584"/><stop offset=".44" stop-color="#60755a"/><stop offset=".79" stop-color="#354a3b"/><stop offset="1" stop-color="#22342d"/>
+    </radialGradient>
+    <radialGradient id="chapter-light">
+      <stop stop-color="#fff3b9"/><stop offset=".8" stop-color="#ffe08c" stop-opacity=".28"/><stop offset="1" stop-color="#ffe4b0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <g class="record" opacity="0">
+    <rect class="shadow" x="66" y="64" width="216" height="240" rx="8" fill="#fffcf2"/>
+    <rect x="78" y="76" width="192" height="172" rx="4" fill="#eae3cf"/>
+    <text x="86" y="282" font-size="20" letter-spacing="1.2" font-weight="600">ALE-001</text>
+    <path d="M194 264v19m5-19v19m11-19v19m6-19v19m5-19v19m10-19v19m14-19v19m4-19v19m11-19v19" stroke="#3c4136" stroke-width="2"/>
+    <path d="M204 264v19m22-19v19m12-19v19m17-19v19" stroke="#3c4136" stroke-width="5"/>
+  </g>
+
+  <g class="item">
+    <ellipse cx="320" cy="274" rx="109" ry="11" fill="#784f28" opacity=".14"/>
+    <ellipse cx="320" cy="273" rx="68" ry="7" fill="#643e20" opacity=".24"/>
+    <ellipse class="glow" opacity="0" cx="320" cy="157" rx="195" ry="150" fill="url(#chapter-light)"/>
+    <g fill="url(#chapter-brass)">
+      <rect x="312" y="138" width="16" height="62" rx="4"/>
+      <rect x="306" y="181" width="28" height="8" rx="3"/>
+      <circle cx="320" cy="60" r="11"/>
+    </g>
+    <path d="M306 188h28c0 17 39 17 39 47q0 22-22 33h-62q-22-11-22-33c0-30 39-30 39-47Z" fill="url(#chapter-glaze)"/>
+    <path d="M298 207q-19 10-18 27" stroke="#ffffeb" stroke-opacity=".4" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M275 245q45 8 90 0m-87 6q42 7 84 0" stroke="#f6d490" stroke-opacity=".55" stroke-width="2" fill="none"/>
+    <rect x="279" y="266" width="82" height="9" rx="4" fill="url(#chapter-brass)"/>
+    <g class="chain">
+      <path d="M386 140v64" stroke="#86612e" stroke-width="3" stroke-dasharray="1 3" stroke-linecap="round"/>
+      <rect x="381" y="199" width="10" height="17" rx="5" fill="url(#chapter-brass)"/>
+    </g>
+    <path d="M262 63Q320 56 378 63L422 161Q320 175 218 161Z" fill="url(#chapter-linen)"/>
+    <path class="lit" d="M262 63Q320 56 378 63L422 161Q320 175 218 161Z" fill="#ffe395" opacity="0"/>
+    {edges.map(x => <path d={`M${320+(x-320)*.553} 63L${x} 161`} stroke="#7d4826" stroke-opacity=".28" stroke-width="2"/>)}
+    <path d="M262 63Q320 56 378 63M218 161Q320 175 422 161" stroke="#995929" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <g class="camera">
+    <path class="brackets" d="M175 78V37h41m208 0h41v41m0 171v41h-41m-208 0h-41v-41" fill="none" stroke="#584830" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect class="flash" x="175" y="37" width="290" height="253" rx="6" fill="#fffef6" opacity="0"/>
+  </g>
+  <g class="recorder">
+    <rect class="shadow" x="217" y="294" width="206" height="62" rx="31" fill="#29493c"/>
+    <g stroke="#fff6e4" fill="none" stroke-width="3" stroke-linecap="round">
+      <rect x="243" y="308" width="12" height="21" rx="6"/>
+      <path d="M237 324a12 12 0 0 0 24 0m-12 12v6"/>
+    </g>
+    {wave.map((height, i) => <rect class="voice-bar" x={279 + i*8} y={325-height/2} width="4.5" height={height} rx="2" fill="#fff2ca"/>)}
+  </g>
+
+  <g class="voice-note" opacity="0">
+    <text x="307" y="159" class="serif" font-size="38">“It works. Small</text>
+    <text x="307" y="204" class="serif" font-size="38">scuff on the base.”</text>
+    <g class="stored">
+      <path d="m310 251 7 7 13-16" fill="none" stroke="#25543c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+      <text x="343" y="258" font-size="22" font-weight="600" fill="#25543c">In inventory</text>
+    </g>
+  </g>
+  <g class="research" opacity="0">
+    <text class="label" x="311" y="101">PRICE RESEARCH</text>
+    <text class="serif" x="309" y="157" font-size="41">Ceramic lamp</text>
+    <text x="311" y="200" font-size="22">Similar items</text>
+    <text x="573" y="200" font-size="22" text-anchor="end" font-weight="600">$40–60</text>
+    <path d="M313 230h257" stroke="#bda37c" stroke-width="5" stroke-linecap="round"/>
+    <g class="selection">
+      <path d="M313 230h64" stroke="#294e3b" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="377" cy="230" r="10" fill="#294e3b" stroke="#fff7df" stroke-width="3"/>
+      <text x="311" y="286" font-size="23" fill="#294e3b" font-weight="600">Asking price</text>
+      <text x="573" y="286" text-anchor="end" class="serif" font-size="40" fill="#294e3b">$45</text>
+    </g>
+  </g>
+  <g class="listings" opacity="0">
+    <text class="label" x="311" y="79">LISTING DRAFTS</text>
+    <text class="serif" x="309" y="133" font-size="41">Ceramic lamp</text>
+    {['eBay', 'Etsy', 'Facebook'].map((market, i) => <g class="listing">
+      <rect x="309" y={152+i*48} width="265" height="41" rx="7" fill="#fffaf0"/>
+      <text x="324" y={180+i*48} font-size="22" font-weight="550">{market}</text>
+      <text x="558" y={180+i*48} font-size="22" text-anchor="end">$45</text>
+    </g>)}
+    <g class="review" fill="#254a39">
+      <path d="m313 319 6 6 13-15" fill="none" stroke="#254a39" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+      <text x="344" y="326" font-size="21" font-weight="600">Ready for review</text>
+    </g>
+  </g>
+</svg>
+<style>
+  svg { width: 100%; height: 100%; }
+  .serif { font-family: 'Newsreader Variable', Georgia, serif; font-weight: 530; letter-spacing: -.04em; }
+  .label { font-size: 18px; letter-spacing: .1em; font-weight: 700; fill: #77502b; }
+  .shadow { filter: drop-shadow(0 8px 8px #68431f2b) drop-shadow(0 2px 2px #63351713); }
+</style>

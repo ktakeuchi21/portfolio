@@ -1,0 +1,53 @@
+---
+import { withBase } from '../lib/site';
+
+export type Icon = 'order' | 'approve' | 'agent' | 'restaurant' | 'aws' | 'realtime' | 'twilio'
+  | 'intake' | 'route' | 'review' | 'followup' | 'support';
+interface Props { icon: Icon }
+const { icon } = Astro.props;
+---
+<g stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+  {icon === 'order' && <g stroke="#b45224">
+    <rect x="-9" y="-24" width="18" height="32" rx="9" fill="#ffe2b6" />
+    <path d="M-18-4v3a18 18 0 0 0 36 0v-3M0 17v7m-8 0h16" />
+  </g>}
+  {icon === 'approve' && <g stroke="#237151">
+    <rect x="-19" y="-20" width="38" height="44" rx="6" fill="#e0f6eb" />
+    <rect x="-9" y="-24" width="18" height="9" rx="3" fill="white" />
+    <path d="m-9 3 7 7L10-4" />
+  </g>}
+  {icon === 'agent' && <g stroke="#293d45">
+    <rect x="-21" y="-13" width="42" height="32" rx="8" fill="#e4eff1" />
+    <path d="M0-14v-9h-7M-26 0v6m52-6v6M-8 1v5M8 1v5" />
+  </g>}
+  {icon === 'restaurant' && <g stroke="#a94d20" stroke-width="3.6">
+    <path d="M-19 1v20h38V1M-5 21V8H5v13" fill="#fff4de" />
+    <path d="M-17-20h34l6 14a7 7 0 0 1-12 5A7 7 0 0 1 0-1a7 7 0 0 1-11 0 7 7 0 0 1-12-5Z" fill="#ffbe7e" />
+    <path d="M0-20V-1m9-19 2 19M-9-20l-2 19" />
+  </g>}
+  {icon === 'aws' && <image x="-28" y="-28" width="56" height="56" href={withBase('/applied-ai-course/assets/logos/providers-new/amazon.svg')} />}
+  {icon === 'realtime' && <image x="-24" y="-24" width="48" height="48" href={withBase('/applied-ai-course/assets/logos/openai.svg')} />}
+  {icon === 'twilio' && <g fill="#ed2446">
+    <circle r="21.5" fill="none" stroke="#ed2446" stroke-width="7" />
+    {[-6.5,6.5].map(x => [-6.5,6.5].map(y => <circle cx={x} cy={y} r="5.5" />))}
+  </g>}
+  {icon === 'intake' && <g stroke="#246d69">
+    <path d="M-18-22H6L18-10V22H-18Z" fill="#e2f4ed" />
+    <path d="M6-22v13h12M-7 5H7M0-2v14" />
+  </g>}
+  {icon === 'route' && <g stroke="#259457" stroke-width="5">
+    <path d="M-22 0h8c16 0 5-15 20-15h15M-14 0c16 0 5 15 20 15h15M14-22l7 7-7 7M14 8l7 7-7 7" />
+  </g>}
+  {icon === 'review' && <g stroke="#a45328">
+    <circle cy="-12" r="10" fill="#ffe1c0" />
+    <path d="M-19 21a19 19 0 0 1 38 0Z" fill="#ffe1c0" />
+  </g>}
+  {icon === 'followup' && <g stroke="#246d69">
+    <path d="M-21-10a9 9 0 0 1 9-9h24a9 9 0 0 1 9 9V6a9 9 0 0 1-9 9H-4l-12 8v-9q-5-2-5-8Z" fill="#e2f4ed" />
+    <path d="M-10-6h20M-10 3H3" />
+  </g>}
+  {icon === 'support' && <g stroke="#c34c4d" stroke-width="4">
+    <path d="M0 21C-9 13-23 4-23-8A12.5 12.5 0 0 1 0-15 12.5 12.5 0 0 1 23-8C23 4 9 13 0 21Z" fill="#ffe1df" />
+    <path d="M-7-1H7M0-8V6" />
+  </g>}
+</g>

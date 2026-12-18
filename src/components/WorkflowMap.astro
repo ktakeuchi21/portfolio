@@ -1,0 +1,98 @@
+---
+import WorkflowIcon, { type Icon } from './WorkflowIcon.astro';
+
+interface Props {
+  nodes: { icon: Icon; label: string; x: number; y: number; tool?: boolean }[];
+  // Output offsets separate the sockets of a branch or a multi-tool agent.
+  links: [from: Icon, to: Icon, offset?: number][];
+}
+const { nodes, links } = Astro.props;
+const halfWidth = (icon: Icon) => icon === 'agent' ? 116 : 44;
+const wires = links.map(([from, to, offset = 0]) => {
+  const start = nodes.find(node => node.icon === from)!;
+  const end = nodes.find(node => node.icon === to)!;
+  const tool = end.tool;
+  const x = start.x + (tool ? offset : halfWidth(from));
+  const y = start.y + (tool ? 44 : offset);
+  const tx = end.x - (tool ? 0 : halfWidth(to));
+  const ty = end.y - (tool ? 40 : 0);
+  const d = tool
+    ? `M${x} ${y} C${x} ${y+55} ${tx} ${ty-48} ${tx} ${ty}`
+    : `M${x} ${y} C${tx-30} ${y} ${x+30} ${ty} ${tx} ${ty}`;
+  return { from, to, x, y, d, tool };
+});
+---
+
+<span class="workflow-map" aria-hidden="true">
+  <svg viewBox="0 0 720 350" fill="none" stroke-linejoin="round">
+    {wires.map(({from, to, d, tool}) => (
+      <g data-wire={`${from}-${to}`} stroke-width="3">
+        <path d={d} stroke="#929690" stroke-dasharray={tool ? '7 6' : undefined} />
+        <path class="trace" d={d} stroke="#29945f" stroke-width="4" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <g class="packet" opacity="0" style={`offset-path:path('${d}')`}>
+          <circle r="15" fill="#e95728" stroke="white" />
+          <path d="M-8-6h6l2 2h8V6H-8Z" fill="white" />
+        </g>
+      </g>
+    ))}
+    {nodes.map(({icon, label, x, y, tool}, index) => {
+      const w = halfWidth(icon);
+      const agent = icon === 'agent';
+      return <g data-node={icon} transform={`translate(${x} ${y})`}>
+        <g class="face">
+          <g class="shell" fill="#fff" stroke="#a7aaa6" stroke-width="2.5">
+            {index === 0
+              ? <path d="M0-44H28Q44-44 44-28V28Q44 44 28 44H0A44 44 0 0 1 0-44Z"/>
+              : tool ? <circle r="40" />
+              : <rect x={-w} y="-44" width={2*w} height="88" rx="15" />}
+          </g>
+          {index === 0 && <path d="M-60-18 -79 3h10l-4 16 19-24h-10Z" fill="#ed622e" />}
+          <g transform={agent ? 'translate(-76 0) scale(.9)' : undefined}><WorkflowIcon icon={icon} /></g>
+          {agent && <>
+            <text x="-42" y="-3">{label}</text>
+            <text class="sub" x="-42" y="23">Simulated call</text>
+          </>}
+        </g>
+        {!agent && <text text-anchor="middle" y={tool ? 74 : 79}>{label}</text>}
+        <g transform={`translate(${tool ? 28 : w-4} ${tool ? 28 : 38})`}>
+          <g class="done" opacity="0">
+            <circle r="14" fill="#188452" stroke="white" stroke-width="2.5" />
+            <path d="m-6 0 4 4 8-9" stroke="#fff" stroke-width="3.5" stroke-linecap="round" />
+          </g>
+        </g>
+      </g>;
+    })}
+    <g fill="#fff" stroke="#777f7b" stroke-width="2.5">
+      {wires.map(({x, y, tool}) => tool
+        ? <path d={`M${x} ${y-8}l8 8-8 8-8-8Z`} />
+        : <circle cx={x} cy={y} r="6" />)}
+      {nodes.slice(1).map(({icon, tool, x, y}) => tool
+        ? <path d={`M${x} ${y-48}l8 8-8 8-8-8Z`} />
+        : <g transform={`translate(${x-halfWidth(icon)} ${y})`}>
+            <circle r="6" />
+            <path d="M-9 0-20-7V7Z" fill="#777f7b" stroke="none" />
+          </g>)}
+    </g>
+  </svg>
+</span>
+
+<style>
+  .workflow-map {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(#625d522c .9px, transparent 1px) center / 15px 15px,
+      radial-gradient(ellipse at 50% 45%, #fffefa, #f1eee7);
+    container-type: inline-size;
+  }
+  svg { width: 97%; height: 96%; place-self: center; }
+  text { fill: #213630; font: 600 25px var(--font-sans); letter-spacing: -.65px; }
+  .sub { font-size: 20px; font-weight: 460; fill: #55605a; letter-spacing: -.35px; }
+  .shell { filter: drop-shadow(0 4px 5px #44331e1a); }
+  .packet { offset-rotate: 0deg; }
+  @container (max-width: 410px) {
+    text { font-size: 27px; }
+    .sub { font-size: 21px; }
+  }
+</style>

@@ -1,0 +1,84 @@
+---
+// The five-minute lesson and saved position are from Interlude's public demo.
+const wave = [10, 17, 27, 14, 22, 37, 26, 14, 21, 31, 17, 10, 23, 33, 41, 23, 12, 24, 17, 10, 16, 28, 33, 22, 16, 27, 13, 8];
+---
+<svg viewBox="0 0 640 380" fill="#182e34" aria-hidden="true">
+  <defs>
+    <linearGradient id="interlude-cloth" x2=".9" y2="1">
+      <stop stop-color="#2c5860"/><stop offset="1" stop-color="#142c39"/>
+    </linearGradient>
+    <linearGradient id="interlude-binding">
+      <stop stop-color="#0d2027" stop-opacity=".44"/><stop offset=".36" stop-color="#fff" stop-opacity=".12"/>
+      <stop offset=".84" stop-color="#101f2f" stop-opacity=".44"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/>
+    </linearGradient>
+  </defs>
+
+  <g class="reader" opacity="0">
+    <rect class="shadow" x="68" y="37" width="504" height="306" rx="15" fill="#fffef9"/>
+    <text class="label" x="96" y="82">LESSON 03</text>
+    <text x="544" y="82" font-size="21" text-anchor="end">5 min</text>
+    <text class="serif" x="95" y="139" font-size="39">Inference, latency, and cost</text>
+    <rect class="highlight" x="92" y="195" width="208" height="34" rx="3" fill="#fae3a9"/>
+    <text x="96" y="187" font-size="25">How long does it take to get</text>
+    <text x="96" y="220" font-size="25">a useful answer?</text>
+    <g class="player">
+      <rect x="93" y="248" width="454" height="69" rx="35" fill="#183c44"/>
+      <path d="M116 286v-6a15 15 0 0 1 30 0v6m-30-3h6v12h-3q-3 0-3-3Zm30 0h-6v12h3q3 0 3-3Z" fill="none" stroke="#fffdf3" stroke-width="3.2" stroke-linejoin="round"/>
+      {wave.map((h, i) => <rect class="wave" x={164+i*8} y={283-h/2} width="4.5" height={h} rx="2" fill={i<7 ? '#ffda8e' : '#bfd9d6'}/>)}
+      {['1:09', '1:10', '1:11', '1:12'].map((time, i) => <text class="elapsed" opacity={i ? 0 : 1} x="404" y="290" font-size="21" fill="#fffdf3">{time}</text>)}
+      <text x="517" y="290" text-anchor="end" font-size="20" fill="#ffdf9a">1.5×</text>
+    </g>
+  </g>
+
+  <g class="note" opacity="0">
+    <path class="shadow" d="M124 74h392v195l-48 48H124Z" fill="#fff1be" />
+    <path d="M516 269h-48v48Z" fill="#edce81"/>
+    <text x="157" y="122" class="label">MY REFLECTION</text>
+    <g class="serif" font-style="italic" font-size="34">
+      <text x="156" y="179">Measure the full wait,</text>
+      <text x="156" y="219">from click to answer.</text>
+    </g>
+    <path class="underline" d="M158 228q137-5 265 0" fill="none" stroke="#ab6336" stroke-width="3" stroke-linecap="round"/>
+    <g class="saved" fill="#2a5d4a">
+      <path d="m158 274 6 6 14-16" fill="none" stroke="#2a5d4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="191" y="280" font-size="21" font-weight="600">Reflection saved</text>
+    </g>
+  </g>
+
+  <g class="collection">
+    <g class="back shadow">
+      <rect transform="rotate(-10 320 190)" x="114" y="53" width="404" height="249" rx="10" fill="#ad7049"/>
+      <rect transform="rotate(9 320 190)" x="125" y="54" width="404" height="249" rx="10" fill="#8daa9f"/>
+    </g>
+    <g class="resume" opacity="0">
+      <rect class="shadow" x="140" y="190" width="360" height="158" rx="14" fill="#fffef8"/>
+      <path d="M195 291h25v34l-12-8-13 8Z" fill="#214751"/>
+      <text x="238" y="317" font-size="28" font-weight="550">Resume at 1:12</text>
+    </g>
+    <g class="book">
+      <rect class="shadow" x="121" y="73" width="398" height="249" rx="10" fill="#162e35"/>
+      <path d="M136 284h377v26q0 6-7 6H136Z" fill="#f6ead4"/>
+      <path d="M138 311h374" stroke="#c8af89" stroke-width="2"/>
+      <rect x="121" y="58" width="398" height="249" rx="10" fill="url(#interlude-cloth)"/>
+      <rect x="121" y="58" width="25" height="249" rx="7" fill="url(#interlude-binding)"/>
+      <g fill="none" stroke="#f8d996">
+        <path d="M176 95q10-4 15 2 6-6 16-2v20q-10-4-16 1-6-5-15-1Zm15 2v19" stroke-width="2.3" stroke-linejoin="round"/>
+        {Array.from({length: 10}, (_, i) => <path d={`M147 ${247+5*i}C243 ${218+10*i} 274 ${326-8*i} 373 ${254+4*i} S456 ${228+5*i} 519 ${223+7*i}`} opacity={.44+i*.05} stroke-width="1.35"/>)}
+      </g>
+      <text x="221" y="112" class="label" fill="#f8d996">8 LESSONS</text>
+      <g class="serif" fill="#fffaf0" font-size="49">
+        <text x="172" y="172">AI for product</text>
+        <text x="172" y="218">managers</text>
+      </g>
+      <path class="ribbon" d="M452 58h33v69l-16-11-17 11Z" fill="#edaa6f"/>
+    </g>
+  </g>
+</svg>
+
+<style>
+  svg { width: 100%; height: 100%; }
+  .serif { font-family: 'Newsreader Variable', Georgia, serif; font-weight: 510; letter-spacing: -.04em; }
+  .label { font-size: 18px; letter-spacing: .1em; font-weight: 650; }
+  .elapsed { font-variant-numeric: tabular-nums; }
+  .shadow { filter: drop-shadow(0 9px 9px #20363335) drop-shadow(0 2px 2px #1d2d331a); }
+</style>

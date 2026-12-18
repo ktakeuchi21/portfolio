@@ -56,7 +56,7 @@
         cleanups.push(() => element.removeEventListener(event, handler));
       };
       overview.querySelectorAll<HTMLElement>('.project-image--interactive').forEach(frame => {
-        const image = frame.querySelector('img')!;
+        const image = frame.querySelector<HTMLElement>('[data-project-image], img')!;
         const cue = frame.querySelector('.project-preview-cue')!;
         const hover = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } })
           .to(image, { scale: 1.045, duration: .45 }, 0)

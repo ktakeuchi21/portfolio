@@ -1,0 +1,170 @@
+---
+import { withBase } from '../lib/site';
+
+// City anchors and the road centerlines share the relief map's 960 × 600 frame.
+// Relief: USGS 3DEP (n22w158, n22w159). Coastline: USGS / Hawaiʻi Statewide GIS.
+// Street geometry: City and County of Honolulu / HOLIS, from the simulator.
+const cities = [
+  { name: 'Haleʻiwa', x: 329, y: 168, dx: -48, dy: -51 },
+  { name: 'Kahuku', x: 494, y: 74, dx: 55, dy: -15 },
+  { name: 'Waiʻanae', x: 234, y: 325, dx: -44, dy: 28 },
+  { name: 'Kapolei', x: 351, y: 441, dx: -28, dy: 74 },
+  { name: 'Honolulu', x: 599, y: 476, dx: -40, dy: 84 },
+  { name: 'Kailua', x: 721, y: 385, dx: 54, dy: -35 },
+];
+---
+<span class="oahu-map" data-project-image="oahu-flow-lab" style="view-transition-name: project-oahu-flow-lab">
+  <span class="island">
+    <img src={withBase('/images/oahu-relief.webp')} width="1920" height="1200" loading="lazy" decoding="async" draggable="false" alt="Simulated traffic along Oʻahu’s freeways and coastal roads, from Kapolei to Honolulu and the North Shore." />
+    <canvas width="960" height="600" data-traffic aria-hidden="true"></canvas>
+    <svg viewBox="0 0 960 600" aria-hidden="true">
+      {cities.map(({ name, x, y, dx, dy }) => (
+        <g transform={`translate(${x} ${y})`}>
+          <path d={`M0 0 L${dx} ${dy} h${Math.sign(dx)*13}`} stroke="#f8f3dd" opacity=".78" stroke-width="1.5" fill="none" />
+          <circle r="6" stroke="#102425" stroke-width="2" fill="#fff9de" />
+          <text x={dx + Math.sign(dx)*22} y={dy} text-anchor={dx < 0 ? 'end' : 'start'} dy=".34em">{name}</text>
+        </g>
+      ))}
+    </svg>
+  </span>
+</span>
+
+<style>
+  .oahu-map { position: absolute; inset: 0; display: grid; place-items: center; container-type: size; background: #0c2023; pointer-events: none; }
+  .island { position: relative; width: min(100cqw, 160cqh); aspect-ratio: 8 / 5; }
+  .oahu-map .island img { position: absolute; width: 133.3333%; height: 133.3333%; max-width: none; inset: -16.6667%; filter: none; }
+  canvas, svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  text { font: 500 21px var(--font-sans); fill: #fffbed; letter-spacing: .01em; paint-order: stroke; stroke: #0c2023; stroke-linejoin: round; stroke-width: 4px; }
+  @container (max-width: 540px) or (max-height: 310px) {
+    text { font-size: 28px; }
+  }
+  @container (max-width: 400px) or (max-height: 220px) {
+    text { font-size: 32px; }
+  }
+</style>
+
+<script>
+  import roads from '../lib/oahu-routes.json';
+
+  // Resample once at equal distances. Tighter bends in the source geometry
+  // have more vertices, which would otherwise slow traffic around each bend.
+  function sample(line: number[][], laneOffset: number) {
+    const points: { x: number; y: number }[] = [];
+    let next = 0;
+    for (let i = 1; i < line.length; i++) {
+      const [x, y] = line[i - 1];
+      const dx = line[i][0] - x, dy = line[i][1] - y;
+      const length = Math.hypot(dx, dy);
+      for (; next < length; next += 0.5) points.push({ x: x + dx * next / length, y: y + dy * next / length });
+      next -= length;
+    }
+    // Offset the lanes along the local normal, smoothing across intersections.
+    return points.map(({ x, y }, i) => {
+      const a = points[Math.max(0, i - 8)];
+      const b = points[Math.min(points.length - 1, i + 8)];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const scale = laneOffset / (Math.hypot(dx, dy) || 1);
+      return { x, y, nx: -dy * scale, ny: dx * scale };
+    });
+  }
+
+  // A soft halo with a bright core, reused for every vehicle in the lane.
+  function light(color: string, core: string) {
+    const sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 48;
+    const ctx = sprite.getContext('2d')!;
+    const glow = ctx.createRadialGradient(24, 24, 0, 24, 24, 24);
+    glow.addColorStop(0, core);
+    glow.addColorStop(.22, core);
+    glow.addColorStop(.31, color);
+    glow.addColorStop(.62, color + '55');
+    glow.addColorStop(1, color + '00');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 48, 48);
+    return sprite;
+  }
+
+  function setup(canvas: HTMLCanvasElement) {
+    const ctx = canvas.getContext('2d');
+    const toggle = canvas.closest('[data-visual-panel]')?.querySelector<HTMLButtonElement>('[data-traffic-toggle]');
+    if (!ctx || !toggle) return;
+
+    const headlights = light('#ffefc2', '#ffffff');
+    const taillights = light('#ff5828', '#ffb675');
+    const routes = Object.entries(roads).map(([name, line], i) => {
+      const freeway = name.startsWith('H');
+      const points = sample(line, freeway ? 2.65 : 1.45);
+      const count = Math.max(2, Math.round(points.length / (freeway ? 41 : 79)));
+      const speed = (freeway ? 37 : 23) + (i * 11 % 7);
+      const cars = Array.from({ length: count }, (_, j) => {
+        const direction = j % 2 ? -1 : 1;
+        const phase = (j + .32 * Math.sin(j * 9 + i) + i * .37) / count;
+        return {
+          start: phase * points.length, direction,
+          velocity: speed * (direction === 1 ? 2 : -1.65),
+          sprite: direction === 1 ? headlights : taillights,
+        };
+      });
+      return { points, cars, size: freeway ? 19 : 17 };
+    });
+    const draw = (time: number) => {
+      ctx.clearRect(0, 0, 960, 600);
+      for (const { points, cars, size } of routes) {
+        const length = points.length;
+        for (const { start, direction, velocity, sprite } of cars) {
+          const index = Math.floor(((start + time * velocity) % length + length) % length);
+          const fade = Math.min(1, index / 22, (length - index) / 22);
+          for (let tail = 2; tail >= 0; tail--) {
+            const p = points[index - direction * tail * 5];
+            if (!p) continue;
+            ctx.globalAlpha = fade * (tail === 0 ? 1 : .4 / tail);
+            ctx.drawImage(sprite, p.x + direction * p.nx - size / 2, p.y + direction * p.ny - size / 2, size, size);
+          }
+        }
+      }
+    };
+
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let paused = reduced.matches;
+    let visible = false;
+    let frame = 0, elapsed = 0, previous = 0;
+    const tick = (now: number) => {
+      // Cap redraws on high refresh-rate displays.
+      if (now - previous >= 1000 / 30 - 1) {
+        elapsed += Math.min(now - previous, 80) / 1000;
+        previous = now;
+        draw(elapsed);
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    const update = () => {
+      cancelAnimationFrame(frame);
+      toggle.toggleAttribute('data-paused', paused);
+      toggle.setAttribute('aria-label', paused ? 'Play traffic animation' : 'Pause traffic animation');
+      if (!paused && visible && !document.hidden) {
+        previous = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    };
+    toggle.addEventListener('click', () => { paused = !paused; update(); });
+    reduced.addEventListener('change', () => { paused = reduced.matches; update(); });
+    document.addEventListener('visibilitychange', update);
+    new IntersectionObserver(entries => {
+      visible = entries[entries.length - 1].isIntersecting;
+      update();
+    }).observe(canvas);
+    new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width;
+      if (!width) return;
+      const scale = Math.min(1.5, width * devicePixelRatio / 960);
+      canvas.width = Math.round(960 * scale);
+      canvas.height = Math.round(600 * scale);
+      ctx.setTransform(canvas.width / 960, 0, 0, canvas.height / 600, 0, 0);
+      draw(elapsed);
+    }).observe(canvas);
+    update();
+    toggle.hidden = false;
+  }
+
+  document.querySelectorAll<HTMLCanvasElement>('[data-traffic]').forEach(setup);
+</script>

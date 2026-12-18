@@ -1,0 +1,18 @@
+---
+import WorkflowMap from './WorkflowMap.astro';
+---
+<WorkflowMap
+  nodes={[
+    { icon: 'order', label: 'Order', x: 94, y: 79 },
+    { icon: 'approve', label: 'Review', x: 232, y: 79 },
+    { icon: 'agent', label: 'Voice agent', x: 442, y: 79 },
+    { icon: 'restaurant', label: 'Restaurant', x: 650, y: 79 },
+    { icon: 'aws', label: 'AWS EC2', x: 184, y: 245, tool: true },
+    { icon: 'realtime', label: 'OpenAI Realtime', x: 364, y: 245, tool: true },
+    { icon: 'twilio', label: 'Twilio', x: 546, y: 245, tool: true },
+  ]}
+  links={[
+    ['order', 'approve'], ['approve', 'agent'], ['agent', 'restaurant'],
+    ['agent', 'aws', -73], ['agent', 'realtime'], ['agent', 'twilio', 73],
+  ]}
+/>

@@ -1,88 +1,57 @@
 ---
-/* Decorative handoff illustration. Keep this independent of app screens and data. */
-const points = [[72, 150], [196, 80], [320, 150], [444, 220], [568, 150]];
-const wires = points.slice(1).map(([x, y], i) => {
-  const [from, level] = points[i];
-  const bend = `C${x-48} ${level} ${from+48} ${y} ${x-40} ${y}`;
-  return {
-    line: `M${from+40} ${level} ${bend}`,
-    motion: `Q${from+40} ${level-27} ${from+40} ${level} ${bend} C${x-40} ${y-44} ${x-8} ${y-48} ${x+30} ${y-32}`,
-  };
-});
-const route = `M${points[0][0]+30} ${points[0][1]-32} ` + wires.map(wire => wire.motion).join(' ');
+import WorkflowMap from './WorkflowMap.astro';
 ---
-<div class="project-visual patient-preview" aria-hidden="true">
-  <svg viewBox="0 0 640 300" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    {wires.map(({line}, index) => <g style={`--at:${index}s`}>
-      <path d={line} stroke="#adb6aa" stroke-width="3" />
-      <path class="trace" d={line} stroke="#40785b" stroke-width="4" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
-    </g>)}
-    {points.map(([x,y], index) => (
-      <g transform={`translate(${x} ${y})`}>
-        <g class="tile" style={`--at:${index}s`}>
-          <rect class="box" x="-40" y="-40" width="80" height="80" rx="16" stroke="#b3b9ae" stroke-width="2.5" fill="#fffefa" />
-          <g stroke="#244d40" stroke-width="3.5" fill="#e1ece3">
-            {index === 0 && <>
-              <rect x="-16" y="-19" width="32" height="40" rx="5" fill="#fffefa"/>
-              <rect x="-8" y="-22" width="16" height="8" rx="3"/>
-              <path d="M-7 1H7M0-6V8" stroke="#cc4c21" stroke-width="4.5"/>
-            </>}
-            {index === 1 && <>
-              <path d="M-20-14h13l5 5h17v22h-35Z"/>
-              <circle cx="7" cy="6" r="12" fill="#fffefa"/>
-              <path d="m16 15 7 7"/>
-            </>}
-            {index === 2 && <>
-              <circle cx="-3" cy="-10" r="9" fill="#fbdabc"/>
-              <path d="M-21 18a18 17 0 0 1 36 0Z"/>
-              <circle cx="13" cy="12" r="11" fill="#fffefa" stroke="#b74b20" stroke-width="3"/>
-              <path d="m8 12 4 4 6-8" stroke="#b74b20" stroke-width="3" fill="none"/>
-            </>}
-            {index === 3 && <path d="M-21-1 21-20 7 21l-8-15Zm20 7 22-26"/>}
-            {index === 4 && <>
-              <path d="M0 20C-9 12-22 3-22-8A12 12 0 0 1 0-15 12 12 0 0 1 22-8C22 3 9 12 0 20Z"/>
-              <path d="M-7-1H7M0-8V6" stroke="#b74b20"/>
-            </>}
-          </g>
-          {index > 0 && <circle cx="-40" r="5" stroke="#6c7a71" stroke-width="2.5" fill="#fffefa"/>}
-          {index < points.length-1 && <circle cx="40" r="5" stroke="#6c7a71" stroke-width="2.5" fill="#fffefa"/>}
-        </g>
-      </g>
-    ))}
-    <g class="case" style={`offset-path: path('${route}')`}>
-      <circle r="21" fill="#cc481b" stroke="#fffaf1" stroke-width="3"/>
-      <path d="M-11-8h8l3 3h11V9h-22Z" fill="#fff"/>
-      <path d="M-8-1h16" stroke="#f8bc91" stroke-width="1.5"/>
-    </g>
-  </svg>
+<!-- Illustrative routes only. This card has no destination or supporting materials. -->
+<div class="project-visual patient-preview" data-handoff-preview>
+  <WorkflowMap
+    nodes={[
+      { icon: 'intake', label: 'Intake', x: 91, y: 151 },
+      { icon: 'route', label: 'Route', x: 258, y: 151 },
+      { icon: 'review', label: 'Review', x: 451, y: 68 },
+      { icon: 'followup', label: 'Follow-up', x: 451, y: 242 },
+      { icon: 'support', label: 'Support', x: 636, y: 151 },
+    ]}
+    links={[
+      ['intake', 'route'], ['route', 'review', -18], ['route', 'followup', 18],
+      ['review', 'support'], ['followup', 'support'],
+    ]}
+  />
 </div>
 
 <style>
   .patient-preview {
-    display: grid;
-    place-items: center;
     width: 100%;
     aspect-ratio: 1.75;
     overflow: hidden;
     border: 1px solid var(--color-line);
-    background: radial-gradient(#76604424 .85px, transparent 1px) center / 15px 15px,
-      radial-gradient(ellipse at 50% 45%, #fffefa, #f1ede4);
   }
   :global(.project-card--compact) .patient-preview { height: 300px; aspect-ratio: auto; }
-  svg { width: 96%; height: 100%; min-height: 0; }
-  .box { filter: drop-shadow(0 4px 5px #44331e1f); }
-  .case { offset-rotate: 0deg; filter: drop-shadow(0 3px 4px #83371c39); }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.project-card:hover) .case { animation: travel 4s linear forwards; }
-    :global(.project-card:hover) .trace { animation: trace .42s linear calc(var(--at) + .15s) forwards; }
-    :global(.project-card:hover) .tile { animation: pulse .45s var(--at); }
-    :global(.project-card:hover) .box { animation: highlight .45s var(--at) forwards; }
-  }
-  @keyframes travel { to { offset-distance: 100%; } }
-  @keyframes trace { to { stroke-dashoffset: 0; } }
-  @keyframes pulse { 50% { transform: scale(1.09); } }
-  @keyframes highlight {
-    30% { stroke: #ce4f22; fill: #fff5e9; }
-    to { stroke: #39755a; fill: #e6f3e9; }
-  }
 </style>
+
+<script>
+  import { handoffPreview } from '../lib/workflow-preview';
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('[data-handoff-preview]').forEach(scene => {
+    const card = scene.closest('article')!;
+    let timeline: ReturnType<typeof handoffPreview> | undefined;
+    let followUp = false;
+    const reset = () => {
+      timeline?.revert();
+      timeline = undefined;
+    };
+    const play = () => {
+      if (reduced.matches || document.hidden) return;
+      reset();
+      timeline = handoffPreview(scene, followUp);
+      timeline.play();
+      followUp = !followUp;
+    };
+    card.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') play(); });
+    card.addEventListener('pointerleave', event => { if (event.pointerType !== 'touch') reset(); });
+    card.addEventListener('pointerup', event => { if (event.pointerType === 'touch') play(); });
+    reduced.addEventListener('change', reset);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
+    new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) reset(); }).observe(scene);
+  });
+</script>
