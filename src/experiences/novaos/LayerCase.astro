@@ -4,7 +4,7 @@ const layers = [
   { id:'data', name:'Data', question:'What do we already have?',
     description:'I’d connect the case record to the latest office note. The case manager should be able to see who sent it, when it arrived and which version they’re reading.' },
   { id:'semantic', name:'Semantic', question:'What counts as complete?',
-    description:'“Received” tells us a file arrived. “Complete” depends on the program. I’d work with operations to define that distinction once and let each program set its signature rule.' },
+    description:'I’d work with operations to define “received” and “complete” for each program. Here, we’ve received the note, but it’s incomplete until the doctor signs it.' },
   { id:'agentic', name:'Agentic', question:'Where does AI earn its place?',
     description:'A rule can check the signature field. I’d use an agent to piece together the history, point to the evidence and prepare the next step for review.' },
   { id:'experience', name:'Experience', question:'Who needs to act next?',
@@ -15,7 +15,7 @@ const layers = [
   <div class="wrap section">
     <div class="case-intro">
       <h2 id="case-heading">One case. <em>Four layers.</em></h2>
-      <p class="brief">A patient says, “My doctor already sent that paperwork.”<br class="wide" /> The office note is on file, but it’s unsigned.</p>
+      <p class="brief">A patient says, “My doctor already sent that paperwork.”<br class="wide" /> The office note is on file, but the required signature is missing.</p>
     </div>
     <div class="workspace">
       <div class="tab-list" hidden>
@@ -43,7 +43,7 @@ const layers = [
                   <div><dt>Received</dt><dd>Today, 9:14 AM</dd></div>
                   <div><dt>Signature</dt><dd class="blank">Unsigned</dd></div>
                 </dl>
-                <div class="finding" data-optional="This note meets the program requirements.">This program needs a signed copy.</div>
+                <div class="finding">The office needs to send the signed page.</div>
               </div>
             )}
             {id === 'semantic' && (
@@ -51,37 +51,33 @@ const layers = [
                 <h4><Icon name="compare" />Program requirements</h4>
                 <dl>
                   <div><dt>Office note</dt><dd>Required</dd></div>
-                  <div><dt>Signature</dt><dd data-optional="Optional">Required</dd></div>
+                  <div><dt>Signature</dt><dd>Required</dd></div>
                   <div><dt>Document received</dt><dd>Yes</dd></div>
                 </dl>
-                <div class="finding" data-optional="Complete · No signature needed">Incomplete · Missing signature</div>
+                <div class="finding">Incomplete · Missing signature</div>
               </div>
             )}
             {id === 'agentic' && (
               <div class="record">
                 <h4><Icon name="agentic" />Proposed next step</h4>
                 <p class="small-label">Rule check</p>
-                <p data-optional="The program accepts an unsigned note.">The required signature field is empty.</p>
+                <p>The required signature field is empty.</p>
                 <p class="small-label">Agent recommendation</p>
-                <p data-optional="The latest note is on file. Prepare a summary for the next review.">Ask the doctor’s office for the signed page only. The rest of the note is already on file.</p>
+                <p>Ask the doctor’s office for the signed page only. The rest of the note is already on file.</p>
                 <small>Sources · Office note and program rule</small>
               </div>
             )}
             {id === 'experience' && (
               <div class="record">
                 <h4><Icon name="review" />Case manager review</h4>
-                <p class="small-label" data-optional="Internal case note">Draft to the doctor’s office</p>
-                <p data-optional="We received the office note. It meets this program’s requirements and is ready for the next review.">Thanks for sending the office note. We have the full document. Could you send just the signed page?</p>
-                <div class="finding" data-optional="No outreach needed">Awaiting review · Nothing sent</div>
+                <p class="small-label">Draft to the doctor’s office</p>
+                <p>Thanks for sending the office note. We have the full document. Could you send just the signed page?</p>
+                <div class="finding">Awaiting review · Nothing sent</div>
               </div>
             )}
           </div>
         </div>
       ))}
-      <div class="rule-control" hidden>
-        <label><input type="checkbox" role="switch" checked aria-describedby="rule-hint" /><span class="switch"></span>Signature required</label>
-        <p id="rule-hint" aria-live="polite">Change the program rule to see how the same note leads to a different action.</p>
-      </div>
     </div>
     <div class="scale-test">
       <h3>What would I scale?</h3>
@@ -95,10 +91,6 @@ const layers = [
   const tabs = root.querySelector<HTMLElement>('.tab-list')!;
   const buttons = [...tabs.querySelectorAll('button')];
   const panels = [...root.querySelectorAll<HTMLElement>('.panel')];
-  const rule = root.querySelector<HTMLInputElement>('input')!;
-  const hint = root.querySelector<HTMLElement>('#rule-hint')!;
-  const requirements = [...root.querySelectorAll<HTMLElement>('[data-optional]')]
-    .map(item => ({ item, required: item.textContent!, optional: item.dataset.optional! }));
 
   function choose(index: number, focus = true) {
     buttons.forEach((button, i) => {
@@ -107,15 +99,6 @@ const layers = [
       panels[i].hidden = i !== index;
     });
     if (focus) buttons[index].focus({preventScroll:true});
-  }
-  function updateRule() {
-    for (const { item, required, optional } of requirements) {
-      item.textContent = rule.checked ? required : optional;
-    }
-    root.classList.toggle('optional', !rule.checked);
-    hint.textContent = rule.checked
-      ? 'The office needs to send the signed page. Turn the rule off to compare.'
-      : 'The same note is complete. Nobody needs to request a signature.';
   }
   tabs.setAttribute('role','tablist');
   tabs.setAttribute('aria-label','NovaOS layers');
@@ -141,11 +124,8 @@ const layers = [
       if (tabs.getBoundingClientRect().top < 0) tabs.scrollIntoView({ block:'start' });
     });
   });
-  rule.addEventListener('change', updateRule);
   choose(0, false);
-  updateRule();
   tabs.hidden = false;
-  root.querySelector<HTMLElement>('.rule-control')!.hidden = false;
 </script>
 
 <style>
@@ -178,23 +158,13 @@ const layers = [
   .blank {border-bottom:1px dashed var(--orange);}
   .small-label {font-weight:500; color:var(--muted); font-size:.78rem; margin:.8rem 0 .1rem;}
   .finding {margin-top:1rem; border-left:3px solid var(--orange); padding:.65rem .8rem; font-size:.84rem; font-weight:500; background:var(--surface);}
-  .optional .finding, #panel-experience .finding {border-color:var(--rule);}
-  .rule-control {border-top:1px solid var(--rule); display:flex; gap:2.5rem; align-items:center; padding:1rem 5%;}
-  .rule-control p {font-size:.88rem;}
-  label {position:relative; display:inline-flex; align-items:center; gap:.8rem; min-height:2.75rem; cursor:pointer; font-size:.92rem; font-weight:500; flex:none;}
-  input {position:absolute; left:0; top:0; height:100%; width:100%; opacity:0; cursor:pointer; margin:0;}
-  .switch {background:var(--muted); height:1.55rem; width:2.78rem; border-radius:99px; padding:.2rem;}
-  input:focus-visible + .switch {outline:3px solid var(--ink); outline-offset:3px;}
-  input:checked + .switch {background:var(--ink);}
-  .switch::after {content:''; display:block; background:white; height:100%; aspect-ratio:1; border-radius:50%; transition:transform .2s ease;}
-  input:checked + .switch::after {transform:translateX(1.23rem);}
+  #panel-experience .finding {border-color:var(--rule);}
   .scale-test {grid-template-columns:27% 1fr; margin-top:2.8rem; align-items:start;}
   @media(max-width:1000px) {
     .wide {display:none;}
     .panel {gap:4%; padding:1.6rem 3%;}
     .evidence {padding:1.4rem 5%;}
     .record {padding:1.1rem 1rem;}
-    .rule-control {gap:1.6rem;}
   }
   @media(max-width:800px) {
     .case-intro,.panel,.scale-test {grid-template-columns:1fr; gap:1.2rem;}
@@ -206,8 +176,6 @@ const layers = [
     .decision h3 {font-size:1.78rem; margin-bottom:.6rem;}
     .decision p {font-size:.96rem;}
     .decision .text-action {margin-top:.38rem;}
-    .rule-control {display:grid; gap:.24rem; padding-block:.8rem 1.25rem;}
-    .rule-control label {justify-self:start;}
     .evidence {min-height:17rem; padding:1.3rem 5%;}
     .record {font-size:.82rem;}
     h4 {font-size:1.05rem;}
