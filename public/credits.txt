@@ -3,7 +3,7 @@ Reviewed 2026-09-15
 
 Screenshots by Kai Takeuchi; reused at his request, without pixel modifications.
 Pathway screenshots, captured October 9, 2026 from release 080145a:
-- pathway-agents.png: scenario cards captured from https://case-resolution-frontend.onrender.com/ (1160 × 523).
+- pathway-agents.png: scenario cards from the original Render deployment (1160 × 523). The current demo is at https://kaitakeuchi.com/projects/pathway/.
 - pathway-workspace.png: current interface with retained synthetic answers replayed locally, without new model calls (1440 × 900).
 Capture details: https://github.com/ktakeuchi21/case-resolution-agent/blob/main/docs/screenshots/README.md
 The photographs illustrate AI support roles, not staff, case participants, or endorsers.

@@ -30,9 +30,9 @@ export const projectArchitecture: Record<string, ProjectArchitecture> = {
   },
   pathway: {
     steps: [
-      { title: 'Choose a role and case', technology: 'Web workspace · Render' },
+      { title: 'Choose a role and case', technology: 'Cloudflare Workers' },
       { title: 'Find relevant passages', technology: 'Supabase · PostgreSQL · pgvector' },
-      { title: 'Answer with sources', technology: 'GPT-5 mini · citation checks' },
+      { title: 'Answer with sources', technology: 'GPT-6 Luna · citation checks' },
     ],
     note: 'Evidence stays attached for human review.',
   },

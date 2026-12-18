@@ -80,6 +80,7 @@ for (const file of pages) {
   const relative = path.relative(root, file).replaceAll(path.sep, '/');
   const route = relative.replace(/index\.html$/, '');
   const url = new URL(`${base}/${route}`, origin);
+  assert(!/case-resolution-(?:agent|frontend)\.onrender\.com/i.test(html), `${relative}: use the Cloudflare Pathway demo`);
   if (relative === interludeRedirect) {
     // Astro generates a minimal redirect document instead of the portfolio layout.
     assert(html.includes(`http-equiv="refresh" content="0;url=${interludeDestination}"`), 'Interlude must redirect immediately to the private app');
@@ -293,9 +294,18 @@ for (const [category, slugs] of Object.entries({professional: ['patient-access-o
   }
 }
 const pathwayFallback = await readFile(path.join(root, 'projects/pathway/index.html'), 'utf8');
+const pathwayDemo = `${base}/projects/pathway/`;
+const pathwayNotes = `${base}/project-notes/pathway/`;
+const pathwayCard = listing.match(/<article\b[^>]*data-project="pathway"[^>]*>[\s\S]*?<\/article>/)?.[0];
+const pathwayStory = await readFile(path.join(root, 'project-notes/pathway/index.html'), 'utf8');
+const instructor = await readFile(path.join(root, courseFolder, 'instructor/index.html'), 'utf8');
+const novaos = await readFile(path.join(root, 'novartis-case-study/index.html'), 'utf8');
+const linksTo = (html, href) => html?.match(/<a\s[^>]*>/g)?.some(anchor => anchor.includes(`href="${href}"`));
+assert(linksTo(pathwayCard, pathwayNotes) && linksTo(pathwayCard, pathwayDemo), 'Pathway needs separate case study and demo links');
+assert(linksTo(pathwayStory, pathwayDemo), 'The Pathway case study must open the live app');
+assert(linksTo(novaos, pathwayDemo), 'The NovaOS project section must open the live app');
+assert(linksTo(instructor, 'https://kaitakeuchi.com/projects/pathway/'), 'The instructor page must use the public Pathway URL');
 assert(pathwayFallback.includes('data-pathway-app-fallback'), 'Pathway requires a Pages fallback for its edge-served app');
-assert(pathwayFallback.includes('https://case-resolution-frontend.onrender.com/'), 'Pathway fallback needs the direct demo link');
-assert(pathwayFallback.includes(`${base}/project-notes/pathway/`), 'Pathway fallback needs its case-study link');
+assert(linksTo(pathwayFallback, pathwayNotes) && !linksTo(pathwayFallback, pathwayDemo), 'The fallback must offer a case study without looping back to itself');
 assert(!pathwayFallback.includes('<iframe'), 'Pathway is served directly, not embedded');
-assert(listing.includes(`${base}/project-notes/pathway/`) && listing.includes(`${base}/projects/pathway/`), 'Pathway needs distinct case-study and app links');
 console.log(`Verified ${pages.length} pages and ${checked} local asset/link targets at ${base || '/'}. Metadata, images, drafts, and résumé removal passed.`);

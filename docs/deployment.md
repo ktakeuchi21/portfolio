@@ -69,9 +69,9 @@ The course lives at [kaitakeuchi.com/applied-ai-course/](https://kaitakeuchi.com
 
 ## Pathway app and case study
 
-`/projects/pathway/` is the interactive Pathway app route, handled by a narrowly scoped Cloudflare Worker maintained with the Pathway repository. Its application server and database remain on Render and Supabase. Keep the Worker limited to `/projects/pathway` and its child paths so the portfolio and project notes continue to use GitHub Pages.
+`/projects/pathway/` is the interactive Pathway app route. The [Pathway Worker](https://github.com/ktakeuchi21/case-resolution-agent/blob/main/hosting/cloudflare-chat.md) serves the frontend and chat API directly on Cloudflare and connects to Supabase through Hyperdrive. Use the trailing slash in all demo links. Keep the Worker limited to the two HTTPS patterns `kaitakeuchi.com/projects/pathway` and `kaitakeuchi.com/projects/pathway/*` so the rest of the portfolio and project notes stay on GitHub Pages.
 
-The portfolio retains the Pathway case study at `/project-notes/pathway/`. Project cards offer separate **Case study** and **Live demo** links. The Pages build also includes a fallback at `/projects/pathway/`, with links to the direct Render demo and the case study. That fallback is available in local previews and when the edge route is absent; it does not embed or start the app.
+The portfolio retains the Pathway case study at `/project-notes/pathway/`. The project card offers separate **Case study** and **Live demo** links. The instructor page and the NovaOS demo link use the same live app. The static Pages fallback links to the case study and all projects when the Worker is unavailable. It never routes visitors to the retired Render URL or redirects to itself.
 
 Publish the portfolio and the Pathway Worker as separate releases. After both are active, verify the interactive app, a scenario, the case-study route, and an unrelated portfolio page. The portfolio build checks both routes, their links, and the fallback’s metadata.
 
