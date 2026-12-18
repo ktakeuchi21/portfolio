@@ -1,6 +1,6 @@
 /** A bounded, representative first/last-mile study; not an islandwide GTFS router. */
 import { SYNTHETIC_MARKETS } from './rail-model.js?v=3.17.0';
-import { simulateRailNetwork, previewTransitJourney } from './rail-network-model.js?v=3.17.0';
+import { simulateRailNetwork, previewTransitJourney } from './rail-network-model.js?v=4.1.0';
 import { BUS_INTEGRATION_DATA } from './bus-integration-data.js?v=3.16.0';
 import { PROPOSED_NETWORK } from './rail-network.js?v=3.17.0';
 import { lineLegPaths } from './transit-route-geometry.js?v=3.13.0';

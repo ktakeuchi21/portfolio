@@ -5,3 +5,8 @@
 .site-header nav>a,.site-header nav>span{white-space:nowrap}
 @media(max-width:950px){.site-header{height:auto;min-height:82px;flex-wrap:wrap;gap:5px 24px;padding-top:12px;padding-bottom:10px}.site-header nav{height:auto;gap:22px;flex-wrap:wrap}.site-header nav>a,.site-header nav>span,.site-header nav>button{min-height:44px;display:flex;align-items:center}}
 @media(max-width:650px){.site-header nav{width:100%;gap:6px 20px;font-size:12px}.site-header .nav-active{display:flex}.brand{font-size:19px}}
+
+@media(max-width:650px){
+  body.flow-page .site-header nav[aria-label="Main navigation"]{display:flex;flex-wrap:wrap;gap:0 17px}
+  body.flow-page .site-header nav[aria-label="Main navigation"] a{flex:none;min-height:35px}
+}

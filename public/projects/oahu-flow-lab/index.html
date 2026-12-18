@@ -3,16 +3,15 @@
 <meta name="description" content="Explore Oʻahu's real road network, modeled congestion, and official date-specific TheBus and Skyline schedules.">
 <title>Oʻahu Flow Lab — Islandwide transportation explorer</title>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css"><link rel="stylesheet" href="styles.css?v=3.0.0"><link rel="stylesheet" href="network.css?v=3.17.1">
-<script src="vendor/leaflet/leaflet.js" defer></script><script type="module" src="app.js?v=3.18.3"></script>
+<script src="vendor/leaflet/leaflet.js" defer></script><script type="module" src="app.js?v=4.1.0"></script>
 <link rel="stylesheet" href="map-layout.css?v=3.17.2">
-<link rel="icon" href="oahu-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="site-brand.css?v=3.18.0">
-<link rel="stylesheet" href="page-headings.css?v=3.18.2">
+<link rel="icon" href="oahu-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="site-brand.css?v=4.1.0">
+<link rel="stylesheet" href="page-headings.css?v=3.18.4">
 </head><body class="flow-page">
 <a class="skip-link" href="#controls">Skip to map controls</a>
-<header class="site-header"><a class="brand" href="./" aria-label="Oʻahu Flow Lab home"><span class="brand-mark" aria-hidden="true"><img src="oahu-icon.svg" width="29" height="28" alt=""></span><span>Oʻahu <b>Flow Lab</b></span></a><nav aria-label="Main navigation"><a class="nav-active" aria-current="page" href="./">Island explorer</a><a href="transit.html">Transit designer</a><a href="stations.html">Station atlas</a><a href="case-study.html">Case study</a></nav></header>
+<header class="site-header"><a class="brand" href="./" aria-label="Oʻahu Flow Lab home"><span class="brand-mark" aria-hidden="true"><img src="oahu-icon.svg" width="29" height="28" alt=""></span><span>Oʻahu <b>Flow Lab</b></span></a><nav aria-label="Main navigation"><a class="nav-active" aria-current="page" href="./">Island explorer</a><a href="explorer.html?mode=simulations" data-sim-nav>Simulations</a><a href="transit.html">Transit designer</a><a href="stations.html">Station atlas</a><a href="case-study.html">Case study</a></nav></header>
 <main id="main">
 <section class="intro page-heading" aria-labelledby="title"><div><h1 class="page-title" id="title">Current traffic &amp; transit</h1><p class="intro-copy page-description">Oʻahu’s road network, traffic patterns, and bus and rail service.</p></div></section>
-<div class="explorer-tools" role="group" aria-label="Explorer information and export"><button id="method-button" class="outline-button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>Data &amp; model</button><button id="export-button" class="outline-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg> Export scenario</button></div>
 <div class="workspace network-workspace">
 <aside id="controls" class="network-sidebar" aria-label="Map and scenario controls">
 <section class="panel explore-panel"><div class="panel-heading"><span class="section-number">01</span><h2>Explore Oʻahu</h2><button id="reset-button" class="text-button">Reset</button></div><div class="explore-body">
@@ -54,6 +53,7 @@
           </div></details>
         </div>
 <div class="assumption-note"><span aria-hidden="true">ⓘ</span><p>Settings adjust road conditions; scheduled bus and train markers follow the timetable. <button id="assumptions-button" class="text-link">Model details</button></p></div></details>
+<button type="button" id="method-button" aria-controls="method-dialog" class="outline-button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>Data &amp; model</button>
 </aside>
 <div class="main-column">
 <section class="panel geographic-panel" aria-label="Geographic Oʻahu road and transit map">

@@ -317,6 +317,8 @@ export function simulateRailNetwork({ lines: inputLines = [], config: supplied =
     return { ...market, demandPeople, driverDemandPeople, existingTransitDemandPeople, baselineCarTrips: driverDemandPeople / config.carOccupancy, roadKm,
       carMinutes: roadKm / config.carSpeedKmh * 60 + config.parkingMinutes, served: false, railPassengerTrips: 0, newTransitPassengerTrips: 0, existingTransitPassengerTrips: 0,
       capacityUnservedPeople: 0, offHoursUnservedPeople: 0, passengerMinutes: 0, transferPassengerTrips: 0, transferCount: 0,
+      // Keep the actual hourly allocations for the flow map, including direction.
+      movements: Array.from({length:24},()=>[{},{}]),
       hourlyRailPassengerTrips: Array(24).fill(0), paths: [], lineIds: [], potentialShare: 0, coverage: 0, railMinutes: null };
   });
   const pathCache = new Map();
@@ -368,16 +370,22 @@ export function simulateRailNetwork({ lines: inputLines = [], config: supplied =
         const potential = newPassengers + existingPassengers;
         const closed = Math.max(0, people * (1 - existingTransitShare) * (fullPaths[marketIndex][reverse]?.potentialShare || 0) - newPassengers);
         market.offHoursUnservedPeople += closed; offHoursUnservedPeople += closed;
+        const split=market.movements[hour][reverse];
+        split.car=(split.car||0)+people*(1-existingTransitShare);
         if (!path || potential <= 0) continue;
-        requests.push({ market, path, passengers: potential, newPassengers, existingPassengers });
+        requests.push({ market, split, path, passengers: potential, newPassengers, existingPassengers });
         for (const edge of path.resources) loads.set(edge.resource, (loads.get(edge.resource) || 0) + potential);
       }
       const allocated = new Map();
-      for (const { market, path, passengers, newPassengers, existingPassengers } of requests) {
+      for (const { market, split, path, passengers, newPassengers, existingPassengers } of requests) {
         let scale = 1;
         for (const edge of path.resources) scale = Math.min(scale, lineResults[edge.lineIndex].operations.passengerCapacityPerHour * duration / loads.get(edge.resource));
         const carried = passengers * clamp(scale, 0, 1), notCarried = passengers - carried;
         const carriedNew = newPassengers * clamp(scale, 0, 1), carriedExisting = existingPassengers * clamp(scale, 0, 1);
+        const modes=path.lineIndices.map(i=>lineResults[i].mode);
+        const mode=modes.includes('ferry')?'ferry':modes.includes('rail')?'rail':'bus';
+        split[mode]=(split[mode]||0)+carried;
+        split.car=Math.max(0,split.car-carriedNew);
         railPassengerTrips += carried; capacityUnservedPeople += notCarried;
         newTransitPassengerTrips += carriedNew; existingTransitPassengerTrips += carriedExisting;
         market.railPassengerTrips += carried; market.capacityUnservedPeople += notCarried;

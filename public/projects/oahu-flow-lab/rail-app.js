@@ -1,11 +1,11 @@
 import {STATION_LOCATIONS} from './station-locations.js?v=3.9.2';
 import {VEHICLE_PRESETS,DESIGN_PRESETS,DEFAULT_RAIL_CONFIG,MODE_COST_DEFAULTS,TRANSIT_MODE_DEFAULTS,TRANSIT_CONFIG_BOUNDS,LINE_COST_KEYS,simulateRailDesign} from './rail-model.js?v=3.17.0';
 import {PROPOSED_NETWORK,LINE_CONFIG_KEYS,NETWORK_SOURCES,reviewedStation} from './rail-network.js?v=3.17.0';
-import {simulateRailNetwork,normalizeTransferLinks} from './rail-network-model.js?v=3.17.0';
+import {simulateRailNetwork,normalizeTransferLinks} from './rail-network-model.js?v=4.1.0';
 import {EWA_FERRY_TRANSFER_LINKS} from './ewa-ferry.js?v=3.11.3';
 import {createTransitConnections} from './transit-connections.js?v=3.17.0';
 import {BUS_INTEGRATION_DATA} from './bus-integration-data.js?v=3.16.0';
-import {normalizeBusPlan,buildBusIntegrationStudy} from './bus-integration-model.js?v=3.17.0';
+import {normalizeBusPlan,buildBusIntegrationStudy} from './bus-integration-model.js?v=4.1.0';
 import {createStationBusPanel} from './station-bus-panel.js?v=3.17.0';
 import {createRailMap} from './rail-map.js?v=3.17.3';
 import {createDesignerWorkspace} from './designer-workspace.js?v=3.17.0';
@@ -506,3 +506,11 @@ $('export-design').addEventListener('click',()=>{const file={...currentDesign(),
 createRailMap($('rail-map'),{onAdd:addStation,onSelectRoadProject:id=>selectRoadProject(id),onSelectLine:id=>selectLine(id),onMove:(index,position,lineId,stationId)=>{const line=state.lines.find(l=>l.id===lineId);if(!line)return;if(position.lat<21.2||position.lat>21.8||position.lon< -158.35||position.lon> -157.6){map?.setNetwork(mapLines(),{activeLineId:state.activeLineId,catchment:state.config.catchmentKm});notify('Keep the stop within the Oʻahu map area.');return;}const station=stationId?line.stations.find(item=>item.id===stationId):line.stations[index];if(!station)return;syncStation(station.id,position);line.presetId='custom';state.activeLineId=line.id;renderNetwork();updateStations();recalculate(true);},onStatus:data=>{if(data.error){$('map-load-note').textContent=`${data.error}. Scenario controls still work. Reload to retry the map.`;return;}if(data.loaded)$('map-load-note').textContent=`${n(data.roadCount)} official mapped road segments · included lines remain visible together · shared stops allow transfers.`;if(data.markers!==undefined)$('map-summary').textContent=`${mapViewLabel(data.mode)} · ${n(data.markers)} dots islandwide · 1 dot = ${data.markerWeight} ${data.markerWeight===1?'car':'cars'}. Play day moves cars, ferries, buses, and trains together.`;
   if(data.comparison)renderTrafficComparison(data.comparison);}}).then(view=>{map=view;map.setStationNumbers(stationNumbers);map.setPlaybackClock(true);map.setNetwork(mapLines(),{activeLineId:state.activeLineId,catchment:state.config.catchmentKm});map.update({...mapStudyOptions(),hour:state.hour,mode:state.mapView,markerWeight:state.markerWeight,result,roadProjects:state.roadProjects,activeRoadProjectId:state.activeRoadProjectId,comparisonScope:state.comparisonScope});map.setAdding(adding);map.setMotion(motion);map.advanceTime(state.hour,0);const stationId=new URLSearchParams(location.search).get('station');const target=state.lines.find(line=>line.mode==='rail'&&line.stations.some(s=>s.id===stationId));if(target){initialMapFitPending=false;selectLine(target.id);selectTab('route');workspace.showMap(()=>map.locateStation(target.stations.find(s=>s.id===stationId)));}else{resizeDesignerMap();}}).catch(error=>{$('map-load-note').textContent=`Map unavailable: ${error.message}. Scenario calculations remain available.`;});
 window.addEventListener('pagehide',()=>{workspace.destroy();playback.destroy();clearTimeout(changeTimer);clearTimeout(roadChangeTimer);map?.destroy();});
+
+// A one-tab preview of unsaved settings, separate from the saved designs.
+document.querySelector('[data-sim-nav]')?.addEventListener('click',event=>{
+  try{
+    sessionStorage.setItem('oahu-motion-draft',JSON.stringify(currentDesign()));
+    event.currentTarget.href='explorer.html?mode=simulations&design=draft&time='+Math.floor(state.hour*3600)+'&weight='+state.markerWeight+'#compare';
+  }catch{notify('Could not pass the current design to Simulations.');}
+});
