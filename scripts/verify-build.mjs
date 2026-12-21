@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -24,7 +25,13 @@ for (const asset of ['index.html','tour.mp3','lab.js','lab.css','icon.svg']) {
   assert(files.includes(file) && (await stat(file)).size > 0, 'Missing pharma lab asset ' + asset);
 }
 const lab = await readFile(path.join(root, pharma, 'index.html'), 'utf8');
-assert(lab.includes('id="main"') && lab.includes('src="./lab.js"') && lab.includes('href="./lab.css"'), 'Load the standalone lab');
+assert(lab.includes('id="main"'), 'Mount the standalone lab');
+for (const asset of ['lab.js', 'lab.css']) {
+  const bytes = await readFile(path.join(root, pharma, asset));
+  const version = createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+  const attr = asset === 'lab.js' ? 'src' : 'href';
+  assert(lab.includes(`${attr}="./${asset}?v=${version}"`), 'Check the lab asset version for ' + asset);
+}
 assert((await readFile(path.join(root, 'novartis-case-study/index.html'), 'utf8')).includes('/projects/pharma-lab/'), 'Link the lab from the strategy');
 const pages = files.filter(file => file.endsWith('.html'));
 const unlistedCases = new Map([
