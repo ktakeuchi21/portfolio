@@ -1,10 +1,12 @@
-import {buildStudy,clamp,fmt,clock,xy,dist,timetables,skylineRuns,scheduleTrip,movement,ridePosition,CORRIDORS,nextRun} from './motion-model.js';
+import {rideControls} from './ride-controls.js';
+import {extraPanels} from './voyage-panels.js';
+import {purposes,tripsByPurpose,weatherNames} from './voyage-model.js';
+import {buildStudy,clamp,fmt,clock,xy,dist,timetables,skylineRuns,CORRIDORS} from './motion-model.js';
 import {loadIsland,paint} from './motion-traffic.js';
-import {map2D,reachColors} from './motion-map.js';
-import {loadSurface,createIsland} from './motion-island.js';
-import {createStation3DViewer} from './station-3d-viewer.js?v=4.1.0';
+import {map2D,reachColors} from './motion-map.js?v=5.0';
+import {loadSurface,createIsland} from './motion-island.js?v=5.0';
 import {createPlaybackClock} from './playback-clock.js?v=3.13.2';
-import {accessGraph,driveGraph,transitReach,drive,reachPlaces} from './motion-routing.js';
+import {accessGraph,driveGraph,transitReach,drive,reachPlaces} from './motion-routing.js?v=5.0';
 import {MARKET_CENTERS as places} from './rail-model.js?v=3.17.0';
 import {events,testEvent} from './motion-stress.js';
 import {impact,progress,race,stat,bar} from './motion-analysis.js';
@@ -17,7 +19,7 @@ const select=(id,title,items,value)=>`<label>${title}<select id="${id}">${Object
 const slider=(id,title,min,max,step,value,unit='')=>`<label><span class="row"><span>${title}</span><strong id="${id}-value">${value}${unit}</strong></span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${value}"></label>`;
 const switches=(id,items,sel,duo=false)=>`<div id="${id}" class="switches ${duo?'duo':''}">${Object.entries(items).map(([key,label])=>`<button type="button" data-key="${esc(key)}" aria-pressed="${key===String(sel)}">${esc(label)}</button>`).join('')}</div>`;
 const legend=items=>items.map(([name,color])=>`<span><i class="swatch" style="--swatch:${color}"></i>${esc(name)}</span>`).join('');
-const headings={island:'Oʻahu in motion',compare:'Before & after',race:'Race your commute',reach:'How far can you go?',flows:'Where people travel',ride:'Ride along',time:'Time back',stress:'Stress tests'};
+const headings={commute:'Door to door',board:'Railway map',platform:'Station crowds',ferry:'Ferry crossing',growth:'Changing neighborhoods',resilience:'Island disruptions',tour:'A morning on Oʻahu',island:'Oʻahu in motion',compare:'Before & after',race:'Race your commute',reach:'How far can you go?',flows:'Where people travel',ride:'Ride along',time:'Time back',stress:'Stress tests'};
 const modeNames={car:'Car',bus:'Bus',rail:'Rail',ferry:'Ferry'};
 const selectedView=()=>get(headings,location.hash.slice(1),'island');
 const defaultTime=query.has('time')&&Number.isFinite(+query.get('time'))?clamp(+query.get('time'),0,86399):27000;
@@ -25,11 +27,12 @@ const entries={},s={
   view:selectedView(),plan:'coordinated',entry:{},dayType:'weekday',date:'2026-12-07',now:defaultTime,
   split:.5,labels:true,playing:false,weight:[5,20,50].includes(+query.get('weight'))?+query.get('weight'):5,
   budget:30,travel:'proposal',origin:places.kapolei,arcMode:'all',arcPlace:'all',
-  corridor:CORRIDORS.find(c=>c.id===query.get('corridor'))?.id||'west',preset:'rail',depart:defaultTime,elapsed:0,
+  corridor:CORRIDORS.find(c=>c.id===query.get('corridor'))?.id||'west',weather:'clear',purpose:'all',calm:matchMedia('(prefers-reduced-motion: reduce)').matches,display:true,speak:false,express:false,ferryID:'ewaHonoluluFerry',preset:'rail',depart:defaultTime,elapsed:0,
   back:{minutes:30,days:250,people:1,daily:7,origin:'kapolei'},lens:'follow',stop:'makaha',routeID:'eastWest',reverse:false,
   event:'crash',duration:45,ferryLoad:60,volume:100,stressTime:defaultTime,stressElapsed:0
 };
-let data,base,map,world,clockwork,station,requested=true,drag=false,rideReady=false;
+let data,base,map,world,clockwork,ride,extra,requested=true,drag=false;
+const aboard=()=>s.view==='ride'||s.view==='ferry';
 let streetGraph,nowGraph,planGraph,lastHour=-1,previousPair;
 const render=()=>{requested=true};
 const names=items=>Object.fromEntries(items.map(o=>[o.id,o.name]));
@@ -54,7 +57,7 @@ function transport(){
   s.proposalsOnly=s.entry.busStudyEnabled===false;
   s.result=study[s.proposalsOnly?'coordinated':entries[s.plan]?study.selected.id:s.plan].result;
   s.planSettings=study.plan;s.routes=timetables(s.result);
-  planGraph=null;rideReady=false;
+  planGraph=null;
   s.suppressed=new Set();
   for(const r of s.routes){
     if(r.l.mode==='rail'&&r.calls.some(c=>c.id==='sky10047')&&r.calls.some(c=>c.id==='sky10030'))s.suppressed.add('181');
@@ -112,9 +115,10 @@ function localClock(title,max,labels){
   $('ticks').innerHTML=labels.map(([sec,title])=>`<button type="button" data-t="${Math.floor(sec)}">${esc(title)}</button>`).join('');
 }
 function playbackLimit(){
+  if(s.localLimit!=null)return s.localLimit;
   if(s.view==='stress')return Math.min(86399-s.stressTime,(s.incident.test.every.length-1)*60);
   if(s.view==='race')return s.maxRace;
-  if(s.view==='ride'&&s.journey)return s.journey.end-s.journey.begin;
+  if(aboard()&&s.journey)return s.journey.end-s.journey.begin;
   return 86399;
 }
 function move(value,play=false){
@@ -127,8 +131,8 @@ function motionFrame({seconds,playing}){
   const t=Math.min(playbackLimit(),seconds);
   if(s.view==='race')s.elapsed=t;
   else if(s.view==='stress'){s.stressElapsed=t;s.now=Math.min(86399,s.stressTime+t)}
-  else if(s.view==='ride'&&s.journey)s.now=s.journey.start+s.journey.begin+t;
-  else s.now=t;
+  else if(aboard()&&s.journey)s.now=s.journey.start+s.journey.begin+t;
+  else if(s.localLimit==null)s.now=t;
   if(playing&&seconds>=playbackLimit())clockwork.pause();
   render();
 }
@@ -151,7 +155,7 @@ function initClock(){
   };
   listen('minute',v=>move(+v,true),'input');
   $('ticks').onclick=e=>{if(e.target.dataset.t)move(+e.target.dataset.t,true)};
-  listen('rate',v=>{setSpeed(v);if(!['ride','stress','race'].includes(s.view))s.mapRate=+v});
+  listen('rate',v=>{setSpeed(v);if(!['ride','ferry','stress','race','commute','platform','tour','resilience'].includes(s.view))s.mapRate=+v});
 }
 const livery=()=>[['1 dot ≈ '+s.weight+' cars',paint.free],['Heavy',paint.heavy],['Bus',paint.bus],['Rail',s.view==='island'?'#ffda89':paint.rail],['Ferry',paint.ferry]];
 function layerControls(){
@@ -162,9 +166,9 @@ function islandPanel(){
   const stops=Array.from(data.stationData.values());
   const locations={all:'Whole island',merge:'H-1 / H-2 merge',harbor:'Pearl Harbor',...names(stops)};
   options.innerHTML=`<h2>Explore the island</h2>${select('locate','Fly to',locations,'all')}
-    ${weightControl()}<div id="atlas-link"></div><p>Drag to orbit. Pinch or scroll to zoom. Select a station to move closer.</p>
+    ${weightControl()}${select('island-weather','Weather',weatherNames,s.weather)}<div id="atlas-link"></div><p>Drag to orbit. Pinch or scroll to zoom. Select a station to move closer.</p>
     ${switches('lighting',{6:'Sunrise',12:'Noon',18:'Sunset',21:'Night'},-1,true)}`;
-  layerControls();key(livery());
+  layerControls();key(livery());listen('island-weather',v=>{s.weather=v;render()});
   bindGroup('lighting',h=>move(+h*3600,true));
   listen('locate',id=>{
     if(id==='all'){fit();$('atlas-link').replaceChildren();return}
@@ -253,14 +257,14 @@ function reachPanel(){
 }
 function flowData(){
   lastHour=Math.floor(s.now/3600);
-  const rows=movement(s.result,s.now/3600);
+  const rows=tripsByPurpose(s.result,s.now/3600,s.purpose,s.dayType==='weekday');
   s.arcs=rows.filter(r=>(s.arcMode==='all'||s.arcMode===r.mode)&&(s.arcPlace==='all'||[r.a.id,r.b.id].includes(s.arcPlace)));
   const pairs=new Map();
   for(const {a,b,n} of s.arcs){const k=a.name+' → '+b.name;pairs.set(k,(pairs.get(k)||0)+n)}
   const top=[...pairs].sort((a,b)=>b[1]-a[1]).slice(0,4);
   side.innerHTML=`<span class="small-cap">Person trips this hour</span><strong class="lead-num">${fmt(s.arcs.reduce((n,r)=>n+r.n,0))}</strong>
     ${top.map(([k,v])=>stat(esc(k),fmt(v))).join('')}
-    <p>Wider streams carry more people. Arrows show direction between sample communities.</p>`;
+    <p>${s.purpose==='all'?'Wider streams carry more people.':'Purpose is estimated from time and destination.'} Arrows show direction between sample communities.</p>`;
   key(Object.entries(modeNames).filter(([k])=>s.arcMode==='all'||s.arcMode===k).map(([k,v])=>[v,paint[k]]));render();
 }
 function flowsPanel(){
@@ -268,8 +272,9 @@ function flowsPanel(){
   const locations=names([...s.communities.values()]);
   if(!s.communities.has(s.arcPlace))s.arcPlace='all';
   options.innerHTML=`<h2>Follow the commute</h2>${select('movement','Transportation',{all:'All modes',...modeNames},s.arcMode)}
-    ${select('area','Community',{all:'All communities',...locations},s.arcPlace)}
-    ${switches('direction',{7:'Morning',17:'Evening'},-1)}<p>Modeled travel between ${s.result.markets.length} pairs of places. Tap a community to focus on its trips. Tap again to reset.</p>`;
+    ${select('purpose','Trip purpose',purposes,s.purpose)}${select('area','Community',{all:'All communities',...locations},s.arcPlace)}
+    ${switches('direction',{5:'Dawn',7:'Work',15:'School',17:'Evening'},-1,true)}<p>Modeled travel between ${s.result.markets.length} pairs of places. Tap a community to focus on its trips. Tap again to reset.</p>`;
+  listen('purpose',v=>{s.purpose=v;flowData()});
   listen('movement',v=>{s.arcMode=v;flowData()});listen('area',v=>{s.arcPlace=v;flowData()});
   bindGroup('direction',v=>move(v*3600+900,true));map.frame();flowData();
 }
@@ -354,96 +359,22 @@ function updateEvent(){
     <p>Alternative · ${test.e.alternative}. ${!test.road?'Bus relief capped at '+test.relief+' riders per hour.':'Blue marks the receiving corridor.'}</p>`;
 }
 function light(){const h=s.now/3600;return h<6.2||h>=18.7?'dusk':h<8||h>=16.5?'golden':'daylight'}
-const localLens=()=>s.lens==='platform'||s.lens==='street';
-function clearStation(){
-  if(station){station.destroy();station=null}
-  toggle('station-view',false);$('station-view').replaceChildren();
+const panels={island:islandPanel,compare:comparePanel,flows:flowsPanel,ride:()=>ride.panel(),ferry:()=>ride.panel(),reach:reachPanel,time:backPanel,race:racePanel,stress:stressPanel};
+const selectedGroups={explore:'island',ride:'ride',plan:'growth'};
+function groupView(view){
+  const group=$(view).dataset.section;
+  selectedGroups[group]=view;
+  for(const a of document.querySelectorAll('#views a'))a.hidden=a.dataset.section!==group;
+  for(const b of document.querySelectorAll('[data-group]'))b.setAttribute('aria-pressed',b.dataset.group===group);
 }
-function ridePanel(reset=false){
-  const runs=s.rideRoutes;
-  const service=runs.find(r=>r.l.id===s.routeID&&r.reverse===s.reverse)||runs.find(r=>r.reverse===s.reverse)||runs[0];
-  clearStation();
-  if(!service||!world){
-    s.journey=null;options.innerHTML='<h2>Ride along</h2><p>Choose a network with operating trains and a WebGL-enabled browser.</p>';
-    toggle('flat',true);toggle('island-canvas',false);toggle('scrub',false);map.frame();return;
-  }
-  s.routeID=service.l.id;s.reverse=service.reverse;
-  const old=s.journey;
-  let start=old&&old.service===service?old.start:nextRun(service,s.now);
-  if(start===null||(!service.timetable&&start+service.span>86399))start=service.start;
-  const route=scheduleTrip(service,start);
-  const calls=route.calls.filter(c=>data.stationData.has(c.id)&&c.id!=='upperkalihi');
-  if(!calls.length&&localLens())s.lens='follow';
-  if(!calls.find(c=>c.id===s.stop))s.stop=calls[0]?.id;
-  const stationIndex=route.calls.findIndex(c=>c.id===s.stop);
-  const call=route.calls[stationIndex]||route.calls[0];
-  const begin=localLens()?Math.max(0,call.arrive-18):0;
-  const end=localLens()?Math.min(route.span,call.depart+20):Math.min(route.span,86399-start);
-  s.journey={route,service,start,call,stationIndex,begin,end};
-  const lineList=Object.fromEntries(runs.map(r=>[r.l.id,r.l.name]));
-  options.innerHTML=`<h2>Choose a train</h2>${select('ride-line','Rail service',lineList,s.routeID)}
-    ${select('travel-dir','Destination',Object.fromEntries(runs.filter(r=>r.l===route.l).map(r=>[r.reverse?'back':'out',r.calls.at(-1).name])),s.reverse?'back':'out')}
-    <label>Departure<select id="run-start"></select></label>
-    ${switches('lens',{follow:'Follow train',window:'Passenger',...(calls.length?{platform:'Platform',street:'Street'}:{})},s.lens,true)}
-    ${calls.length?select('station','Go to a station',names(calls),s.stop):''}
-    <p>${localLens()?'Drag for a 360° view. Playback follows this stop.':route.timetable?'Full-length Skyline departures from the selected service date.':'Follow a planned run from the first stop through its last arrival.'}</p>`;
-  const starts=route.timetable?Array.from(route.timetable.keys()):[];
-  if(!route.timetable)for(let t=route.start;t<route.end&&t+route.span<=86399;t+=route.interval)starts.push(t);
-  for(const t of starts){
-    const o=new Option(clock(t),String(t));o.selected=Math.abs(t-start)<.1;$('run-start').add(o);
-  }
-  listen('run-start',v=>{s.journey.start=+v;ridePanel(true)});
-  listen('ride-line',v=>{s.routeID=v;s.reverse=false;s.stop=null;ridePanel(true)});
-  listen('travel-dir',v=>{s.reverse=v==='back';s.stop=null;ridePanel(true)});
-  bindGroup('lens',v=>{
-    const wasLocal=localLens();s.lens=v;
-    if(localLens()&&!wasLocal){
-      const closest=calls.slice().sort((a,b)=>Math.abs(a.arrive-(s.now-start))-Math.abs(b.arrive-(s.now-start)))[0];
-      s.stop=closest.id;
-    }
-    ridePanel(localLens());
-  });
-  if($('station'))listen('station',v=>{s.stop=v;ridePanel(true)});
-  toggle('station-view',localLens());toggle('island-canvas',!localLens());toggle('flat',false);toggle('labels',false);toggle('window-frame',s.lens==='window');
-  let t=reset||!rideReady||old?.service!==service?call.arrive:clamp(s.now-start,0,route.span);
-  if(!reset&&!rideReady&&!localLens())t=0;
-  if(localLens()){
-    const label=stationIndex===0?'Depart':stationIndex===route.calls.length-1?'Arrive':'At station';
-    localClock('Station clock',end-begin,[[0,clock(start+begin,true)],...(call.arrive>begin&&call.arrive<end?[[call.arrive-begin,label]]:[]),[end-begin,clock(start+end,true)]]);
-    t=begin;
-  }else localClock('Trip clock',route.span,[[0,'Departure'],[route.span/2,Math.floor(route.span/120)+' min'],[route.span,'Arrival']]);
-  rideReady=true;
-  if(localLens()){
-    setSpeed(1);const st=data.stationData.get(call.id);
-    const spot=s.lens==='platform'?'platform':st.id==='kapolei'?'bus':'opposite';
-    station=createStation3DViewer($('station-view'),st,{embedded:true,spot,light:light()});
-  }else if(clockwork.rate===1)setSpeed(60);
-  move(t-begin);rideDetails();
-}
-function rideDetails(){
-  if(!s.journey)return;
-  const {route,start,call}=s.journey,t=clamp(s.now-start,0,route.span),p=ridePosition(route,t);
-  const next=route.calls[p.i+1];
-  const here=t>=route.span?next:p.stopped?route.calls[p.i]:next;
-  const label=t>=route.span?'Arrived':p.stopped?'At station':'Next stop';
-  const msg=localLens()?call.name+' · '+(t<call.arrive?'Approaching':t>call.depart?'Departing':'At platform'):label+' · '+here.name;
-  if($('scene-note').textContent!==msg)note(msg);
-  if(localLens()&&station){
-    const offset=t<call.arrive?t-call.arrive:Math.max(0,t-call.depart);
-    station.animate(offset,light(),t-call.arrive);
-  }
-  const sig=[route.l.id,route.reverse,p.i,label,call.id,Math.floor(t/5),s.lens,start].join();
-  if(side.dataset.ride===sig)return;side.dataset.ride=sig;
-  side.innerHTML=`<span class="small-cap">${label}</span><strong>${esc(here.name)}</strong>${bar(t,route.span,'#398465')}
-  ${localLens()?stat('Station',esc(call.name))+stat(call.arrive===0?'Departure':'Arrival',clock(start+call.arrive,true)):stat('Trip duration',fmt(route.span/60,1)+' min')+stat('End of run',clock(start+route.span))}
-  ${data.stationData.has(call.id)?`<a href="stations.html?station=${encodeURIComponent(call.id)}&amp;view=3d&amp;spot=${s.lens==='street'?(call.id==='kapolei'?'bus':'opposite'):'platform'}&amp;light=${light()}">Explore ${esc(call.name)} in the atlas ↗</a>`:''}
-  ${localLens()?`<button class="action" id="return-stop">${call.arrive===0?'Watch this departure':'Watch this arrival'}</button>`:''}`;
-  if($('return-stop'))$('return-stop').onclick=()=>{move(0);clockwork.play()};
-}
-const panels={island:islandPanel,compare:comparePanel,flows:flowsPanel,ride:ridePanel,reach:reachPanel,time:backPanel,race:racePanel,stress:stressPanel};
 function show(view){
   const resume=s.playing&&['island','compare','reach','flows'].includes(s.view)&&['island','compare','reach','flows'].includes(view);
-  clockwork.pause();clearStation();s.view=view;
+  clockwork.pause();ride.dispose();extra.reset();
+  if(s.view!==view&&['ride','ferry'].includes(view)&&!s.boardRequest){
+    s.lens=view==='ferry'?'deck':'window';s.stop=null;s.reverse=false;
+  }
+  s.view=view;groupView(view);s.startAt=Math.floor(s.now/60)*60;
+  $('rate').disabled=false;
   $('view-select').value=view;
   $('toggle').disabled=false;$('minute').disabled=false;
   s.area=null;s.incident=null;s.journey=null;lastHour=-1;previousPair=null;
@@ -460,18 +391,18 @@ function show(view){
   options.replaceChildren();side.replaceChildren();delete side.dataset.ride;
   note('');key([]);
   for(const id of ['window-frame','split','flat','island-canvas','labels','analysis','station-view'])toggle(id,false);
-  toggle('plan-wrap',view!=='race');toggle('date-wrap',view!=='time');
+  toggle('plan-wrap',!['race','growth'].includes(view));toggle('date-wrap',!['time','growth'].includes(view));
   toggle('scrub',view!=='time');toggle('analysis',stats);
-  toggle('map-actions',!stats&&view!=='ride');toggle('expand',!stats);
-  if(!stats&&view!=='ride')toggle('flat',view!=='island'||!world);
+  toggle('map-actions',['compare','island','flows','reach','stress'].includes(view));toggle('expand',!stats);
+  if(!stats&&!aboard()&&!extra.panels[view])toggle('flat',view!=='island'||!world);
   allDayClock();
-  if(view!=='ride'&&view!=='stress'&&view!=='race')move(s.now);
-  if(view==='ride'||view==='race'||view==='stress')setSpeed(view==='ride'?60:150);
+  if(!aboard()&&view!=='stress'&&view!=='race')move(s.now);
+  if(aboard()||view==='race'||view==='stress')setSpeed(aboard()?10:150);
   else setSpeed(s.mapRate||60);
   if(view==='stress')s.stressTime=Math.floor(s.now/60)*60;
   if(view==='race'&&!s.raceView)s.depart=Math.floor(s.now/60)*60;
   s.pair=data.snapshot(s,true);
-  rideReady=false;panels[view]();
+  (extra.panels[view]||panels[view])();
   options.querySelectorAll('input[type=range]').forEach(fillRange);
   render();draw();if(resume)clockwork.play();
 }
@@ -479,7 +410,7 @@ function draw(){
   const v=s.view;
   if(v==='time')return;
   const t=clockwork.seconds;
-  const displayed=v==='race'?s.depart+s.elapsed:s.now;
+  const displayed=v==='race'?s.depart+s.elapsed:s.localStart!=null?s.localStart+t:s.now;
   if(v==='island'||v==='flows'){
     const id=v==='island'?'lighting':'direction';
     const focus=String(Math.floor(s.now/3600));
@@ -489,21 +420,22 @@ function draw(){
       for(const b of el.children)b.setAttribute('aria-pressed',b.dataset.key===focus);
     }
   }
-  $('minute').value=t;fillRange($('minute'));$('clock').textContent=clock(displayed,true);$('minute').setAttribute('aria-valuetext',clock(displayed,true));
+  $('minute').value=t;fillRange($('minute'));$('clock').textContent=v==='tour'?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):clock(displayed,true);$('minute').setAttribute('aria-valuetext',$('clock').textContent);
+  if(extra.panels[v]){extra.draw(Math.min(t,playbackLimit()));return}
   if(v==='race'){progress(s);return}
-  if(v==='ride'&&!s.journey){map.draw(s);return}
+  if(aboard()&&!s.journey){map.draw(s);return}
   if(v==='flows'){if(lastHour!==Math.floor(s.now/3600))flowData();map.draw(s);return}
   if(v==='stress'&&s.incident){
     if(s.incident.row.t!==Math.floor(s.stressElapsed/60))updateEvent();
   }
   s.pair=data.snapshot(s);
   if(v==='reach')calcReach(false);
-  if(v==='ride')rideDetails();
+  if(aboard())ride.details();
   if((v==='compare'||v==='island')&&s.pair!==previousPair){
     trafficSummary();previousPair=s.pair;
   }
-  if(v==='ride'&&localLens())return;
-  if((v==='island'||v==='ride')&&world)world.draw(s,true);
+  if(aboard()&&ride.local())return;
+  if((v==='island'||aboard())&&world)world.draw(s,true);
   else map.draw(s);
 }
 function onMap(point,radius){
@@ -531,7 +463,11 @@ function expand(value){
 }
 function init(){
   initClock();
-  for(const a of document.querySelectorAll('#views a'))$('view-select').add(new Option(a.textContent,a.hash.slice(1)));
+  for(const b of document.querySelectorAll('[data-group]')){
+    const group=document.createElement('optgroup');group.label=b.textContent;$('view-select').append(group);
+    const id=b.dataset.group;b.onclick=()=>{location.hash=selectedGroups[id]};
+    for(const a of document.querySelectorAll('#views a[data-section="'+id+'"]'))group.append(new Option(a.textContent,a.hash.slice(1)));
+  }
   listen('view-select',v=>location.hash=v);
   try{designOptions()}catch{}
   s.plan=[...$('plan').options].some(o=>o.value===query.get('design'))?query.get('design'):'coordinated';
@@ -555,6 +491,13 @@ function init(){
   toggle('island-canvas',true);
   try{world=createIsland($('island-canvas'),$('labels'),base,data,flyTo)}
   catch(err){console.warn('Island unavailable',err)}
+  const context={s,$,options,side,data,world,base,map,esc,select,switches,slider,listen,bindGroup,localClock,toggle,move,clockwork,setSpeed,light,render,note,key,expand,fillRange};
+  extra=extraPanels(context);ride=rideControls(context);
+  if(s.view==='ride'){
+    s.lens=['cabin','left','right','front','follow','window'].includes(query.get('lens'))?query.get('lens'):'window';
+    if(data.stationData.has(query.get('station')))s.boardRequest={stop:query.get('station')};
+  }
+  if(s.view==='ferry')s.lens='deck';
   listen('date',v=>{
     if(!$('date').checkValidity()||!v){$('date').value=s.date;return}
     s.date=v;selectNetwork();show(s.view);
@@ -579,13 +522,13 @@ function init(){
   toggle('loading',false);$('workspace').setAttribute('aria-busy','false');
   show(s.view);
   function tick(){
-    if(requested||(world?.moving&&(s.view==='island'||s.view==='ride'&&!localLens()&&s.journey))||(s.area&&performance.now()-s.area.since<1150)){
+    if(requested||(world?.moving&&(s.view==='island'||s.view==='growth'||aboard()&&!ride.local()&&s.journey))||(s.area&&performance.now()-s.area.since<1150)){
       requested=false;draw();
     }
     requestAnimationFrame(tick);
   }
   tick();
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&['island','compare','flows'].includes(s.view))clockwork.play();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&['island','compare','flows','board'].includes(s.view))clockwork.play();
 }
 Promise.all([loadIsland(),loadSurface()]).then(([assets,surface])=>{data=assets;base=surface;init()}).catch(error=>{
   console.error(error);

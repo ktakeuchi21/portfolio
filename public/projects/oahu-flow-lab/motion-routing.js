@@ -33,11 +33,14 @@ export function driveGraph(roads){
   });
   return {nodes,links};
 }
-export function drive(graph,origin,snapshot){
+export function drive(graph,origin,snapshot,options={}){
+  const {limit=3600,closed,speedFactor=1,trace=false}=options;
+  const prev=trace?new Int32Array(graph.nodes.length).fill(-1):null;
   const {nodes,links}=graph,t=new Float64Array(nodes.length).fill(Infinity);
   const heap=[];
-  function offer(id,v){
-    if(v>=t[id]||v>3600)return;
+  function offer(id,v,from=-1){
+    if(v>=t[id]||v>limit)return;
+    if(prev)prev[id]=from;
     t[id]=v;
     let pos=heap.length;while(pos>0&&heap[(pos-1)>>1][0]>v){heap[pos]=heap[(pos-1)>>1];pos=(pos-1)>>1}
     heap[pos]=[v,id];
@@ -61,10 +64,12 @@ export function drive(graph,origin,snapshot){
     }
     if(cost!==t[id])continue;
     for(const e of nodes[id].edges){
-      const mph=snapshot.segments[e.i].speed??25;
-      if(mph>0)offer(e.to,cost+e.d*3600/(mph*1.609344));
+      if(closed?.has(e.i))continue;
+      const mph=(snapshot.segments[e.i].speed??25)*speedFactor;
+      if(mph>0)offer(e.to,cost+e.d*3600/(mph*1.609344),id);
     }
   }
+  if(options.timesOnly)return {t,prev};
   return {points:nodes.map((n,i)=>[...n.p,t[i]]).filter(p=>p[2]<=3600),links,t,min};
 }
 const walk=(a,b)=>stationAccessAllowed(a,b)&&stationAccessAllowed(b,a);
@@ -109,16 +114,17 @@ export function accessGraph(data,lines=[],transfers=[],walkKmh=4.5,walkKm=.8,ove
 }
 // Round-based earliest-arrival scan on the schedule. Each round boards one
 // additional vehicle. Walking after alighting is bounded to one transfer.
-export function transitReach(g,origin,date,time){
+export function transitReach(g,origin,date,time,options={}){
+  const {limit=3600,trace=false}=options;
   const {data,stops,pts,ids,planned,foot,suppressed,walkKmh,walkKm,overrides}=g;
-  const end=time+3600,source=xy(origin),active=[];
-  for(const offset of (time>=82800?[-1,0,1]:[-1,0])){
+  const end=time+limit,source=xy(origin),active=[];
+  for(const offset of (time+limit>=86400?[-1,0,1]:[-1,0])){
     for(const trip of tripsForDate(shiftDate(date,offset),data)){
       if(suppressed.has(String(trip.routeId)))continue;
       const [s,e]=tripTimeRange(trip,data),delta=offset*86400;
       if(s+delta>end||e+delta<time)continue;
       const pat=data.patterns[trip.patternId],seq=ids.get(pat.stopPatternId);
-      active.push({seq,code:data.stopPatterns[pat.stopPatternId],start:trip.startTime+delta,a:pat.arrivals,d:pat.departures||pat.arrivals});
+      active.push({seq,trip,code:data.stopPatterns[pat.stopPatternId],start:trip.startTime+delta,a:pat.arrivals,d:pat.departures||pat.arrivals});
     }
   }
   const arrivals=new Float64Array(stops.length).fill(Infinity),ready=arrivals.slice();
@@ -126,32 +132,45 @@ export function transitReach(g,origin,date,time){
     const d=dist(source,pts[i]);
     if(d<=walkKm&&walk(origin,stops[i]))arrivals[i]=ready[i]=time+3600*d/walkKmh;
   }
+  const paths=trace?Array(stops.length).fill(null):null,boardPaths=trace?paths.slice():null;
   for(let round=0;round<4;round++){
     const changed=new Set();
-    function reached(i,v){if(v<=end&&v<arrivals[i]){arrivals[i]=v;changed.add(i)}}
-    for(const {seq,code,start,a,d} of active){
-      let boarded=false;
+    function reached(i,v,from,depart,service,board,exit){
+      if(v>end||v>=arrivals[i])return;
+      arrivals[i]=v;changed.add(i);
+      if(trace)paths[i]={from,to:i,depart,arrival:v,service,board,exit,previous:boardPaths[from]};
+    }
+    for(const {seq,code,start,a,d,trip} of active){
+      let boarded=-1;
       for(let j=0;j<seq.length;j++){
-        if(boarded&&code[j][3]!==1)reached(seq[j],start+a[j]);
-        if(!boarded&&code[j][2]!==1&&ready[seq[j]]<=start+d[j])boarded=true;
+        if(boarded>=0&&code[j][3]!==1)reached(seq[j],start+a[j],seq[boarded],start+d[boarded],trip,boarded,j);
+        if(boarded<0&&code[j][2]!==1&&ready[seq[j]]<=start+d[j])boarded=j;
       }
     }
     for(const route of planned){
-      let run=Infinity;
+      let run=Infinity,from,depart;
       route.calls.forEach((call,i)=>{
-        const id=route.seq[i];reached(id,run+call.arrive);
-        if(ready[id]<end)run=Math.min(run,nextRun(route,ready[id]-call.depart)??Infinity);
+        const id=route.seq[i];reached(id,run+call.arrive,from,depart,route);
+        if(ready[id]<end){
+          const candidate=nextRun(route,ready[id]-call.depart)??Infinity;
+          if(candidate<run){run=candidate;from=id;depart=run+call.depart}
+        }
       });
     }
     if(!changed.size)break;
     for(const i of changed){
       const t=arrivals[i];
       const custom=overrides[stops[i].id];
-      ready[i]=Math.min(ready[i],t+60*((custom?.walkMinutes||0)+(custom?.bufferMinutes??1.5)));
-      for(const [j,d] of foot[i])ready[j]=Math.min(ready[j],t+d);
+      function relax(j,d){
+        if(ready[j]<=t+d)return;
+        ready[j]=t+d;
+        if(trace)boardPaths[j]=paths[i];
+      }
+      relax(i,60*((custom?.walkMinutes||0)+(custom?.bufferMinutes??1.5)));
+      for(const [j,d] of foot[i])relax(j,d);
     }
   }
-  return {walkKm,walkKmh,points:pts.map((p,i)=>[...p,arrivals[i]-time,stops[i]]).filter(p=>p[2]<=3600),t:arrivals};
+  return {walkKm,walkKmh,paths,points:pts.map((p,i)=>[...p,arrivals[i]-time,stops[i]]).filter(p=>p[2]<=limit),t:arrivals};
 }
 export function reachPlaces(reach,places,minutes,mode){
   return places.map(p=>{

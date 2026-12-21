@@ -17,7 +17,8 @@
 <link rel="stylesheet" href="page-headings.css?v=3.18.4">
 <link rel="stylesheet" href="station-3d-viewer.css?v=4.0.0">
 <link rel="stylesheet" href="simulations.css?v=4.1.0">
-<script type="module" src="simulations.js?v=4.1.0"></script>
+<link rel="stylesheet" href="voyage.css?v=5.0">
+<script type="module" src="simulations.js?v=5.0"></script>
 </head>
 <body class="flow-page sim-page">
 <a href="#tools" class="skip-link">Skip to simulation controls</a>
@@ -32,16 +33,25 @@
 <label id="date-wrap"><span>Service date</span><input id="date" aria-label="Service date" type="date" value="2026-12-07"></label>
 </div></div>
 <label class="mobile-view">Simulation<select id="view-select" aria-label="Choose a simulation"></select></label>
+<div class="view-bar"><div class="view-groups" aria-label="Simulation groups" role="group">
+<button type="button" data-group="explore">Explore</button><button type="button" data-group="ride">Ride</button><button type="button" data-group="plan">Plan</button></div>
 <nav class="sim-tabs" id="views" aria-label="Simulations">
-<a id="island" href="#island"><svg viewBox="0 0 24 24"><path d="m2 19 7-14 4 8 3-5 6 11Z M6 11l3 2 2-2"/></svg>3D island</a>
-<a id="compare" href="#compare"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 2v20M8 9l-3 3 3 3m8-6 3 3-3 3"/></svg>Before & after</a>
-<a id="race" href="#race"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M12 14l4-4M9 2h6m-3 0v4m6 1 2-2"/></svg>Commute race</a>
-<a id="reach" href="#reach"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Travel time</a>
-<a id="flows" href="#flows"><svg viewBox="0 0 24 24"><circle cx="4" cy="17" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="20" cy="17" r="2"/><path d="M6 17h12M6 16C12 15 10 6 18 6"/></svg>People flows</a>
-<a id="ride" href="#ride"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="16" rx="4"/><path d="M5 11h14M7 22l3-4m7 4-3-4M9 14h.1M15 14h.1"/></svg>Ride along</a>
-<a id="time" href="#time"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h6M12 7v6l3 2"/></svg>Time back</a>
-<a id="stress" href="#stress"><svg viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Stress tests</a>
-</nav>
+<a data-section="explore" id="island" href="#island"><svg viewBox="0 0 24 24"><path d="m2 19 7-14 4 8 3-5 6 11Z M6 11l3 2 2-2"/></svg>3D island</a>
+<a data-section="explore" id="compare" href="#compare"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 2v20M8 9l-3 3 3 3m8-6 3 3-3 3"/></svg>Before & after</a>
+<a data-section="explore" id="reach" href="#reach"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Travel time</a>
+<a data-section="explore" id="flows" href="#flows"><svg viewBox="0 0 24 24"><circle cx="4" cy="17" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="20" cy="17" r="2"/><path d="M6 17h12M6 16C12 15 10 6 18 6"/></svg>People flows</a>
+<a data-section="explore" id="tour" href="#tour"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z M10 9l5 3-5 3z"/></svg>Guided tour</a>
+<a data-section="ride" id="ride" href="#ride"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="16" rx="4"/><path d="M5 11h14M7 22l3-4m7 4-3-4M9 14h.1M15 14h.1"/></svg>Ride along</a>
+<a data-section="ride" id="ferry" href="#ferry"><svg viewBox="0 0 24 24"><path d="M3 15l9-5 9 5-3 5H6z M6 12V6h12v6M11 6V3h2v3M2 21h20"/></svg>Ferry</a>
+<a data-section="ride" id="board" href="#board"><svg viewBox="0 0 24 24"><path d="M4 19L20 3M4 3l16 16M4 3h5M4 3v5M15 19h5v-5"/></svg>Rail map</a>
+<a data-section="ride" id="platform" href="#platform"><svg viewBox="0 0 24 24"><path d="M12 11a4 4 0 1 0 0-8a4 4 0 1 0 0 8M5 21v-3a7 5 0 0 1 14 0v3M3 6v4m18-4v4"/></svg>Station crowds</a>
+<a data-section="ride" id="commute" href="#commute"><svg viewBox="0 0 24 24"><path d="M3 19V9l5-4 5 4v10H3zM15 5h6v14h-6M18 8v1m0 4v1"/></svg>Door to door</a>
+<a data-section="plan" id="growth" href="#growth"><svg viewBox="0 0 24 24"><path d="M3 21V9h6v12M9 21V3h8v18M17 21v-8h4v8M12 7h2m-2 5h2m-2 5h2"/></svg>Neighborhoods</a>
+<a data-section="plan" id="race" href="#race"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M12 14l4-4M9 2h6m-3 0v4m6 1 2-2"/></svg>Commute race</a>
+<a data-section="plan" id="time" href="#time"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h6M12 7v6l3 2"/></svg>Time back</a>
+<a data-section="plan" id="stress" href="#stress"><svg viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Stress tests</a>
+<a data-section="plan" id="resilience" href="#resilience"><svg viewBox="0 0 24 24"><path d="M12 3L2 20h20L12 3zM12 9v4m0 3v1"/></svg>Island disruptions</a>
+</nav></div>
 <div id="workspace" aria-busy="true">
 <aside class="sim-side" id="tools" aria-label="View controls">
 <div class="sim-tools" id="options"></div>
@@ -59,6 +69,10 @@
 <div hidden id="window-frame"></div>
 <div hidden id="station-view"></div>
 <div hidden id="analysis"></div>
+<canvas hidden id="trip-scene" aria-label="Journey, platform or island disruption simulation"></canvas>
+<div hidden id="diagram"></div>
+<div hidden id="onboard"></div>
+<div hidden id="director"></div>
 <div id="map-actions" hidden>
 <button type="button" id="plus" aria-label="Zoom in">+</button>
 <button type="button" id="minus" aria-label="Zoom out">−</button>
@@ -84,6 +98,10 @@
 <section><h2>The map</h2><p>Roads and station-area footprints come from <a href="https://www.honolulugis.org/">Honolulu / HoLIS</a>. The 3D view uses 34,307 building outlines around 35 station sites, with estimated heights where unknown. Vertical relief is 2.65×. Track geometry between stations and local camera movements are approximate.</p><p>Elevation from <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a>, accessed December 18, 2026. USGS 3DEP, GMTED2010 and SRTM. ETOPO1 relief from NOAA. Coastline from USGS and the Hawaiʻi Statewide GIS Program. Close-up imagery from Esri World Imagery, Vantor, Earthstar Geographics and the GIS User Community. Additional credits in the Station Atlas.</p></section>
 <section><h2>Travel times</h2><p>Current transit uses the <a href="https://www.thebus.org/transitdata/">OTS timetable</a> bundled December 7, 2026. Proposed runs use the selected timetable intervals and service spans. Up to four boardings, short walks between stops and a transfer buffer are included. Walking distances are straight-line estimates. Shading suggests nearby access, with place counts based on reachable stops or road vertices.</p><p>Driving follows mapped one-way links and current modeled speeds. Mixed-owner arterial connectors use 25 mph where no speed estimate is available. Gaps, turn restrictions, crossings and inaccessible paths may affect actual travel. Departure snapshots refresh every two simulated minutes during play.</p></section>
 <section><h2>People and costs</h2><p>The designer assigns trips to sample markets with synthetic weights. People flows show the allocated trips in each direction. Journeys with transfers count once, grouped by ferry, then rail, then bus. Existing riders outside the included services do not become drivers. Car dots reflect modeled road occupancy, separate from trip totals.</p><p>The commute race uses Island Explorer’s independent corridor scenarios and assumed mode shifts. The selected day controls zipper lane eligibility. The annual comparison uses the designer’s former-driver cohort, variable driving costs and incremental capital and operations. It excludes unpriced road proposals.</p></section>
+<section><h2>Rides and connections</h2><p>The passenger view combines local terrain, aerials, building footprints and modeled streetscape details. Weather, aircraft, interiors and the Koʻolau tunnel are visual effects. The express test retains hubs and every third stop, crediting skipped dwell time only. Crowding uses directional hourly loads. The rail display allows three minutes to change trains.</p><p>Station crowds estimate exits from drops in load plus 20% of through riders. Headways and boarding capacity can be tested independently. People at bus bays and gates show movement. Platform totals follow the queue calculation.</p></section>
+<section><h2>Trip assumptions</h2><p>Door to door uses current road speeds, nearest accessible road nodes, the selected network timetable and walking links. Each search covers three hours. Lights divide existing drive time. Bus journeys follow available timetable shapes. Stops without a shape use straight connections. Costs use 20 round trips per month and the selected parking and fare assumptions.</p><p>Trip purposes split the existing community totals by time, day and destination. School weighs morning and afternoon peaks, work weighs commute hours and visitors favor tourism centers. The purpose filters do not use personal location data.</p></section>
+<section><h2>Neighborhood change</h2><p>The growth slider allocates up to 28 blocks, each with 18 homes, two shops, five trees and 16 fewer parking spaces. At full buildout the property index adds 14 points. Pressure reflects redevelopment intensity. Sites are placed around the station without parcel assessment.</p></section>
+<section><h2>Island disruptions</h2><p>Stress tests compare downtown access from sample communities. Closures remove affected road links and recalculate drive times. Other events change travel speeds or demand. Transit alternatives use modeled paths and service spans. A 30-minute recovery follows each event. This tool does not calculate evacuation routes or safety zones.</p></section>
 <section><h2>Disruptions</h2><p>Minute-by-minute queues use a representative bottleneck and demand at the start of the event. The traffic slider scales the typical road demand for this time. A fraction of arrivals may take a detour with spare capacity. Road capacity starts at 5,100 cars per hour. Crash, zipper, rain and concert cases retain 33%, 65%, 58% and 90% respectively. Concert departures add up to 5,800 cars per hour, tapering over 30 minutes.</p><p>A rail failure uses the busiest affected segment at Pearl Highlands. Substitute bus capacity is 360 riders per hour for rail and 90 for the ferry. Stress tests show a local disruption and recovery, without changing the stored design.</p></section>
 </div></details>
 <footer><span>Oʻahu Flow Lab</span><a href="transit.html">Edit the network ↗</a></footer>

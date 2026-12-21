@@ -92,3 +92,8 @@
   .station-finder .passenger-filter {grid-column:1/-1;grid-row:3;margin:0}
   .atlas-sidebar #station-count {margin:0}
 }
+
+.study-toolbar .atlas-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.study-toolbar .atlas-actions .atlas-board{background:#205547;color:white;border-color:#205547}
+.study-toolbar .atlas-actions .atlas-board:hover{background:#123d36}
+@media(max-width:1050px){.study-toolbar{flex-wrap:wrap}.study-toolbar .atlas-actions{margin:0 0 8px}.study-toolbar .atlas-actions .atlas-button{margin:0;order:0}}

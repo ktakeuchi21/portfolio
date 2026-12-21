@@ -110,11 +110,14 @@ export function map2D(canvas,base,data,onPick){
       ctx.beginPath();ctx.moveTo(u,v);ctx.quadraticCurveTo(A,B,i,j);
       ctx.lineWidth=clamp(.43+Math.sqrt(n)*.29,.6,8);ctx.strokeStyle=color;
       ctx.globalAlpha=clamp(n/110,.16,.58);ctx.stroke();
-      const count=Math.max(1,Math.ceil(n/24));
+      const count=Math.max(1,Math.ceil(n/12));
       ctx.globalAlpha=clamp(n/12,.4,1);
       for(let q=0;q<count;q++){
         const t=(phase+(q+.5)/count+.25*(a.lon+159))%1,k=1-t;
         const cx=k*k*u+2*k*t*A+t*t*i,cy=k*k*v+2*k*t*B+t*t*j;
+        if(q%5!==0){
+          dot(cx,cy,1.85,color);dot(cx,cy,.81,'#fff');continue;
+        }
         const theta=Math.atan2(k*(B-v)+t*(j-B),k*(A-u)+t*(i-A));
         ctx.fillStyle=color;ctx.beginPath();
         for(const a of [0,2.5,-2.5]){
