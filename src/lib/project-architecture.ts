@@ -48,9 +48,9 @@ export const projectArchitecture: Record<string, ProjectArchitecture> = {
     steps: [
       { title: 'Run a controlled experiment', technology: 'Microsoft Foundry · GPT-5 mini' },
       { title: 'Compare outputs with sources', technology: 'Next.js · independent task checks' },
-      { title: 'Save a reviewer assessment', technology: 'FastAPI · SQLite' },
+      { title: 'Review a release decision', technology: 'Rule tests · human assessment' },
     ],
-    note: 'Versioned prompts and evidence stay attached to each run.',
+    note: 'Compare saved Foundry runs and replay changing evidence across four pharma workflows.',
   },
   interlude: {
     steps: [

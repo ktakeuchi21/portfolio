@@ -16,7 +16,16 @@ const courseFolder = 'applied-ai-course/';
 const simulatorFolder = 'projects/oahu-flow-lab/';
 const simulatorViews = new Set(['simulation', 'transit', 'roads', 'results', 'saved']);
 const simulatorPages = new Set(['index.html', 'transit.html', 'stations.html', 'case-study.html', 'explorer.html', 'rail.html'].map(name => simulatorFolder + name));
+const pharma = 'projects/pharma-lab/';
+simulatorPages.add(pharma + 'index.html');
 const files = await walk(root);
+for (const asset of ['index.html','tour.mp3','lab.js','lab.css','icon.svg']) {
+  const file = path.join(root, pharma, asset);
+  assert(files.includes(file) && (await stat(file)).size > 0, 'Missing pharma lab asset ' + asset);
+}
+const lab = await readFile(path.join(root, pharma, 'index.html'), 'utf8');
+assert(lab.includes('id="main"') && lab.includes('src="./lab.js"') && lab.includes('href="./lab.css"'), 'Load the standalone lab');
+assert((await readFile(path.join(root, 'novartis-case-study/index.html'), 'utf8')).includes('/projects/pharma-lab/'), 'Link the lab from the strategy');
 const pages = files.filter(file => file.endsWith('.html'));
 const unlistedCases = new Map([
   ['projects/argenx-case-study/index.html', 'first-dose'],

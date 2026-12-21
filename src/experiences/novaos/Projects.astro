@@ -18,7 +18,7 @@ const picks = [
   },
   {
     slug:'ai-evaluation-governance-lab', featured:true,
-    text:'I tested two prompts on the same Microsoft Foundry model across 36 synthetic cases. When a file belonged to a different patient, only the checklist prompt flagged the mismatch for review.',
+    text:'Replay the unsigned note from Pathway. Change the program rule or the patient ID. Then explore the Foundry experiment that made me add a release check.',
   },
   {
     slug:'briefing-room',
@@ -78,7 +78,7 @@ const projects = picks.flatMap(pick => {
             <a class="text-action" href={withBase(liveDemo)} {...externalLinkAttributes(liveDemo, Astro.site ?? Astro.url)}>Try Pathway <Icon name={liveDemo.startsWith('/') ? 'arrow' : 'external'} size={16} /></a>
           )}
           {slug === 'ai-evaluation-governance-lab' && (
-            <a class="text-action" href={path+'#what-the-first-experiments-showed'}>See the evaluation results <Icon name="arrow" size={16} /></a>
+            <a class="text-action" href={withBase('/projects/pharma-lab/')}>Try the evaluation lab <Icon name="arrow" size={16} /></a>
           )}
         </article>
       ))}

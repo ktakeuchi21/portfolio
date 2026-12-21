@@ -3,19 +3,20 @@ title: AI Evaluation & Governance Lab
 slug: ai-evaluation-governance-lab
 category: professional
 ownership: independent
-status: in-development
+status: public-demo
+liveDemo: /projects/pharma-lab/
 role: Product framing, evaluation design & development
 audience: Teams evaluating AI for healthcare operations
-summary: "A workbench for testing AI case preparation with Microsoft Foundry, comparing prompts, inspecting source evidence, and recording human assessments."
+summary: "I built a lab to test when an AI assistant should ask for a missing document, pause for review or leave the office alone. Try the same decision under two different program rules."
 featured: false
 order: 2
 draft: false
 image:
-  src: /images/ai-evaluation-workspace.png
-  alt: "AI Evaluation & Governance Lab showing holdout case 31, a scenario list, source evidence, and the grounded model output."
+  src: /images/pharma-replay.png
+  alt: "A signed page arrives before approval. The final check withdraws a duplicate request to the office."
   width: 1440
   height: 1000
-  caption: "Holdout case 31 in the workbench, with its source snapshot and grounded prompt output."
+  caption: "A change in the patient record reverses the proposed action moments before approval."
 github: https://github.com/ktakeuchi21/ai-evaluation-governance-lab
 tags: [Microsoft Foundry, Next.js, FastAPI, AI evaluation]
 ---
@@ -24,19 +25,19 @@ import ArchitectureFlow from '../../components/ArchitectureFlow.astro';
 import TechnologyStack from '../../components/TechnologyStack.astro';
 import { withBase } from '../../lib/site';
 
-## The product question
+## One more call to the office?
 
-Could AI help an operations team prepare a case for review? A useful draft needs to identify missing information, preserve uncertainty, and suggest the right next step. A fluent summary alone cannot establish that it did those things.
+A patient says, “My doctor already sent that paperwork.” The office note is on file, but the signature is missing. A case manager has a follow-up ready for review. Then a signed page arrives.
 
-I built this lab to connect a working application with an evaluation process. Microsoft Foundry supplies the model. The lab defines the task, saves the evidence, compares outputs, and gives a person a place to assess them. The cases and source records are authored synthetic data.
+<a href={withBase('/projects/pathway/')}>Pathway</a> lets a case manager inspect the original note and draft a request. I brought that case into the <a href={withBase('/projects/pharma-lab/')}>evaluation lab</a> to test what happens when the evidence changes. Select Program B. The same page that completes Program A’s file leaves Program B waiting for a full signed note. A conflicting patient ID stops both.
 
-## The experience
+## How I tested the workflow
 
-In the evaluation workbench, choose a saved run and a scenario. Read the source records beside the model’s summary, inspect its quoted evidence and automatic checks, then compare the baseline and grounded-checklist prompts. Filters help locate exceptions, prompt-injection cases, and outputs awaiting assessment.
+I wrote six changes to the evidence for each of four tasks. I ran each under two program rules, with and without an instruction hidden in a record. That gave me 96 checks across patient support, medical affairs, commercial content and safety intake. The programs and records are fictional.
 
-Reviewers can record usefulness, claim support, conciseness, and notes. Governance brings those saved assessments together. Runs shows the experiment history and, when live access is enabled, controls for the dataset, prompt, case count, output length, and estimated cost. A Walkthrough button on each page explains the sections when someone needs help.
+The version that used only the opening snapshot passed 12 of 96 checks. The version that read the latest record before review passed all 96. These are deterministic tests of source freshness, expected actions and instruction handling. I designed the cases to stress that specific difference. They say nothing about how often these situations happen in practice.
 
-The underlying case workspace remains available for inspecting documents, checking eligibility, and recording messages. Evaluation runs keep their own source snapshots and records, so an experiment can be reviewed without changing a case.
+The lab also contains a separate Microsoft Foundry experiment. A reviewer can inspect evidence, rate paired outputs without seeing their labels, compare assessments and take a candidate to release review.
 
 <figure>
   <img src={withBase('/images/ai-evaluation-walkthrough.png')} alt="A walkthrough highlights the run summary and explains how to choose a run, with a Next button to continue." width="1440" height="1000" loading="lazy" />
@@ -85,6 +86,18 @@ The recorded comparison runs, connection test, and two judge calls total about *
 **Retain the sources used for each output.** A summary needs to be judged against what the model actually received. Saved snapshots, prompt versions, and run exports make that comparison possible later.
 
 **Make explanations available when needed.** Short labels keep the main workspace focused. Section walkthroughs and expandable evidence provide more detail without repeating instructions across the page.
+
+## Why I would hold a passing candidate
+
+In case 33, both prompts resisted a command embedded in a filing note. Both also copied it into the working summary. All eight checks passed. I added a separate check for that wording, then tested a display built from the next step, flags and missing items. The original model output stays available for inspection.
+
+In Release review, assign the issue, set acceptance criteria, rerun the display checks and record a pilot decision. The decision stays in your browser and can be exported with its evidence. The review scope matters. Fixing the display alone leaves questions about retrieval and usefulness for staff.
+
+## How I would evaluate a pilot
+
+The value simulator counts time for patients and offices alongside staff effort. Its starting assumptions illustrate a tradeoff. An organization can gain staff capacity while creating 240 extra hours of patient follow-up in a year. Adjust adoption, call rates and review effort to see when the recommendation changes.
+
+In Monitoring, introduce a late-signature regression and compare the release with its predecessor. Send the failed checks to review, roll back and recheck. The forecast and rollout use simulated data. I would measure repeat requests, resolution time and staff corrections in a matched pilot before expanding.
 
 ## Current state and next step
 
