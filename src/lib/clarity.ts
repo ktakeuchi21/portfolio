@@ -72,10 +72,47 @@ export function saveRecordingConsent(granted: boolean): boolean {
   } catch { return false; }
 }
 
+// Flow Lab links carry public map and playback settings. Keep free text, saved
+// design names and unrecognized parameters out of both page and referrer URLs.
+const flowLab = '/projects/oahu-flow-lab/';
+const stations = new Set([
+  'makaha', 'waianae', 'maili', 'nanakuli', 'kahe', 'koolina', 'kapolei', 'sky10047', 'sky10045',
+  'sky10043', 'sky10053', 'sky10054', 'sky10055', 'sky10033', 'sky10032', 'sky10030', 'downtown',
+  'alamoana', 'uh', 'kaimuki', 'kahala', 'ainahaina', 'niu', 'hawaiikai', 'haleiwa', 'dole-plantation',
+  'whitmore', 'wahiawa', 'mililani', 'waipio', 'kalihivalley', 'upperkalihi', 'kaneohe', 'kailua',
+  'hickam-terminal',
+]);
+const simulationSettings: Record<string, RegExp> = {
+  mode: /^simulations$/, design: /^(current|coordinated|retained|draft|saved-[0-9]|saved-[12][0-9])$/,
+  date: /^20\d\d-\d\d-\d\d$/, source: /^explorer$/, weight: /^(5|20|50)$/,
+  corridor: /^(west|ewa|central|windward|coast)$/, lens: /^(cabin|left|right|front|follow|window)$/,
+};
+const atlasSettings: Record<string, RegExp> = {
+  view: /^(aerial|render|3d|interactive)$/, angle: /^(overhead|passenger)$/,
+  spot: /^(overview|entrance|platform|opposite|train|bus|neighborhood)$/, light: /^(daylight|golden|dusk)$/,
+};
+
+function safeFlowSetting(page: string, key: string, value: string): boolean {
+  if (key === 'v') return /^\d{1,4}([.-]\d{1,4}){0,3}$/.test(value);
+  if (page === 'case-study.html') {
+    if (key === 'costMultiplier') return /^\d(\.\d{1,2})?$/.test(value) && +value >= 0.5 && +value <= 2;
+    if (key === 'view') return /^(home|community|business|health|investment)$/.test(value);
+    if (key === 'design') return /^(full|retained|buses|ewa|hickam|east|north|windward)$/.test(value);
+    return key === 'compare' && value === 'all';
+  }
+  if (page !== 'explorer.html' && page !== 'stations.html') return false;
+  if (key === 'station') return stations.has(value);
+  if (page === 'explorer.html' && key === 'time') return /^\d{1,5}$/.test(value) && +value < 86400;
+  const settings = page === 'explorer.html' ? simulationSettings : atlasSettings;
+  return Object.hasOwn(settings, key) && settings[key].test(value);
+}
+
 export function safeRecordingUrl(href: string): boolean {
   try {
     const url = new URL(href);
-    return [...url.searchParams.keys()].every(key => campaignKeys.has(key)) &&
+    const app = isAnalyticsHost(href) && url.pathname.startsWith(flowLab);
+    return [...url.searchParams].every(([key, value]) => campaignKeys.has(key) ||
+      (app && url.searchParams.getAll(key).length === 1 && safeFlowSetting(url.pathname.slice(flowLab.length), key, value))) &&
       (!url.hash || /^#[a-z0-9-]{1,80}$/i.test(url.hash));
   } catch { return false; }
 }
@@ -86,7 +123,14 @@ export function isRecordingPage(): boolean {
   if (new URL(location.href).searchParams.get('analytics') === 'off') return false;
   if (document.querySelector<HTMLMetaElement>('meta[name="robots"]')?.content.includes('noindex')) return false;
   const path = location.pathname;
-  if (path.startsWith('/projects/oahu-flow-lab') && path !== '/projects/oahu-flow-lab/story/') return false;
+  if (path === flowLab.slice(0, -1)) return false;
+  if (path.startsWith(flowLab)) {
+    const page = path.slice(flowLab.length);
+    // Legacy bookmarks redirect. A walkthrough embeds multiple app pages in the same visit.
+    if (window.self !== window.top) return false;
+    if (page === 'explorer.html') return new URL(location.href).searchParams.get('mode') === 'simulations';
+    return ['', 'index.html', 'transit.html', 'stations.html', 'case-study.html', 'story/'].includes(page);
+  }
   if (['/privacy/', '/404.html', '/projects/pathway', '/projects/argenx-case-study', '/design/', '/applied-ai-course/']
     .some(excluded => path === excluded || path.startsWith(excluded.endsWith('/') ? excluded : `${excluded}/`))) return false;
   return path === '/' || path === '/about/' || path.startsWith('/work/') ||

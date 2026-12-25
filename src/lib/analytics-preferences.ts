@@ -1,4 +1,4 @@
-import { browserDisablesAnalytics, clarityConsentKey, recordingConsent, saveRecordingConsent, startClarity, stopClarity, validClarityProjectId } from './clarity';
+import { browserDisablesAnalytics, clarityConsentKey, isRecordingPage, recordingConsent, saveRecordingConsent, startClarity, stopClarity, validClarityProjectId } from './clarity';
 
 export function initializeAnalyticsPreferences(projectId?: string) {
   const prompt = document.querySelector<HTMLElement>('[data-recording-prompt]');
@@ -23,7 +23,7 @@ export function initializeAnalyticsPreferences(projectId?: string) {
   function refresh() {
     const blocked = browserDisablesAnalytics();
     const consent = recordingConsent();
-    if (prompt) prompt.hidden = !available || blocked || !storageAvailable || !countsAllowed || consent !== 'unset' || location.pathname.endsWith('/privacy/');
+    if (prompt) prompt.hidden = !available || blocked || !storageAvailable || !countsAllowed || consent !== 'unset' || !isRecordingPage();
     if (visitorCounts) { visitorCounts.checked = countsAllowed && !blocked; visitorCounts.disabled = blocked || !storageAvailable; }
     if (recordings) { recordings.checked = consent === 'granted' && !blocked; recordings.disabled = blocked || !storageAvailable || !available; }
     if (save) save.disabled = blocked || !storageAvailable;

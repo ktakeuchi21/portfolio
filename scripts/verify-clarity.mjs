@@ -129,7 +129,17 @@ for (const options of [
   { referrer: 'https://example.com/?email=private' },
   { href: 'https://kaitakeuchi.com/privacy/' }, { href: 'https://kaitakeuchi.com/design/example/' },
   { href: 'https://kaitakeuchi.com/projects/pathway/' },
-  { href: 'https://kaitakeuchi.com/projects/oahu-flow-lab/' },
+  { href: 'https://kaitakeuchi.com/projects/oahu-flow-lab/rail.html' },
+  { href: 'https://kaitakeuchi.com/projects/oahu-flow-lab/explorer.html' },
+  { href: 'https://kaitakeuchi.com/projects/oahu-flow-lab/not-a-page.html' },
+  { href: 'https://kaitakeuchi.com/projects/oahu-flow-lab/?search=private' },
+  { href: 'https://kaitakeuchi.com/projects/oahu-flow-lab/explorer.html?mode=simulations&design=private' },
+  { href: 'https://kaitakeuchi.com/projects/oahu-flow-lab/stations.html?station=private' },
+  { href: 'https://kaitakeuchi.com/projects/oahu-flow-lab/stations.html?station=makaha&station=private' },
+  { href: 'https://kaitakeuchi.com/projects/oahu-flow-lab/case-study.html?time=9000' },
+  { href: 'https://kaitakeuchi.com/projects/oahu-flow-lab/transit.html#private@email.com' },
+  { href: 'https://kaitakeuchi.com/projects/oahu-flow-lab/transit.html', referrer: 'https://kaitakeuchi.com/projects/oahu-flow-lab/?token=private' },
+  { referrer: 'https://example.org/projects/oahu-flow-lab/stations.html?station=makaha' },
   { href: 'https://kaitakeuchi.com/projects/argenx-case-study/' },
   { href: 'https://kaitakeuchi.com/applied-ai-course/' },
   { href: 'https://kaitakeuchi.com/404.html' },
@@ -142,6 +152,38 @@ for (const options of [
 for (const href of ['https://www.kaitakeuchi.com/', 'https://kaitakeuchi.com/projects/?utm_source=linkedin#personal', 'https://kaitakeuchi.com/projects/oahu-flow-lab/story/']) {
   assert.equal(harness({ ...allowed, href }).api.startClarity(projectId), true, href);
 }
+const flow = 'https://kaitakeuchi.com/projects/oahu-flow-lab/';
+const links = [
+  '', 'index.html', 'transit.html?v=3.14.3#results', 'stations.html', 'case-study.html#return',
+  'explorer.html?mode=simulations&design=draft&time=43200&weight=5#ride',
+  'explorer.html?mode=simulations&time=27000&date=2026-12-07&source=explorer&corridor=west&weight=20',
+  'stations.html?station=dole-plantation&view=3d&spot=platform&light=golden',
+  'stations.html?station=makaha&view=render&angle=passenger',
+  'explorer.html?mode=simulations&station=makaha&lens=front#ride',
+  'case-study.html?view=investment#return', 'case-study.html?compare=all#return',
+  'case-study.html?costMultiplier=1.5#return', 'story/',
+];
+const catalog = JSON.parse(await readFile(new URL('../public/projects/oahu-flow-lab/data/station-studies.json', import.meta.url)));
+for (const {id} of catalog.stations) links.push('stations.html?station=' + id);
+for (const [i, suffix] of links.entries()) {
+  const href = flow + suffix;
+  const referrer = flow + links.at(i - 1);
+  const active = harness({ ...allowed, href, referrer, ui: true });
+  active.initialize(projectId);
+  assert.equal(active.scripts.length, 1, href);
+  assert.equal(active.prompt.hidden, true);
+  const fresh = harness({ href, referrer, ui: true });
+  fresh.initialize(projectId);
+  assert.equal(fresh.scripts.length, 0);
+  assert.equal(fresh.prompt.hidden, false, href);
+  fresh.deny.listeners.get('click')({ detail: 1 });
+  assert.equal(fresh.scripts.length, 0);
+  const embedded = harness({ ...allowed, href, ui: true });
+  embedded.window.top = {};
+  embedded.initialize(projectId);
+  assert(embedded.prompt.hidden && !embedded.scripts.length, 'No consent controls or separate session inside a walkthrough');
+}
+
 for (const value of [undefined, '', '../secret', 'javascript:alert(1)', 'unsafe/id']) {
   const page = harness(allowed);
   assert.equal(page.api.startClarity(value), false, value);

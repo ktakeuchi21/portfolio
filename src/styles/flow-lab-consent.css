@@ -1,0 +1,58 @@
+/* Keep the optional prompt above Leaflet controls without loading portfolio layout styles. */
+.flow-page .recording-prompt {
+  position: fixed;
+  z-index: 2000;
+  inset: auto 16px max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  max-width: 880px;
+  margin-inline: auto;
+  padding: 14px 18px;
+  background: var(--surface, white);
+  color: var(--ink, #192d2b);
+  border: 1px solid var(--border, #dce2d9);
+  border-radius: var(--radius, 14px);
+  box-shadow: 0 4px 25px #112c2021;
+  font: 14px/1.45 var(--font, system-ui);
+}
+.flow-page .recording-prompt[hidden] { display: none; }
+.flow-page .prompt-copy p { margin: 0; }
+.flow-page .prompt-copy a, .flow-page footer a.flow-privacy {
+  color: var(--green, #294f43);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.flow-page .prompt-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.flow-page .prompt-actions button {
+  min-height: 44px;
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid #9fb9ae;
+  border-radius: 8px;
+  background: white;
+  color: #214c3b;
+  white-space: nowrap;
+}
+.flow-page .prompt-actions button:hover { background: #e9f3ee; }
+.flow-page button[data-recording-choice="allow"] { background: #214c3b; color: white; border-color: #214c3b; }
+.flow-page button[data-recording-choice="allow"]:hover { background: #173c2c; }
+.flow-page footer:has(.flow-privacy) { flex-wrap: wrap; gap: 10px 20px; }
+@media (max-width: 680px) {
+  .flow-page .recording-prompt {
+    inset-inline: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    padding: 12px 14px;
+    font-size: 13px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+  }
+  .flow-page .prompt-actions button { flex: 1; }
+}
+@media (max-height: 430px) {
+  .flow-page .recording-prompt { position: static; margin: 12px; }
+}

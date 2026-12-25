@@ -140,11 +140,27 @@ for (const file of pages) {
       assert(html.includes(`aria-controls="strategy-${phase}"`) && html.includes(`id="strategy-${phase}"`), `Missing NovaOS rollout phase: ${phase}`);
     }
   }
+  const meta = (key) => html.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]+)"`))?.[1];
+  const flowPage = relative.startsWith(simulatorFolder) && !relative.endsWith('/rail.html');
+  const clarityId = process.env.PUBLIC_CLARITY_PROJECT_ID?.trim();
+  const clarityEnabled = (!simulatorPages.has(relative) || flowPage) && !relative.startsWith(courseFolder) && clarityId && /^[a-z0-9]{5,32}$/i.test(clarityId) &&
+    ['https://kaitakeuchi.com', 'https://www.kaitakeuchi.com'].includes(new URL(origin).origin) &&
+    !html.includes('name="robots" content="noindex"');
+  assert.equal(meta('clarity-project-id'), clarityEnabled ? clarityId : undefined, `${relative}: Clarity activation mismatch`);
+  assert(!/<script[^>]+src="https:\/\/(?:www\.)?clarity\.ms\//.test(html), `${relative}: Clarity must wait for consent`);
   if (simulatorPages.has(relative)) {
     // The standalone simulator has its own shell and client-side navigation.
     for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) await checkLink(match[1], relative, url);
     assert(!html.includes('umami-website-id'), `${relative}: unexpected portfolio tracking`);
-    assert(!html.includes('clarity-project-id'), `${relative}: unexpected portfolio tracking`);
+    const consent = Boolean(flowPage && clarityEnabled);
+    for (const marker of ['data-recording-prompt', 'data-recording-choice="allow"', 'data-recording-choice="deny"', 'class="flow-privacy"']) {
+      assert.equal(html.includes(marker), consent, `${relative}: incorrect consent control ${marker}`);
+    }
+    if (consent) {
+      assert.equal((html.match(/<script type="module" src="[^"]*\/Analytics\.[^"]+\.js">/g) || []).length, 1, `${relative}: analytics bootstrap`);
+      assert(html.includes(`href="${base}/privacy/"`), `${relative}: privacy settings link`);
+      if (relative.endsWith('/transit.html')) assert(html.includes('id="saved-view" data-clarity-mask="true"'), 'Mask saved designs');
+    }
     if (relative === `${simulatorFolder}index.html`) {
       assert(html.includes('Current traffic &amp; transit') && html.includes('id="map-container"'), 'Project URL must open the simulator');
       assert(html.includes('href="story/"'), 'Simulator must link to the portfolio story');
@@ -176,7 +192,6 @@ for (const file of pages) {
   }
   assert(html.includes('name="description"'), `${relative}: missing description`);
   assert(html.includes('property="og:title"'), `${relative}: missing sharing metadata`);
-  const meta = (key) => html.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]+)"`))?.[1];
   if (relative === 'index.html') {
     assert.equal(meta('og:title'), 'Kai Takeuchi | Healthcare + AI Product Builder', 'Homepage share title must match the hero');
   }
@@ -204,12 +219,6 @@ for (const file of pages) {
   const analyticsEnabled = analyticsId && ['https://kaitakeuchi.com', 'https://www.kaitakeuchi.com'].includes(new URL(origin).origin) &&
     !html.includes('name="robots" content="noindex"');
   assert.equal(meta('umami-website-id'), analyticsEnabled ? analyticsId : undefined, `${relative}: analytics activation mismatch`);
-  const clarityId = process.env.PUBLIC_CLARITY_PROJECT_ID?.trim();
-  const clarityEnabled = clarityId && /^[a-z0-9]{5,32}$/i.test(clarityId) &&
-    ['https://kaitakeuchi.com', 'https://www.kaitakeuchi.com'].includes(new URL(origin).origin) &&
-    !html.includes('name="robots" content="noindex"');
-  assert.equal(meta('clarity-project-id'), clarityEnabled ? clarityId : undefined, `${relative}: Clarity activation mismatch`);
-  assert(!/<script[^>]+src="https:\/\/(?:www\.)?clarity\.ms\//.test(html), `${relative}: Clarity must wait for consent`);
   for (const img of html.matchAll(/<img\b[^>]*>/g)) {
     assert(/alt="[^"]+"/.test(img[0]), `${relative}: image needs meaningful alt text`);
     assert(/width="\d+"/.test(img[0]) && /height="\d+"/.test(img[0]), `${relative}: image dimensions missing`);
