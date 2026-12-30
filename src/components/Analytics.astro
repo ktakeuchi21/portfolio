@@ -1,13 +1,13 @@
 ---
 import { analyticsHosts } from '../lib/analytics';
 import { validClarityProjectId } from '../lib/clarity';
-interface Props { disabled?: boolean; }
+interface Props { disabled?: boolean; clarityOnly?: boolean; }
 const websiteId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID?.trim();
 const clarityId = import.meta.env.PUBLIC_CLARITY_PROJECT_ID?.trim();
 const enabled = !Astro.props.disabled && import.meta.env.PROD &&
   Astro.site?.protocol === 'https:' && analyticsHosts.includes(Astro.site.hostname);
 ---
-{enabled && websiteId && <meta name="umami-website-id" content={websiteId} />}
+{enabled && !Astro.props.clarityOnly && websiteId && <meta name="umami-website-id" content={websiteId} />}
 {enabled && validClarityProjectId(clarityId) && <meta name="clarity-project-id" content={clarityId} />}
 <script>
   import { startAnalytics } from '../lib/analytics';

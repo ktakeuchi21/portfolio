@@ -12,7 +12,7 @@ const now = 1796680000000;
 const consentKey = 'portfolio.clarity-consent.v1';
 const saved = (granted, savedAt = now) => JSON.stringify({ version: 1, granted, savedAt });
 
-function harness({ href = 'https://kaitakeuchi.com/projects/next-chapter/', referrer = 'https://www.linkedin.com/', storage = {}, storageError = false, cookieError = false, dnt, gpc, noindex = false, ui = false } = {}) {
+function harness({ href = 'https://kaitakeuchi.com/projects/next-chapter/', referrer = 'https://www.linkedin.com/', storage = {}, storageError = false, cookieError = false, dnt, gpc, noindex = false, theme = 'studio', ui = false } = {}) {
   const scripts = [];
   const writes = [];
   const documentListeners = new Map();
@@ -35,6 +35,7 @@ function harness({ href = 'https://kaitakeuchi.com/projects/next-chapter/', refe
   })[selector] ?? null });
   const document = {
     referrer,
+    documentElement: { dataset: { portfolioTheme: theme } },
     addEventListener: (name, handler) => { const handlers = documentListeners.get(name) ?? []; handlers.push(handler); documentListeners.set(name, handlers); },
     querySelector: selector => selector === 'meta[name="robots"]' && noindex ? { content: 'noindex' } :
       ui && selector === '[data-recording-prompt]' ? prompt :
@@ -119,6 +120,40 @@ for (const [href, expected] of [
   ['mailto:private@email.test', undefined],
 ]) assert.equal(interactions.api.clarityLinkEvent(href), expected, href);
 const allowed = { storage: { [consentKey]: saved(true) } };
+const nova = { href: 'https://kaitakeuchi.com/novartis-case-study/#strategy', theme: 'novaos', ui: true, noindex: true };
+for (const choice of ['allow', 'deny']) {
+  const fresh = harness(nova);
+  fresh.initialize(projectId);
+  assert.equal(fresh.prompt.hidden, false);
+  assert.equal(fresh.scripts.length, 0, 'NovaOS waits for explicit permission');
+  fresh[choice].listeners.get('click')({ detail: 1 });
+  assert.equal(fresh.prompt.hidden, true);
+  assert.equal(fresh.scripts.length, choice === 'allow' ? 1 : 0);
+  const returning = harness({ ...nova, storage: fresh.storage });
+  returning.initialize(projectId);
+  assert.equal(returning.prompt.hidden, true, 'Honor a saved portfolio preference on NovaOS');
+  assert.equal(returning.scripts.length, choice === 'allow' ? 1 : 0);
+}
+for (const suffix of ['', '/', '/index.html', '/?utm_source=resume#projects']) {
+  const visit = harness({ ...nova, ...allowed, href: 'https://kaitakeuchi.com/novartis-case-study' + suffix });
+  visit.initialize(projectId);
+  assert.equal(visit.scripts.length, 1, suffix);
+}
+for (const overrides of [
+  { theme: 'studio' }, { dnt: '1' }, { gpc: true }, { storageError: true },
+  { referrer: 'https://example.test/?email=private' },
+  ...['/novartis/', '/projects/novartis-case-study/', '/novartis-case-study/extra/',
+    '/novartis-case-study/?analytics=off', '/novartis-case-study/?token=private',
+    '/novartis-case-study/#private@email.test'].map(path => ({ href: 'https://kaitakeuchi.com' + path })),
+]) {
+  const visit = harness({ ...nova, storage: { ...allowed.storage }, ...overrides });
+  visit.initialize(projectId);
+  assert.equal(visit.scripts.length, 0, JSON.stringify(overrides));
+}
+const embeddedNova = harness({ ...nova, ...allowed });
+embeddedNova.window.top = {};
+embeddedNova.initialize(projectId);
+assert.equal(embeddedNova.scripts.length, 0);
 for (const options of [
   { href: 'http://127.0.0.1:4324/' }, { href: 'http://localhost:4324/' },
   { href: 'https://preview.example.com/' }, { href: 'https://kaitakeuchi.com.evil.example/' },

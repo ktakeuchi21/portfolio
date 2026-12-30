@@ -121,8 +121,10 @@ for (const file of pages) {
   if (isUnlistedCase) {
     assert(html.includes('name="referrer" content="no-referrer"'), 'Keep the case URL out of referrers');
     assert(html.includes(`data-portfolio-theme="${unlistedCases.get(relative)}"`), 'Use the standalone case-study layout');
-    assert(!html.includes('umami-website-id'), 'No tracking on the unlisted case study');
-    assert(!html.includes('clarity-project-id'), 'No Clarity recording on the unlisted case study');
+    assert(!html.includes('umami-website-id'), 'Unlisted case studies must not load Umami');
+    if (unlistedCases.get(relative) !== 'novaos') {
+      assert(!html.includes('clarity-project-id') && !html.includes('data-recording-prompt'), 'Keep other unlisted pages free of Clarity');
+    }
   }
   for (const entry of hiddenRoutes) {
     if (relative === entry) continue;
@@ -130,6 +132,12 @@ for (const file of pages) {
     assert(!new RegExp(hiddenPath + '(?=[/?#"\'\\s]|$)').test(html), `${relative}: ${hiddenPath} must stay unlisted`);
   }
   if (relative === 'novartis-case-study/index.html') {
+    assert.equal((html.match(/data-recording-prompt\b/g) || []).length, 1, 'Include one shared consent prompt on NovaOS');
+    assert.equal((html.match(/<script type="module" src="[^"]*\/Analytics\.[^"]+\.js">/g) || []).length, 1, 'Load the shared consent module once on NovaOS');
+    for (const choice of ['allow', 'deny']) {
+      assert(html.includes(`data-recording-choice="${choice}"`), `Missing NovaOS consent choice: ${choice}`);
+    }
+    assert(html.includes(`href="${base}/privacy/#analytics-preferences"`), 'Provide a persistent way to change recording preferences');
     assert(html.includes('NovaOS') && !html.includes('NOVAOS'), 'Preserve NovaOS branding');
     assert(html.includes('<video') && html.includes('/videos/novaos/kai-takeuchi.mp4'), 'Missing NovaOS introduction');
     assert(html.includes('id="transcript"'), 'Missing NovaOS video transcript');
@@ -145,7 +153,7 @@ for (const file of pages) {
   const clarityId = process.env.PUBLIC_CLARITY_PROJECT_ID?.trim();
   const clarityEnabled = (!simulatorPages.has(relative) || flowPage) && !relative.startsWith(courseFolder) && clarityId && /^[a-z0-9]{5,32}$/i.test(clarityId) &&
     ['https://kaitakeuchi.com', 'https://www.kaitakeuchi.com'].includes(new URL(origin).origin) &&
-    !html.includes('name="robots" content="noindex"');
+    (unlistedCases.get(relative) === 'novaos' || !html.includes('name="robots" content="noindex"'));
   assert.equal(meta('clarity-project-id'), clarityEnabled ? clarityId : undefined, `${relative}: Clarity activation mismatch`);
   assert(!/<script[^>]+src="https:\/\/(?:www\.)?clarity\.ms\//.test(html), `${relative}: Clarity must wait for consent`);
   if (simulatorPages.has(relative)) {

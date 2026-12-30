@@ -91,6 +91,25 @@ footer .wrap { display:flex; flex-wrap:wrap; align-items:center; padding-block:3
 footer .identity { margin-right:auto; }
 footer a:not(.identity) { color:var(--paper); }
 footer :focus-visible { outline-color:var(--orange); }
+/* The standalone case study uses its own palette for the shared consent prompt. */
+[data-recording-prompt] {
+  --color-paper:var(--paper);
+  --color-ink:var(--ink);
+  --color-line:var(--rule);
+  --color-wash:var(--surface);
+  --studio-radius:.8rem;
+  box-shadow:0 4px 28px #16161614;
+}
+[data-recording-prompt] [data-recording-choice] { border-radius:99px; }
+/* Keep the pitch unobstructed, but still show the prompt on direct section links. */
+@media(max-width:900px), (max-height:810px) {
+  main:not(:has(> section:target)) > [data-recording-prompt] {
+    position:static;
+    width:min(1120px,90%);
+    margin:-1.25rem auto 2rem;
+    box-shadow:none;
+  }
+}
 footer p { width:100%; font-size:.83rem; color:var(--rule); border-top:1px solid #ffffff29; padding-top:1.5rem; }
 @media(max-width:1060px) {
   .wrap { width:90%; }

@@ -1,5 +1,7 @@
 ---
 import { profile, withBase } from '../lib/site';
+import Analytics from '../components/Analytics.astro';
+import AnalyticsPreferences from '../components/AnalyticsPreferences.astro';
 import Introduction from '../experiences/novaos/Introduction.astro';
 import Strategy from '../experiences/novaos/Strategy.astro';
 import Projects from '../experiences/novaos/Projects.astro';
@@ -64,6 +66,7 @@ const experience = [
     <meta name="twitter:image" content={image} />
     <meta name="twitter:image:alt" content={imageAlt} />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <Analytics clarityOnly />
   </head>
   <body id="top">
     <a class="skip" href="#main">Skip to content</a>
@@ -80,6 +83,7 @@ const experience = [
     </header>
     <main id="main" tabindex="-1">
       <Introduction movie={movie} />
+      <AnalyticsPreferences />
       <section id="experience" class="wrap section" aria-labelledby="experience-heading">
         <h2 id="experience-heading">From the first client to <em>enterprise scale.</em></h2>
         <div class="roles">
@@ -103,6 +107,7 @@ const experience = [
       <div class="wrap">
         <Mark />
         <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">Connect on LinkedIn <Icon name="external" size={16} /></a>
+        <a href={withBase('/privacy/#analytics-preferences')}>Privacy &amp; analytics</a>
         <a href="#top">Back to top <Icon name="up" size={16}/></a>
         <p>My independent perspective on the NovaOS role at Novartis. The patient services example uses synthetic records.</p>
       </div>

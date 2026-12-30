@@ -121,8 +121,13 @@ export function isRecordingPage(): boolean {
   if (!isAnalyticsHost(location.href) || !safeRecordingUrl(location.href) ||
       (document.referrer && !safeRecordingUrl(document.referrer))) return false;
   if (new URL(location.href).searchParams.get('analytics') === 'off') return false;
-  if (document.querySelector<HTMLMetaElement>('meta[name="robots"]')?.content.includes('noindex')) return false;
   const path = location.pathname;
+  // Only this standalone case study shares the portfolio's recording preference.
+  // Check the page itself as well as its URL so a fallback or redirect cannot opt in.
+  if (['/novartis-case-study/', '/novartis-case-study', '/novartis-case-study/index.html'].includes(path)) {
+    return document.documentElement.dataset.portfolioTheme === 'novaos' && window.self === window.top;
+  }
+  if (document.querySelector<HTMLMetaElement>('meta[name="robots"]')?.content.includes('noindex')) return false;
   if (path === flowLab.slice(0, -1)) return false;
   if (path.startsWith(flowLab)) {
     const page = path.slice(flowLab.length);
