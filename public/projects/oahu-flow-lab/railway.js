@@ -1,5 +1,5 @@
-import {clamp,clock,fmt} from './motion-model.js';
-import {nice,loadAt,exits,servicesAt,findRun,queueAt} from './voyage-model.js';
+import {clamp,clock,fmt} from './motion-model.js?v=5.7.0';
+import {nice,loadAt,exits,servicesAt,findRun,queueAt} from './voyage-model.js?v=5.7.0';
 const palette=['#8764cb','#c98a20','#238fc1','#c96342','#198579','#b3518c'];
 const esc=x=>String(x).replace(/[<>&"']/g,ch=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[ch]));
 const lineColor=(l,i)=>/^#[a-f\d]{6}$/i.test(l.color)?l.color:palette[i%6];

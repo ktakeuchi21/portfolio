@@ -1,10 +1,10 @@
-import {islandLife,environment,addWindows,water,inBasin,basinShader} from './island-life.js';
+import {islandLife,environment,addWindows,water,inBasin,basinShader} from './island-life.js?v=5.7.0';
 import * as T from './vendor/three/three.module.js';
 import {OrbitControls} from './vendor/three/OrbitControls.js';
-import {clamp,xy,dist,usable,ridePosition} from './motion-model.js';
+import {clamp,xy,dist,usable,ridePosition} from './motion-model.js?v=5.7.0';
 import {lineLegPaths} from './transit-route-geometry.js?v=3.13.0';
-import {paint,carsAt} from './motion-traffic.js';
-import {MARKET_CENTERS} from './rail-model.js?v=3.17.0';
+import {paint,carsAt} from './motion-traffic.js?v=5.7.0';
+import {MARKET_CENTERS} from './rail-model.js?v=5.7.0';
 
 const W=.68*103.6,D=.52*111.2,V=T.Vector3;
 const picture=async url=>{const img=new Image();img.src=url;await img.decode();return img};

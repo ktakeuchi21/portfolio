@@ -1,0 +1,17 @@
+0:00   Kapolei
+I grew up in Kapolei on Oʻahu, and traffic is just something you learn to live with. Over the years, efforts to ease congestion have included the zipper lane, express buses, and the controversial rail project. But every time I come home, I still find myself sitting in traffic. When I lived in Japan, I really appreciated how reliable public transportation was. I didn’t need a car to get around.
+
+0:27   Oʻahu today
+I wanted to simulate what that could look like back home, so I built Oʻahu Flow Lab. I modeled how people get around Oʻahu today using existing roads, bus routes, and rail schedules. You can change the time of day and see how traffic builds up across the island.
+
+0:46   Design & compare
+Then I wanted to explore the art of the possible. Assuming money and resources weren't an issue, and we had all the necessary government approvals and community support, I wanted to see how we could reimagine transportation across Oʻahu. I explored new road connections, expanded rail service, and ferries into Honolulu. For the last mile, I considered neighborhood buses and vans to get people to and from stations. In Design and Compare, you can change routes, adjust how often trains run, and see how that affects traffic. You can also test how the system would handle a growing population.
+
+1:27   Station atlas
+In the Station Atlas, you can explore 3D renderings of the proposed stations and see how they’d fit into each neighborhood. You can even take a simulated train ride or see the view from a ferry.
+
+1:41   Town hall
+In Town Hall, I used fictional resident profiles to represent different travel needs, like getting to class or getting home after a late shift.
+
+1:51   Case study
+This was a personal product exercise for me. Like so many people on the island, I grew up planning my day around traffic. And it feels like it’s only gotten worse. I put my notes in the case study, including cost estimates and how much time and money people could save. I also covered the potential impacts on local communities and the environment. As the island’s population grows, I hope we can make it easier for everyone to get around Oʻahu. [Chime]

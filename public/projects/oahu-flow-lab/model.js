@@ -1,3 +1,4 @@
+import {laneCalendar,corridorSections,tripFactor} from './special-lanes.js?v=5.7.0';
 /**
  * Oʻahu Flow — a deliberately illustrative, one-hour corridor model.
  *
@@ -40,11 +41,11 @@ export const PRESETS = Object.freeze({
 // Transparent synthetic assumptions. Each corridor is a separate experiment;
 // summing these cases would double-count shared roads and railway capacity.
 const ASSUMPTIONS = Object.freeze({
-  west: { peakPeople: 7800, roadVehicles: 4100, busRoutes: 4, railAllocation: 0.34, busShare: 0.10, railShare: 0.06, railRide: 34, railAccess: 8, zipper: true },
-  ewa: { peakPeople: 4400, roadVehicles: 2300, busRoutes: 3, railAllocation: 0.22, busShare: 0.12, railShare: 0.06, railRide: 27, railAccess: 12, zipper: true },
-  central: { peakPeople: 5200, roadVehicles: 2700, busRoutes: 4, railAllocation: 0, busShare: 0.15, railShare: 0, railRide: 0, railAccess: 0, zipper: false },
-  windward: { peakPeople: 3600, roadVehicles: 2050, busRoutes: 3, railAllocation: 0, busShare: 0.16, railShare: 0, railRide: 0, railAccess: 0, zipper: false },
-  coast: { peakPeople: 3500, roadVehicles: 1700, busRoutes: 3, railAllocation: 0.16, busShare: 0.10, railShare: 0.03, railRide: 34, railAccess: 25, zipper: true },
+  west: { peakPeople: 7800, roadVehicles: 4100, busRoutes: 4, railAllocation: 0.34, busShare: 0.10, railShare: 0.06, railRide: 34, railAccess: 8 },
+  ewa: { peakPeople: 4400, roadVehicles: 2300, busRoutes: 3, railAllocation: 0.22, busShare: 0.12, railShare: 0.06, railRide: 27, railAccess: 12 },
+  central: { peakPeople: 5200, roadVehicles: 2700, busRoutes: 4, railAllocation: 0, busShare: 0.15, railShare: 0, railRide: 0, railAccess: 0 },
+  windward: { peakPeople: 3600, roadVehicles: 2050, busRoutes: 3, railAllocation: 0, busShare: 0.16, railShare: 0, railRide: 0, railAccess: 0 },
+  coast: { peakPeople: 3500, roadVehicles: 1700, busRoutes: 3, railAllocation: 0.16, busShare: 0.10, railShare: 0.03, railRide: 34, railAccess: 25 },
 });
 
 export const METHODOLOGY = Object.freeze([
@@ -57,7 +58,7 @@ export const METHODOLOGY = Object.freeze([
   "Rail capacity uses 500 people per train and a corridor allocation of 16–34% of line capacity. No rail service is available before 04:00 or from 22:30; those baseline rail trips are reassigned 70% to car and 30% to bus.",
   "Current rail represents East Kapolei–Kalihi Transit Center, with a bus transfer to downtown. West rail running time is 34 minutes. The proposed downtown extension adds 8 running minutes and removes an 18-minute transfer. It does not add a rail corridor to Central or Windward Oʻahu.",
   "Rail headway is the daytime setting. From 20:30 to 22:30 it is multiplied by 1.5, matching the baseline change from 10 to 15 minutes. Fractional closing-hour values reflect service at that clock time.",
-  "Zipper access applies to West, ʻEwa and Leeward coast, inbound from 05:30 to before 09:00 on weekdays. Its two eastbound lanes add at most 1,800 vehicles/hour, limited by the eligible 2+ occupant vehicle share. Upstream bottleneck capacity stays unchanged.",
+  "HDOT weekday lanes affect the sections used by each corridor. The zipper switch also controls the Nimitz extension. Shoulder and contraflow capacity, route choice and carpool use are estimates.",
   "Average trip time is weighted by assigned travelers and includes a queue penalty. Road time includes 5 minutes to park and walk. Transit times include access, half-headway waiting and destination walking.",
   "Capital and annual operating costs show changes in USD millions relative to the current-setting baseline. They exclude existing spending, finance, land, lifecycle replacement, fare revenue and induced demand.",
 ]);
@@ -111,7 +112,11 @@ export function simulate(input = {}) {
   const people = Math.round(assumptions.peakPeople * (cfg.demand / 100) * profile / peakProfile);
   const railOpen = corridor.railAvailable && cfg.hour >= 4 && cfg.hour < 22.5;
   const railHeadway = cfg.railHeadway * (cfg.hour >= 20.5 ? 1.5 : 1);
-  const zipperActive = cfg.zipper && assumptions.zipper && direction === 'inbound' && cfg.hour >= 5.5 && cfg.hour < 9;
+  const lanePlan=cfg.zipper?cfg.lanePlan:{...cfg.lanePlan,zipper:{enabled:false}};
+  const lanes=laneCalendar(lanePlan,cfg.dayType,cfg.occupancy).at(cfg.hour);
+  const path=corridorSections(cfg.corridor);
+  const zipperActive=Boolean(path.waiawa&&direction==='inbound'&&lanes.active.zipper);
+  const capacityFactor=1/tripFactor(path,direction==='outbound',corridor.freeFlow*.85,lanes);
   const notes = [];
 
   let busShare = assumptions.busShare;
@@ -136,9 +141,7 @@ export function simulate(input = {}) {
   const busScheduled = Math.min(busPeople, busCapacityScheduled);
   const carVehicles = carPeople / cfg.occupancy;
   const vehicleDemand = carVehicles + busVehicles;
-  const hovEligibleShare = clamp((cfg.occupancy - 1) * 0.72, 0, 0.65);
-  const zipperCapacity = zipperActive ? Math.min(1800, carVehicles * hovEligibleShare) : 0;
-  const roadCapacity = assumptions.roadVehicles + zipperCapacity + (cfg.extraLane ? 1350 : 0);
+  const roadCapacity = assumptions.roadVehicles * capacityFactor + (cfg.extraLane ? 1350 : 0);
   const roadLoad = vehicleDemand / roadCapacity;
   const roadServiceFraction = Math.min(1, roadCapacity / Math.max(1, vehicleDemand));
   const carServed = carPeople * roadServiceFraction;
@@ -168,7 +171,7 @@ export function simulate(input = {}) {
   if (corridor.railAvailable) notes.push(extension ? 'Proposed downtown extension: +8 rail minutes, removing the 18-minute bus transfer.' : 'Current rail requires a bus connection from Kalihi Transit Center to downtown.');
   if (cfg.corridor === 'coast') notes.push('Leeward coast rail trips include an assumed 25-minute feeder journey to East Kapolei. This is not a rail line to Waiʻanae.');
   if (cfg.hour >= 20.5 && railOpen) notes.push('Evening rail headway is 1.5× the daytime setting; baseline is 15 minutes after 20:30.');
-  if (cfg.zipper && !zipperActive) notes.push('Zipper is inactive here: the modeled window is 05:30–09:00 inbound on eligible weekday corridors.');
+  if (cfg.zipper && !zipperActive) notes.push('No zipper service on this trip.');
 
   return {
     people,
@@ -183,7 +186,7 @@ export function simulate(input = {}) {
     modes,
     cost: costFor(cfg, corridor),
     direction,
-    zipperActive,
+    zipperActive, capacityFactor,
     notes,
   };
 }
@@ -193,7 +196,7 @@ export function dailySeries(input = {}) {
   const cfg = normalize(input);
   return Array.from({ length: 24 }, (_, hour) => ({
     hour,
-    baselineTime: simulate({ ...DEFAULTS, corridor: cfg.corridor, demand: cfg.demand, hour }).avgTime,
+    baselineTime: simulate({ ...DEFAULTS, corridor: cfg.corridor, demand: cfg.demand, dayType: cfg.dayType, hour }).avgTime,
     scenarioTime: simulate({ ...cfg, hour }).avgTime,
   }));
 }

@@ -1,0 +1,58 @@
+/* Keep the road controls in the same compact panel as route edits. */
+#lane-panel{min-width:0;grid-column:1/-1;align-self:start;font-size:13px;color:#254335}
+#lane-panel :is(h2,fieldset,p),#lane-report :is(h3,p){margin:0}
+#lane-panel h2,#lane-report h3{font:650 16px/1.3 var(--font,system-ui);letter-spacing:-.35px;color:#142e27}
+.lanes-head,.lane-count,.lane-label,.lane-links,.lane-report-title,.lane-change>div,#today-lanes li{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lanes-head{padding:12px 15px;border-bottom:1px solid #dce4dc}
+.lanes-body{padding:13px 15px 0}
+.lane-count,.lane-place,#lane-hint,.lane-preview small,.lane-change small,#lane-report p{font-size:12px;line-height:1.5;color:#51655a}
+.lane-count{margin-bottom:7px}
+#lane-changed{font-weight:600;color:#23664d}
+#lane-panel select,#lane-panel input[type=number]{width:100%;min-width:0;box-sizing:border-box;border-radius:7px;min-height:39px;padding:7px 8px;border:1px solid #cfdacf;background:#fff;font:500 13px/1.4 var(--font,system-ui);color:#193a2c}
+#lane-panel #lane-id{font-weight:650;background:#f6f9f4}
+.lane-place{margin:6px 0 12px}
+.lane-label{border-top:1px solid #dfe7de;padding:10px 0 9px}
+#lane-panel .lane-label label{display:flex;gap:8px;align-items:center;cursor:pointer;margin:0;font-size:13px}
+#lane-open{accent-color:#21604a;width:17px;height:17px;margin:0}
+#lane-status{font-size:11px;border-radius:5px;background:#efefe9;color:#545b54;padding:4px 7px;font-weight:600}
+#lane-status.active{color:#23533c;background:#dfefdf}
+#lane-panel fieldset,.lane-actions{display:grid;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:0;padding:0}
+#lane-panel fieldset label{display:grid;gap:4px;margin:0;font-size:12px;color:#41564b;font-weight:550}
+#lane-panel fieldset:disabled{opacity:.6}
+#lane-panel legend{font-weight:600;font-size:12px;margin-bottom:7px}
+#lane-hint:not(:empty){margin-top:8px}
+.lane-actions{margin-top:12px}
+.lane-actions button{font-size:12px;font-weight:600;background:white;color:#22563e;border:1px solid #cedbd1;border-radius:7px;min-height:37px;padding:6px;cursor:pointer}
+.lane-actions #lane-peak{background:#204d3d;border-color:#204d3d;color:white}
+#lane-panel :is(.lane-links,.lanes-head,li) button,.lane-links a,.lane-report-title a{font:600 12px/1.4 var(--font,system-ui);color:#225f48;background:none;border:none;padding:5px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:30px}
+#lane-panel button:disabled{opacity:.53;cursor:default;text-decoration:none}
+#lane-panel #lane-edits{list-style:none;margin:0 0 8px;padding:0}
+#lane-panel #lane-edits button{text-align:left}
+.lane-preview{display:grid;gap:3px;padding:11px 12px;border-radius:8px;background:#f1f5ec;margin:12px 0 4px}
+.lane-preview strong{font-size:19px;letter-spacing:-.45px;font-variant-numeric:tabular-nums}
+#lane-panel .flow-more,#lane-report .flow-more{margin:9px 0 0}
+#lane-panel .flow-more>summary,#lane-report .flow-more>summary{font-weight:600;font-size:13px;min-height:40px}
+#lane-panel .flow-more p,#lane-report .flow-more p,#today-lanes p{margin-bottom:10px;line-height:1.6}
+#lane-report{padding:15px 18px 2px;border:1px solid #d8e0d7;border-radius:12px;background:white;margin:16px 0;color:#1b4436}
+.lane-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:13px 0}
+.lane-summary>div{background:#f2f6ef;padding:12px;border-radius:8px;color:#47604e;font-size:13px}
+.lane-summary strong{display:block;font-size:22px;margin-top:4px;letter-spacing:-.5px;color:#193f32}
+.lane-change{font-size:14px;margin:14px 0}
+.lane-change small{display:block;margin:3px 0 8px}
+.lane-change>div{border-top:1px solid #e5eae3;padding:6px 0;font-size:13px}
+.lane-change b{text-align:right;font-variant-numeric:tabular-nums}
+#today-lanes ul{list-style:none;padding:0;margin:0 0 12px}
+#today-lanes li{font-size:13px;line-height:1.5;padding:8px 0;border-bottom:1px solid #dde5da}
+#today-lanes li span:last-child{text-align:right}
+#today-lanes small{display:block;font-size:12px;color:#536a60}
+@media(max-width:690px){
+  #lane-panel :is(select,input[type=number]),.lane-actions button{min-height:44px}
+  #lane-report{padding:12px 12px 1px}
+  .lane-summary{grid-template-columns:1fr;gap:5px}
+  .lane-summary>div{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:9px}
+  .lane-summary strong{margin:0;font-size:17px}
+  #today-lanes li{align-items:flex-start}
+  #today-lanes li span:last-child{flex-shrink:0}
+  .lane-change>div{font-size:12px}
+}
+.lane-car-clock{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;margin:0 0 12px;padding:10px 12px;background:#edf4ee;color:#24523e;border-radius:7px;font-size:13px;font-variant-numeric:tabular-nums}

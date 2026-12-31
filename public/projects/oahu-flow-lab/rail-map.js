@@ -1,14 +1,15 @@
+import {laneMatches} from './special-lanes.js?v=5.7.0';
 import {STATION_LOCATIONS} from './station-locations.js?v=3.9.2';
-import {createNetworkMap} from './network-map.js?v=3.17.3';
+import {createNetworkMap} from './network-map.js?v=5.11.1';
 import {createDesignTrains} from './rail-trains.js?v=3.17.0';
 import {lineLegPaths} from './transit-route-geometry.js?v=3.6.0';
 import {vehicleGlyph} from './transit-icons.js?v=3.6.0';
-import {createRoadModel} from './island-model.js?v=3.16.0';
-import {createCarFlowModel} from './car-flow.js?v=3.16.0';
-import {evaluateRailTraffic,networkReductionAt,railLineInService} from './rail-traffic.js?v=3.16.0';
+import {createRoadModel} from './island-model.js?v=5.7.0';
+import {createCarFlowModel} from './car-flow.js?v=5.7.0';
+import {evaluateRailTraffic,networkReductionAt,railLineInService} from './rail-traffic.js?v=5.7.0';
 import {ROAD_PROJECTS} from './road-projects.js?v=3.16.0';
-import {normalizeRoadProjects,prepareRoadProjects} from './road-project-model.js?v=3.16.0';
-export {networkReductionAt} from './rail-traffic.js?v=3.16.0';
+import {normalizeRoadProjects,prepareRoadProjects} from './road-project-model.js?v=5.7.0';
+export {networkReductionAt} from './rail-traffic.js?v=5.7.0';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lineColor=line=>/^#[0-9a-f]{6}$/i.test(line?.color||'')?line.color:'#7650a8';
 const finiteStation=s=>s&&s.lat!==null&&s.lon!==null&&String(s.lat).trim()!==''&&String(s.lon).trim()!==''&&Number.isFinite(Number(s.lat))&&Number.isFinite(Number(s.lon));
@@ -334,7 +335,19 @@ export async function createRailMap(container,{onAdd,onMove,onSelectLine,onSelec
     else if(points.length)map.setView([points[0].lat,points[0].lon],14);
     else view.focus('all');
   }
+  const laneGroup=L.layerGroup().addTo(map);
   const api={map,setNetwork,update,
+    routingData(){return {model:roadModel,flow:flowModel,context:roadProjectsContext}},
+    clearLane(){laneGroup.clearLayers()},
+    focusLane(id){
+      laneGroup.clearLayers();
+      const links=roadModel?.roads.filter(r=>laneMatches(r.laneLink,id))||[];
+      if(!links.length)return false;
+      const lines=links.flatMap(r=>r.lines.map(line=>line.map(([x,y])=>[y,x])));
+      const trace=L.polyline(lines,{pane:'road-opening',renderer:roadRenderer,color:'#176b9e',weight:5,opacity:.48,interactive:false}).addTo(laneGroup);
+      map.fitBounds(trace.getBounds(),{padding:[38,38],maxZoom:15});
+      return true;
+    },
     // Station labels are a viewing preference: never update demand or reset
     // vehicle controllers when switching between editing and watching.
     setStationNumbers(value){

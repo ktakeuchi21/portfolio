@@ -1,5 +1,5 @@
 /** Operating services over the editable physical rail corridors. */
-import { VEHICLE_PRESETS, normalizeRailConfig } from './rail-model.js?v=3.17.0';
+import { VEHICLE_PRESETS, normalizeRailConfig } from './rail-model.js?v=5.7.0';
 import { STATION_PLATFORM_REFERENCES } from './rail-platform-data.js?v=3.17.0';
 import { lineLegPaths } from './transit-route-geometry.js?v=3.13.0';
 

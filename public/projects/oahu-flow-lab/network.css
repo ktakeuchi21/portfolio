@@ -50,3 +50,11 @@
 .map-attribution a:hover{color:var(--ink)}
 .map-attribution a:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:2px}
 @media(max-width:650px){.leaflet-control-scale{margin-bottom:8px!important}}
+
+/* An unavailable choice should not look like an active dropdown. */
+body.flow-page select:disabled,
+body.flow-page .rail-field select:disabled,
+body.flow-page .rail-library select:disabled{
+  appearance:none;background:#eef1ed;color:#617166;opacity:1;
+  border-color:#dae1db;cursor:not-allowed;
+}

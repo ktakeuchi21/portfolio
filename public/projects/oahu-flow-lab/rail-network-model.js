@@ -1,6 +1,8 @@
+import {laneCalendar,normalizeLanes,marketSections,tripFactor} from './special-lanes.js?v=5.7.0';
 /** Connected-line scenario model. All demand and behavior remain synthetic. */
-import { prepareRailServices, coordinateRailServiceDepartures } from './rail-service-model.js?v=3.17.0';
-import { simulateRailDesign, normalizeRailConfig, SYNTHETIC_MARKETS, SYNTHETIC_HOURLY_PROFILE, distanceKm, RAIL_METHODOLOGY, transitVehicle, MODE_COST_DEFAULTS, stationAccessAllowed, marketRoadKm } from './rail-model.js?v=3.17.0';
+import {createFareModel,fareExpenses} from './fare-policy.js?v=5.9.0';
+import { prepareRailServices, coordinateRailServiceDepartures } from './rail-service-model.js?v=5.7.0';
+import { simulateRailDesign, normalizeRailConfig, SYNTHETIC_MARKETS, SYNTHETIC_HOURLY_PROFILE, distanceKm, RAIL_METHODOLOGY, transitVehicle, MODE_COST_DEFAULTS, stationAccessAllowed, marketRoadKm } from './rail-model.js?v=5.7.0';
 
 export const LINE_SERVICE_KEYS = Object.freeze(['speedKmh', 'headwayMinutes', 'capacity', 'usableLoadFactor', 'dwellSeconds', 'accelerationMps2', 'serviceHours', 'terminalRecoveryMinutes', 'spareFleetFraction']);
 export const NETWORK_METHODOLOGY = Object.freeze([
@@ -188,12 +190,16 @@ function bestMarketPath(origin, destination, carMinutes, graph, lines, config, f
       const lineIndices = [];
       for (const resource of resources) if (lineIndices.at(-1) !== resource.lineIndex) lineIndices.push(resource.lineIndex);
       const legs = [];
+      const firstVehicle=lines[resources[0].lineIndex];
+      let elapsed=accessMinutes(from.km,config)+firstVehicle.config.headwayMinutes/2+boardingMinutes(firstVehicle);
       for (const edge of path) {
         if (edge.resource) {
           const lineId = lines[edge.lineIndex].id, last = legs.at(-1);
-          if (last?.lineId === lineId) { last.toStationId = edge.toStationId; last.toName = edge.toName; last.minutes += edge.minutes; }
-          else legs.push({ lineId, fromStationId: edge.fromStationId, toStationId: edge.toStationId, fromName: edge.fromName, toName: edge.toName, minutes: edge.minutes });
+          if (last?.lineId === lineId) { last.km += lines[edge.lineIndex].legKm[edge.segmentIndex]; last.toStationId = edge.toStationId; last.toName = edge.toName; last.minutes += edge.minutes; }
+          else legs.push({ lineId, mode: lines[edge.lineIndex].mode, offset: elapsed,
+            km: lines[edge.lineIndex].legKm[edge.segmentIndex], fromStationId: edge.fromStationId, toStationId: edge.toStationId, fromName: edge.fromName, toName: edge.toName, minutes: edge.minutes });
         } else if (edge.dwell && legs.at(-1)?.lineId === lines[edge.lineIndex].id) legs.at(-1).minutes += edge.minutes;
+        elapsed += edge.minutes;
       }
       const connections = path.filter(edge => edge.transfer), firstLine = lines[resources[0].lineIndex];
       const breakdown = {
@@ -204,7 +210,7 @@ function bestMarketPath(origin, destination, carMinutes, graph, lines, config, f
         boardingMinutes: boardingMinutes(firstLine) + sum(connections.map(edge => edge.boardingMinutes)),
         transferBufferMinutes: sum(connections.map(edge => edge.transferBufferMinutes)),
       };
-      best = { railMinutes, networkMinutes, coverage, potentialShare, resources, lineIndices,
+      best = { railMinutes, networkMinutes, coverage, potentialShare, ceiling: coverage * config.maxSwitchShare, resources, lineIndices,
         lineIds: lineIndices.map(index => lines[index].id), transfers: connections.length, breakdown, legs,
         transferLinkIds: connections.map(edge => edge.transferLinkId).filter(Boolean),
         originStationId: from.station.id, destinationStationId: to.station.id, originAccessKm: from.km, destinationAccessKm: to.km };
@@ -217,7 +223,7 @@ function bestMarketPath(origin, destination, carMinutes, graph, lines, config, f
  * demand or changes aggregate mode shift. Waits are frequency averages, and
  * availability is checked at departure hour rather than a real timetable.
  */
-export function previewTransitJourney({ result, origin, destination, hour = 12, viaLineId = null, directLineId = null } = {}) {
+export function previewTransitJourney({ result, origin, destination, hour = 12, viaLineId = null, directLineId = null, includeSegments = false } = {}) {
   if (!result?.valid || !validPoint(origin) || !validPoint(destination) || !Number.isFinite(hour) || hour < 0 || hour >= 24) return null;
   const lines = result.lineResults, config = result.config;
   // A direct-service preview stays on that route. It cannot silently substitute
@@ -232,7 +238,45 @@ export function previewTransitJourney({ result, origin, destination, hour = 12, 
   const path = bestMarketPath(origin, destination, carMinutes, graph, lines, config, true, requiredLineIndex);
   if (!path) return null;
   const { lineIds, transfers, originStationId, destinationStationId, breakdown, railMinutes, transferLinkIds, legs } = path;
-  return { lineIds, transfers, originStationId, destinationStationId, breakdown, railMinutes, transferLinkIds, legs };
+  return { lineIds, transfers, originStationId, destinationStationId, breakdown, railMinutes, transferLinkIds, legs,
+    ...(includeSegments ? {segments: path.resources.map(e => ({lineId: lines[e.lineIndex].id, index: e.segmentIndex, reverse: !!e.direction}))} : {}) };
+}
+
+// Batch counterpart of previewTransitJourney for access studies. Cache the shortest
+// paths per boarding stop and use the same catchment, transfer and dwell rules.
+// The two arguments to the returned function are the start and end of the trip.
+export function accessTimes(result, hour) {
+  const {lineResults: lines, config} = result;
+  const available = new Set();
+  lines.forEach((line, i) => {
+    if (line.enabled && line.valid && hour >= line.operations.serviceStartHour && hour < line.operations.serviceEndHour) available.add(i);
+  });
+  const graph = makeGraph(lines, available, config, result.transferLinks);
+  const lookup = new WeakMap();
+  function near(place) {
+    if (!lookup.has(place)) {
+      const stops = [];
+      for (const stop of graph.stations) {
+        const km = distanceKm(place, stop.station);
+        if (km < config.catchmentKm && stationAccessAllowed(place, stop.station)) {
+          stops.push({stop, minutes: accessMinutes(km, config)});
+        }
+      }
+      lookup.set(place, stops);
+    }
+    return lookup.get(place);
+  }
+  return (origin, destination) => {
+    let best = Infinity;
+    for (const a of near(origin)) {
+      const {distances} = shortestPaths(graph, a.stop, lines);
+      for (const b of near(destination)) {
+        if (a.stop.key === b.stop.key) continue;
+        for (const node of b.stop.instances) best = Math.min(best, a.minutes + distances[node.arrive] + b.minutes);
+      }
+    }
+    return best;
+  };
 }
 
 function costResult(breakdown, annualOperating, annualDrivingCostSaved, config, annualDrivingCostBaseline = 0) {
@@ -246,7 +290,8 @@ function costResult(breakdown, annualOperating, annualDrivingCostSaved, config, 
 }
 
 /** Shared OD demand across rail, ferry and bus. Local nonrail costs are explicit. */
-export function simulateRailNetwork({ lines: inputLines = [], config: supplied = {}, transferLinks: suppliedTransfers = [], markets: suppliedMarkets = SYNTHETIC_MARKETS, existingTransitShare: suppliedTransitShare = 0, accessMode = 'mixed', railServicePlan = null } = {}) {
+export function simulateRailNetwork({ lines: inputLines = [], config: supplied = {}, transferLinks: suppliedTransfers = [], markets: suppliedMarkets = SYNTHETIC_MARKETS, existingTransitShare: suppliedTransitShare = 0, accessMode = 'mixed', railServicePlan = null, onAllocation, hourlyProfile, onSegmentLoad, farePlan, lanePlan: suppliedLanes, dayType='weekday' } = {}) {
+  const fares = farePlan ? createFareModel(farePlan) : null;
   const config = { ...normalizeRailConfig(supplied), accessMode: accessMode === 'walk' ? 'walk' : 'mixed' }, warnings = [];
   const railService = railServicePlan === null ? null : prepareRailServices({ lines: inputLines, plan: railServicePlan });
   if (railService) { inputLines = railService.effectiveLines; warnings.push(...railService.checks.filter(check => check.status === 'blocked').map(check => check.message)); }
@@ -264,11 +309,13 @@ export function simulateRailNetwork({ lines: inputLines = [], config: supplied =
     const start = Number(input.serviceWindow?.startHour), end = Number(input.serviceWindow?.endHour);
     const serviceWindow = Number.isFinite(start) && Number.isFinite(end) ? { startHour: clamp(start, 0, 24), endHour: clamp(end, 0, 24) } : null;
     if (serviceWindow && serviceWindow.endHour < serviceWindow.startHour) serviceWindow.endHour = serviceWindow.startHour;
-    const result = simulateRailDesign({ stations: input.stations || [], legPaths: input.legPaths, legMinutesOverride: input.legMinutesOverride, scheduledHeadwayMinutes: input.serviceProfile?.headwayMinutes, unscaledLegIndices: input.unscaledLegIndices, skipDemand: true, vehicleId: vehicle.id, mode: vehicle.mode, costConfig: input.costConfig,
+    const scheduledStops = vehicle.mode === 'bus' && input.gtfs?.stopIds?.length > 1
+      && input.gtfs.stopIds.length === input.stations?.length
+      && input.gtfs.stopIds.every((id, i) => String(input.stations[i]?.gtfsStopId) === String(id));
+    const result = simulateRailDesign({ stations: input.stations || [], scheduledStops, legPaths: input.legPaths, legMinutesOverride: input.legMinutesOverride, scheduledHeadwayMinutes: input.serviceProfile?.headwayMinutes, unscaledLegIndices: input.unscaledLegIndices, skipDemand: true, vehicleId: vehicle.id, mode: vehicle.mode, costConfig: input.costConfig,
       config: { ...global, ...(vehicle.mode === 'rail' ? globalService : {}), ...local, ...overrides, ...(serviceWindow ? { serviceHours: serviceWindow.endHour - serviceWindow.startHour } : {}) } });
     if (railService && vehicle.id === 'hitachi-honolulu' && input.trainCars > 4) { result.config.trainCost *= input.trainCars / 4; result.config.operatingCostPerTrainKm *= input.trainCars / 4; }
     if (serviceWindow) Object.assign(result.operations, { serviceStartHour: serviceWindow.startHour, serviceEndHour: serviceWindow.endHour });
-    result.warnings = result.warnings.filter(note => !note.includes('travel market') && !note.includes('potential daily transit passenger'));
     return { ...result, id: String(input.id ?? `line-${index + 1}`), name: String(input.name || `Line ${index + 1}`),
       shortName: String(input.shortName || input.name || `Line ${index + 1}`), color: input.color || '#7650a8', description: input.description || '',
       enabled: input.enabled !== false, physicalLineIds: input.physicalLineIds || [input.id], sourceLineIds: input.sourceLineIds || [input.id],
@@ -306,21 +353,51 @@ export function simulateRailNetwork({ lines: inputLines = [], config: supplied =
       uniqueLegs.get(key).lines.add(index);
     }
   }
-  if (!valid) warnings.push('Enable at least one line with two distinct stations to simulate a network.');
+  if (!valid) warnings.push('Include a route with two distinct stops.');
   if ([...junctionLocations.values()].some(locations => locations.size > 1)) warnings.push('Some station IDs have different coordinates across lines; those locations do not connect for transfers.');
-  for (const index of active) for (const warning of lineResults[index].warnings) warnings.push(`${lineResults[index].shortName}: ${warning}`);
+  // Include broken enabled routes even when the other lines can still run.
+  // Shared tracks can appear in more than one through service.
+  const stopChecks = [], seenPairs = new Set();
+  for (const line of lineResults) {
+    if (!line.enabled) continue;
+    for (const warning of line.warnings) warnings.push(`${line.shortName}: ${warning}`);
+    for (const check of line.stopChecks) {
+      const a = line.stations[check.index], b = line.stations[check.index+1];
+      const key = [line.mode, line.infrastructureFamily, check.code,
+        ...[a,b].map(s => s.id+'@'+coordinateKey(s)).sort()].join('|');
+      if (seenPairs.has(key)) continue;
+      seenPairs.add(key);
+      const owner = inputLines.find(x => line.physicalLineIds.includes(x.id)
+        && x.stations?.some((s,i) => s.id === a.id && x.stations[i+1]?.id === b.id));
+      stopChecks.push({...check, lineId:owner?.id ?? line.id, lineName:owner?.name ?? line.name});
+    }
+  }
+  const lanePlan=normalizeLanes(suppliedLanes);
+  const calendar=laneCalendar(lanePlan,dayType,config.carOccupancy);
   const totalWeight = sum(demandMarkets.map(market => market.weight));
   const markets = demandMarkets.map(market => {
     const demandPeople = config.demandTrips * market.weight / totalWeight;
     const driverDemandPeople = demandPeople * (1 - existingTransitShare), existingTransitDemandPeople = demandPeople * existingTransitShare;
     const roadKm = marketRoadKm(market, config);
     return { ...market, demandPeople, driverDemandPeople, existingTransitDemandPeople, baselineCarTrips: driverDemandPeople / config.carOccupancy, roadKm,
-      carMinutes: roadKm / config.carSpeedKmh * 60 + config.parkingMinutes, served: false, railPassengerTrips: 0, newTransitPassengerTrips: 0, existingTransitPassengerTrips: 0,
+      laneSections:marketSections(market.origin,market.destination),
+      referenceDrive:roadKm / config.carSpeedKmh * 60, carMinutes: roadKm / config.carSpeedKmh * 60 + config.parkingMinutes,
+      carPersonMinutes:0, allDriveMinutes:0, served: false, railPassengerTrips: 0, newTransitPassengerTrips: 0, existingTransitPassengerTrips: 0,
       capacityUnservedPeople: 0, offHoursUnservedPeople: 0, passengerMinutes: 0, transferPassengerTrips: 0, transferCount: 0,
       // Keep the actual hourly allocations for the flow map, including direction.
       movements: Array.from({length:24},()=>[{},{}]),
       hourlyRailPassengerTrips: Array(24).fill(0), paths: [], lineIds: [], potentialShare: 0, coverage: 0, railMinutes: null };
   });
+  // Choose a path once for each set of open lines. Its transit times are
+  // unchanged by road rules. Reprice the driver's outside option per interval
+  // before applying fare response and the directional train/bus capacity caps.
+  function driveMinutes(market,reverse,snapshot) {
+    return config.parkingMinutes+market.referenceDrive*tripFactor(market.laneSections,reverse,market.roadKm,snapshot);
+  }
+  function reprice(path,minutes,original){
+    if(!path||minutes===original)return path;
+    return {...path,potentialShare:path.ceiling/(1+Math.exp(clamp((path.railMinutes-minutes)/config.choiceSensitivityMinutes,-50,50)))};
+  }
   const pathCache = new Map();
   function pathsFor(available) {
     const key = [...available].sort((a, b) => a - b).join(',');
@@ -347,41 +424,75 @@ export function simulateRailNetwork({ lines: inputLines = [], config: supplied =
     peakForwardPassengers: 0, peakReversePassengers: 0, peakUtilization: 0, peakPotentialUtilization: 0 })));
   const segmentMap = new Map(segmentLoads.map(segment => [`${segment.lineIndex}:${segment.index}`, segment]));
   let peakUtilization = 0, peakPotentialUtilization = 0;
+  // The growth study redistributes a fixed day's trips across hours. Existing
+  // callers retain the original hourly profile and exactly the same arithmetic.
+  const suppliedProfile = Array.isArray(hourlyProfile) && hourlyProfile.length === 24
+    && Array.from(hourlyProfile).every(n => Number.isFinite(n) && n >= 0);
+  const mass = suppliedProfile ? sum(hourlyProfile) : 0;
+  const demandShape = mass > 0 && Number.isFinite(mass)
+    ? hourlyProfile.map(n => n / mass) : SYNTHETIC_HOURLY_PROFILE;
+  // Keep the underlying demand and peak weights fixed when a different lane
+  // schedule subdivides a period. Changing one ramp must not change unrelated
+  // trips, or change a forecast before the edited lane starts operating.
+  const standardCuts=laneCalendar(null,dayType).cuts;
+  const allocationWindows=[];
   const hourly = Array.from({ length: 24 }, (_, hour) => {
-    const demandPeople = config.demandTrips * SYNTHETIC_HOURLY_PROFILE[hour];
+    const demandPeople = config.demandTrips * demandShape[hour];
     const driverDemandPeople = demandPeople * (1 - existingTransitShare), existingTransitDemandPeople = demandPeople * existingTransitShare;
     const baselineCarTrips = driverDemandPeople / config.carOccupancy;
     const forwardShare = 0.5 + 0.35 * Math.tanh((13 - (hour + 0.5)) / 3);
     const cuts = new Set([hour, hour + 1]);
+    for(const t of standardCuts)if(t>hour&&t<hour+1)cuts.add(t);
     for (const index of active) for (const bound of [lineResults[index].operations.serviceStartHour, lineResults[index].operations.serviceEndHour]) if (bound > hour && bound < hour + 1) cuts.add(bound);
+    const standard = [...cuts].sort((a, b) => a - b);
+    for(const t of calendar.cuts)if(t>hour&&t<hour+1)cuts.add(t);
     const boundaries = [...cuts].sort((a, b) => a - b);
     let railPassengerTrips = 0, newTransitPassengerTrips = 0, existingTransitPassengerTrips = 0, capacityUnservedPeople = 0, offHoursUnservedPeople = 0, serviceOpenFraction = 0;
     const hourLoads = new Map(), hourPotential = new Map();
     for (let interval = 1; interval < boundaries.length; interval++) {
       const start = boundaries[interval - 1], end = boundaries[interval], duration = end - start, middle = (start + end) / 2;
       const available = new Set(active.filter(index => middle >= lineResults[index].operations.serviceStartHour && middle < lineResults[index].operations.serviceEndHour));
+      // Save the share of drivers served in this exact time slice. A 5:30
+      // lane opening must not affect 5:15 via interpolation of hourly totals.
+      const shares=Object.create(null);
+      allocationWindows.push({start,end,shares});
+      const periodEnd=standard.findIndex(t=>t>middle);
+      const snapshot={...calendar.at(middle),hour:(standard[periodEnd-1]+standard[periodEnd])/2};
       const paths = pathsFor(available), requests = [], loads = new Map();
       if (available.size) serviceOpenFraction += duration;
       for (let marketIndex = 0; marketIndex < markets.length; marketIndex++) for (let reverse = 0; reverse < 2; reverse++) {
-        const market = markets[marketIndex], path = paths[marketIndex][reverse];
-        const people = market.demandPeople * SYNTHETIC_HOURLY_PROFILE[hour] * duration * (reverse ? 1 - forwardShare : forwardShare);
-        const newPassengers = people * (1 - existingTransitShare) * (path?.potentialShare || 0);
-        const existingPassengers = people * existingTransitShare * (path?.coverage || 0);
+        const market = markets[marketIndex], original=paths[marketIndex][reverse];
+        const minutes=driveMinutes(market,reverse,snapshot);
+        const path=reprice(original,minutes,market.carMinutes);
+        const people = market.demandPeople * demandShape[hour] * duration * (reverse ? 1 - forwardShare : forwardShare);
+        market.allDriveMinutes+=people*minutes;
+        market.carPersonMinutes+=people*(1-existingTransitShare)*minutes;
+        const quote = fares && path ? fares.quote(path) : null;
+        const newPassengers = people * (1 - existingTransitShare) * (quote?.driver ?? path?.potentialShare ?? 0);
+        const existingPassengers = people * existingTransitShare * (quote?.retained ?? path?.coverage ?? 0);
         const potential = newPassengers + existingPassengers;
-        const closed = Math.max(0, people * (1 - existingTransitShare) * (fullPaths[marketIndex][reverse]?.potentialShare || 0) - newPassengers);
+        const allDay=fullPaths[marketIndex][reverse];
+        const full = allDay===original ? path : reprice(allDay,minutes,market.carMinutes);
+        const fullShare = fares && full ? fares.quote(full).driver : full?.potentialShare || 0;
+        const closed = Math.max(0, people * (1 - existingTransitShare) * fullShare - newPassengers);
         market.offHoursUnservedPeople += closed; offHoursUnservedPeople += closed;
         const split=market.movements[hour][reverse];
         split.car=(split.car||0)+people*(1-existingTransitShare);
         if (!path || potential <= 0) continue;
-        requests.push({ market, split, path, passengers: potential, newPassengers, existingPassengers });
+        requests.push({ market, split, path, people, minutes, passengers: potential, newPassengers, existingPassengers });
         for (const edge of path.resources) loads.set(edge.resource, (loads.get(edge.resource) || 0) + potential);
       }
       const allocated = new Map();
-      for (const { market, split, path, passengers, newPassengers, existingPassengers } of requests) {
+      for (const { market, split, path, people, minutes, passengers, newPassengers, existingPassengers } of requests) {
         let scale = 1;
         for (const edge of path.resources) scale = Math.min(scale, lineResults[edge.lineIndex].operations.passengerCapacityPerHour * duration / loads.get(edge.resource));
         const carried = passengers * clamp(scale, 0, 1), notCarried = passengers - carried;
         const carriedNew = newPassengers * clamp(scale, 0, 1), carriedExisting = existingPassengers * clamp(scale, 0, 1);
+        market.carPersonMinutes-=carriedNew*minutes;
+        fares?.record(path, people * (1 - existingTransitShare), people * existingTransitShare, clamp(scale, 0, 1));
+        // Offline case studies can match service intervals after the capacity check.
+        onAllocation?.(market.id, split === market.movements[hour][1], start, end,
+          carriedExisting, carriedNew, path, lineResults[path.lineIndices[0]].config.headwayMinutes / 2);
         const modes=path.lineIndices.map(i=>lineResults[i].mode);
         const mode=modes.includes('ferry')?'ferry':modes.includes('rail')?'rail':'bus';
         split[mode]=(split[mode]||0)+carried;
@@ -408,6 +519,7 @@ export function simulateRailNetwork({ lines: inputLines = [], config: supplied =
           line.attributedNewTransitPassengerTrips += carriedNew / lineSet.length;
           line.hourlyAttributedPassengerTrips[hour] += carried / lineSet.length;
           line.hourlyAttributedNewTransitPassengerTrips[hour] += carriedNew / lineSet.length;
+          if(driverDemandPeople>0)shares[line.id]=(shares[line.id]||0)+carriedNew/(lineSet.length*driverDemandPeople*duration);
           line.attributedAvoidedVehicleKm += carriedNew / config.carOccupancy * market.roadKm / lineSet.length;
         }
         const pathKey = `${path.originStationId}|${path.destinationStationId}|${path.lineIds.join('>')}|${path.transferLinkIds.join('>')}`;
@@ -428,6 +540,11 @@ export function simulateRailNetwork({ lines: inputLines = [], config: supplied =
         const utilization = capacity ? carried / capacity : 0, potentialUtilization = capacity ? potential / capacity : 0;
         peakUtilization = Math.max(peakUtilization, utilization); peakPotentialUtilization = Math.max(peakPotentialUtilization, potentialUtilization);
         segment.peakUtilization = Math.max(segment.peakUtilization, utilization);
+        // Service windows sometimes open partway through an hour. Keep the
+        // exact direction and interval behind the peak before hourly averaging.
+        if (onSegmentLoad) {
+          onSegmentLoad({lineIndex, segmentIndex, direction, start, end, potential, carried, capacity, potentialUtilization});
+        }
         segment.peakPotentialUtilization = Math.max(segment.peakPotentialUtilization, potentialUtilization);
         hourLoads.set(resource, (hourLoads.get(resource) || 0) + carried);
         hourPotential.set(resource, (hourPotential.get(resource) || 0) + potential);
@@ -446,6 +563,10 @@ export function simulateRailNetwork({ lines: inputLines = [], config: supplied =
       carReductionPct: baselineCarTrips ? 100 * divertedCarTrips / baselineCarTrips : 0, capacityUnservedPeople, offHoursUnservedPeople, serviceOpenFraction };
   });
   for (const market of markets) {
+    if(market.demandPeople)market.carMinutes=market.allDriveMinutes/market.demandPeople;
+    market.amDrive=driveMinutes(market,false,calendar.at(7.5));
+    market.pmDrive=driveMinutes(market,true,calendar.at(17.5));
+    market.driverCohortMinutes=market.carPersonMinutes+sum(market.paths.map(p=>p.newTransitPassengerTrips*p.railMinutes));
     market.divertedCarTrips = market.newTransitPassengerTrips / config.carOccupancy;
     market.existingTransitUnservedPeople = Math.max(0, market.existingTransitDemandPeople - market.existingTransitPassengerTrips);
     market.carTrips = market.baselineCarTrips - market.divertedCarTrips;
@@ -464,7 +585,7 @@ export function simulateRailNetwork({ lines: inputLines = [], config: supplied =
   const avoidedVehicleKm = sum(markets.map(market => market.divertedCarTrips * market.roadKm));
   const passengerMinutes = sum(markets.map(market => market.passengerMinutes));
   const baselineAverageMinutes = existingTransitShare > 0 ? null : config.demandTrips ? sum(markets.map(market => market.demandPeople * market.carMinutes)) / config.demandTrips : 0;
-  const designAverageMinutes = existingTransitUnservedPeople > 1e-7 ? null : config.demandTrips ? (sum(markets.map(market => (market.driverDemandPeople - market.newTransitPassengerTrips) * market.carMinutes)) + passengerMinutes) / config.demandTrips : 0;
+  const designAverageMinutes = existingTransitUnservedPeople > 1e-7 ? null : config.demandTrips ? (sum(markets.map(market => market.carPersonMinutes)) + passengerMinutes) / config.demandTrips : 0;
   const capacityUnservedPeople = sum(markets.map(market => market.capacityUnservedPeople));
   const offHoursUnservedPeople = sum(markets.map(market => market.offHoursUnservedPeople));
   const routeKm = sum([...uniqueLegs.values()].map(leg => leg.km)), stationCount = uniqueStations.size;
@@ -495,9 +616,13 @@ export function simulateRailNetwork({ lines: inputLines = [], config: supplied =
       + (allocations[index].guideway + allocations[index].stations) * line.config.maintenanceRate
       + facilitiesShare(index, 'annualFixedOperations')
     : 0);
-  const annualOperating = sum(operatingAllocations);
+  // These expenses apply once to the whole network, never to each line.
+  const ledger = fares?.finish(config.demandDays);
+  const expenses = fareExpenses(sum(operatingAllocations), ledger?.plan);
+  const annualOperating = expenses.operating;
   const annualDrivingCostSaved = avoidedVehicleKm * config.drivingCostPerKm * config.demandDays;
   const costs = costResult(breakdown, annualOperating, annualDrivingCostSaved, config, baselineCarVehicleKm * config.drivingCostPerKm * config.demandDays);
+  costs.annualScheduled = expenses.annualScheduled;
   for (let index = 0; index < lineResults.length; index++) {
     const line = lineResults[index], enabled = activeSet.has(index), allocated = allocations[index];
     line.attributedDrivingSavings = line.attributedAvoidedVehicleKm * config.drivingCostPerKm * config.demandDays;
@@ -535,10 +660,10 @@ export function simulateRailNetwork({ lines: inputLines = [], config: supplied =
       attributedBenefitUnit: 'network journey benefit divided equally among its distinct lines', costBasis: 'allocated share of unique network infrastructure and mode-specific facilities plus this line’s fleet/operations' };
   }
   if (valid && !markets.some(market => market.served)) warnings.push('No travel market has a connected station path serving both endpoints.');
-  if (capacityUnservedPeople > 0.5) warnings.push(`${Math.round(capacityUnservedPeople).toLocaleString('en-US')} potential daily transit trips could not be carried because of line-segment capacity.`);
+  if (capacityUnservedPeople > 0.5) warnings.push(`${Math.round(capacityUnservedPeople).toLocaleString('en-US')} daily ${Math.round(capacityUnservedPeople)===1?'trip exceeds':'trips exceed'} capacity.`);
   const served = active.filter(index => lineResults[index].config.serviceHours > 0);
   const capacitySum = sum(active.map(index => lineResults[index].operations.passengerCapacityPerHour));
-  const result = { valid, config, existingTransitShare, warnings, lineResults, transferLinks, activeLineCount: active.length, routeKm, stationCount,
+  const result = { valid, config, dayType, lanePlan, allocationWindows, existingTransitShare, ...(ledger ? { fares: ledger } : {}), warnings, stopChecks, lineResults, transferLinks, activeLineCount: active.length, routeKm, stationCount,
     stations: [...uniqueStations.values()].map(stop => stop.station), markets, hourly, segmentLoads,
     baseline: { carTrips: baselineCarTrips, carVehicleKm: baselineCarVehicleKm, avgTravelMinutes: baselineAverageMinutes, personTrips: config.demandTrips, driverDemandPeople, existingTransitDemandPeople },
     design: { carTrips: baselineCarTrips - divertedCarTrips, railPassengerTrips, newTransitPassengerTrips, driverToTransitPassengerTrips: newTransitPassengerTrips,

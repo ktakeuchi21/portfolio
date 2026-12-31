@@ -1,10 +1,10 @@
-import {createCarFlowModel,carPosition} from './car-flow.js?v=3.16.0';
-import {createRoadModel} from './island-model.js?v=3.16.0';
-import {evaluateRailTraffic} from './rail-traffic.js?v=3.16.0';
-import {prepareRoadProjects} from './road-project-model.js?v=3.16.0';
+import {createCarFlowModel,carPosition} from './car-flow.js?v=5.7.0';
+import {createRoadModel} from './island-model.js?v=5.7.0';
+import {evaluateRailTraffic} from './rail-traffic.js?v=5.7.0';
+import {prepareRoadProjects} from './road-project-model.js?v=5.7.0';
 import {activeTrips,vehiclePosition} from './transit-engine.js?v=3.17.0';
-import {masksFor,xy,runsAt} from './motion-model.js';
-import {incidentFactor} from './motion-stress.js';
+import {masksFor,xy,runsAt} from './motion-model.js?v=5.7.0';
+import {incidentFactor} from './motion-stress.js?v=5.7.0';
 export const paint={car:'#eead61',bus:'#54ceff',rail:'#ebbeff',ferry:'#46efe1',free:'#72e398',slow:'#ffd26b',heavy:'#ff6954',severe:'#ff385f'};
 const get=async path=>{
   const r=await fetch('data/'+path);if(!r.ok)throw Error('Could not load '+path);return r.json();
@@ -26,8 +26,8 @@ export async function loadIsland(){
     if(radius!==(result.config.catchmentKm||3)){
       radius=result.config.catchmentKm||3;masks=masksFor(roads,radius);
     }
-    const hour=now/3600;
-    const key=[Math.floor(now/120),dayType,state.plan,state.weight].join('|');
+    const hour=Math.floor(now/60)/60;
+    const key=[Math.floor(now/60),dayType,state.plan,state.weight].join('|');
     if(key===last&&prior===result&&!force)return pair;
     const hasRoad=entry.roadProjects?.makakilo?.enabled&&state.plan!=='current';
     const next=evaluateRailTraffic({roadModel:model,flowModel:flow,hour,markerWeight:state.weight,result,proximity:masks(result,hour),
@@ -60,7 +60,7 @@ export async function loadIsland(){
     if(design)vehicles.push(...runsAt(state.routes,now));
     return vehicles;
   }
-  return {model,roads,gt,snapshot,vehicles,stationData,projects};
+  return {model,flow,context,roads,gt,snapshot,vehicles,stationData,projects};
 }
 export function carsAt(side,now,fn,test,row){
   const c=side.cars,t=(now-c.frozen)/3600;

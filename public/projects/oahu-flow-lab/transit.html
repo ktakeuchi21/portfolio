@@ -5,42 +5,57 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#294f43">
   <meta name="description" content="Explore proposed northern Oʻahu express buses, rail and ferry connections, and road experiments. Compare direct trips, transfers, traffic and cost assumptions.">
-  <title>Transit designer — Oʻahu Flow Lab</title>
+  <title>Design &amp; compare — Oʻahu Flow Lab</title>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="styles.css?v=3.2.0">
-  <link rel="stylesheet" href="network.css?v=3.17.1">
+  <link rel="stylesheet" href="network.css?v=5.1.1">
   <link rel="stylesheet" href="rail.css?v=3.14.5">
   <link rel="stylesheet" href="station-bus-panel.css?v=3.13.1">
   <link rel="stylesheet" href="rail-service-panel.css?v=3.17.0">
   <script src="vendor/leaflet/leaflet.js" defer></script>
-  <script type="module" src="rail-app.js?v=4.1.0"></script>
+  <script type="module" src="rail-app.js?v=5.12.0"></script>
 <link rel="stylesheet" href="map-layout.css?v=3.17.2">
 <link rel="icon" href="oahu-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="site-brand.css?v=4.1.0">
-<link rel="stylesheet" href="page-headings.css?v=3.18.2">
+<link rel="stylesheet" href="page-headings.css?v=5.4.0">
+  <link rel="stylesheet" href="growth.css?v=5.2.0">
+  <link rel="stylesheet" href="fare.css?v=5.9.0">
+<link rel="stylesheet" href="station-3d-viewer.css?v=4.0.0">
+<link rel="stylesheet" href="simulations.css?v=4.1.0">
+<link rel="stylesheet" href="voyage.css?v=5.1.1">
+<link rel="stylesheet" href="flow-guide.css?v=5.6.0"><script type="module" src="flow-guide.js?v=5.12.4"></script>
+<link rel="stylesheet" href="lanes.css?v=5.7.0">
+<link rel="stylesheet" href="impact.css?v=5.8.0">
+<link rel="stylesheet" href="trip-planner.css?v=5.11.0">
 </head>
 <body class="rail-page flow-page" data-designer-view="simulation" data-designer-pane="controls">
-  <a class="skip-link" href="#rail-controls">Skip to design controls</a>
+  <a class="skip-link" href="#work-tabs">Skip to workspace</a>
   <header class="site-header">
     <a class="brand" href="./" aria-label="Oʻahu Flow Lab home"><span class="brand-mark" aria-hidden="true"><img src="oahu-icon.svg" width="29" height="28" alt=""></span><span>Oʻahu <b>Flow Lab</b></span></a>
-    <nav aria-label="Main navigation"><a href="./">Island explorer</a><a href="explorer.html?mode=simulations" data-sim-nav>Simulations</a><a class="nav-active" aria-current="page" href="transit.html">Transit designer</a><a href="stations.html">Station atlas</a><a href="case-study.html">Case study</a></nav>
+    <nav aria-label="Main navigation"><a href="./">Oʻahu today</a><a class="nav-active" aria-current="page" href="transit.html#transit">Design &amp; compare</a><a href="stations.html">Station atlas</a><a href="town-hall.html">Town hall</a><a href="case-study.html">Case study</a></nav>
 
-  </header>
+  <button type="button" class="demo-trigger" disabled aria-haspopup="dialog" aria-controls="flow-demo"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3 2a1 1 0 0 1 1.5-.87l10 6a1 1 0 0 1 0 1.74l-10 6A1 1 0 0 1 3 14z"/></svg>Watch demo <span>2 min</span></button></header>
 
   <main id="main">
 <section class="rail-intro page-heading" aria-labelledby="rail-title">
-      <div><h1 class="page-title" id="rail-title">Design a more connected Oʻahu.</h1><p class="intro-copy page-description">Connect neighborhood buses with rail, compare direct northern expresses and ferries, or explore road alternatives. Test the whole journey and see how your network could change traffic throughout the day.</p></div>
-      <a class="outline-button rail-jump" href="#transit" data-view-link="transit">Edit the network <span aria-hidden="true">↗</span></a>
+      <div><h1 class="page-title" id="rail-title">Design &amp; compare</h1><p class="intro-copy page-description">Start with the proposed network. Choose a route to change it.</p></div>
+      <div class="tp-actions"><button type="button" id="trip-open" aria-expanded="false" aria-controls="trip-planner" hidden>Plan a trip</button>
+      <a class="flow-next rail-jump" href="#compare" data-view-link="compare" id="design-next">Compare traffic <span aria-hidden="true">→</span></a></div>
     </section>
-<nav class="designer-nav" aria-label="Designer workspace">
-<a href="#simulation" data-view-link="simulation" aria-current="page"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6z"/></svg><span>Simulation</span></a>
-<a href="#transit" data-view-link="transit"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="2" width="10" height="13" rx="3"/><path d="M5 8h10M7 15l-2 3m8-3 2 3M8 11h.01M12 11h.01"/></svg><span>Transit</span></a>
+<section id="trip-planner" data-clarity-mask="true" aria-label="Plan a trip" hidden></section>
+<nav class="designer-nav" id="work-tabs" tabindex="-1" aria-label="Design workspace">
+<a href="#transit" data-view-link="transit"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="2" width="10" height="13" rx="3"/><path d="M5 8h10M7 15l-2 3m8-3 2 3M8 11h.01M12 11h.01"/></svg><span>Routes</span></a>
 <a href="#roads" data-view-link="roads"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2 3 18M14 2l3 16M10 3v3m0 3v3m0 3v3"/></svg><span>Roads</span></a>
+<a href="#simulation" data-view-link="simulation" aria-current="page"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6z"/></svg><span>Map</span></a>
+<a href="#compare" data-view-link="compare"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M10 1v18M6 7l-2 3 2 3m8-6 2 3-2 3"/></svg><span>Compare</span></a>
 <a href="#results" data-view-link="results"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v14h14M7 13V9m4 4V6m4 7V3"/></svg><span>Results</span></a>
-<a href="#saved" data-view-link="saved"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h10v15l-5-3-5 3z"/></svg><span>Saved designs</span></a>
+<a href="#impact" data-view-link="impact"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.8 3C12 6 3 2.8 3.2 10.8a6 6 0 0 0 6.2 5.8c6.2 0 8.5-7.1 7.4-13.6ZM2 18 12.4 8.6"/></svg><span>Impact</span></a>
+<a href="#fares" data-view-link="fares"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="16" height="12" rx="2"/><path d="M2 8h16M5 12h3"/></svg><span>Fares</span></a>
+<a href="#growth" data-view-link="growth"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m2.5 15 5-6 3 2.5 7-8M12 3.5h5.5V9"/></svg><span>Growth</span></a>
+<a href="#saved" data-view-link="saved"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h10v15l-5-3-5 3z"/></svg><span>Saved</span></a>
 </nav>
 <div class="designer-context" id="designer-context" tabindex="-1">
-<div><h2 id="workspace-heading">Watch the island move</h2><p id="workspace-description">Play the day, change the time, or compare your design with the baseline.</p></div>
-<a href="#simulation" data-view-link="simulation" id="back-to-simulation" hidden>Back to simulation <span aria-hidden="true">↗</span></a>
+<div><h2 id="workspace-heading">Proposed network</h2><p id="workspace-description">Select a time to start playback. Compare traffic with current service below the map.</p></div>
+<a href="#simulation" data-view-link="simulation" id="back-to-simulation" hidden>Back to map <span aria-hidden="true">↗</span></a>
 <div class="designer-mobile-panes" role="group" aria-label="Editing workspace view"><button type="button" data-designer-pane="controls" aria-pressed="true">Edit controls</button><button type="button" data-designer-pane="map" aria-pressed="false">View map</button></div>
 </div>
 
@@ -48,9 +63,10 @@
 <aside class="rail-controls" id="rail-controls" aria-label="Transit design controls" hidden>
 <div id="transit-controls" class="designer-control-group" hidden><section class="panel rail-network-panel" aria-labelledby="network-heading">
           <div class="panel-heading"><h2 id="network-heading">Proposed island network</h2><span id="network-count" class="rail-network-count">10 lines included</span></div>
-          <div class="rail-network-quick-actions"><button id="open-rail-services" type="button">Plan rail services <span aria-hidden="true">↗</span></button><button id="open-station-buses" type="button">Plan buses around rail stations <span aria-hidden="true">↗</span></button><button id="open-north-connections" type="button">Plan a northern trip <span aria-hidden="true">↗</span></button><button id="open-connections" type="button">Plan ferry connections <span aria-hidden="true">↗</span></button></div>
+          <div class="rail-network-quick-actions"><button id="open-rail-services" type="button">Train service <span aria-hidden="true">↗</span></button><button id="open-station-buses" type="button">Station buses <span aria-hidden="true">↗</span></button><button id="open-north-connections" type="button">North Shore trips <span aria-hidden="true">↗</span></button><button id="open-connections" type="button">Ferry transfers <span aria-hidden="true">↗</span></button></div>
+          <div class="line-tools"><button type="button" id="jump-stops">Edit stops</button><button type="button" id="jump-service">Set frequency</button></div>
           <div id="network-lines" class="rail-network-lines" aria-label="Include and edit network lines"></div>
-          <div class="rail-network-panel-footer"><p id="network-transfer-note" class="rail-field-note">Check lines to include them. Select a line to edit its stops and service.</p><div class="rail-network-footer-actions"><button id="reset-network" type="button">Restore proposed network</button></div></div>
+          <div class="rail-network-panel-footer"><div class="rail-network-footer-actions"><button id="reset-network" type="button">Restore proposed network</button></div></div>
         </section>
         <details class="panel rail-services-panel" id="rail-service-panel"><summary><span><strong>Rail services</strong><small>Train family, destinations & shared tracks</small></span><span aria-hidden="true">⌄</span></summary><div id="rail-service-content" class="rail-service-content"></div></details>
         <div id="selected-line-label" class="rail-selected-line-label" aria-live="polite"></div>
@@ -60,36 +76,37 @@
           <button id="tab-connections" role="tab" type="button" aria-controls="connections-panel" aria-selected="false" tabindex="-1">Connections</button>
         </div>
         <section class="panel" id="route-panel" role="tabpanel" aria-labelledby="tab-route" hidden>
-          <div class="panel-heading"><span class="section-number">01</span><h2 id="selected-stops-heading">Selected line’s stops</h2></div>
           <div class="rail-panel-body">
-            <div class="rail-field"><label for="design-preset">Replace selected line’s layout</label><select id="design-preset"><option value="">Loading route ideas…</option></select><p class="rail-field-note" id="layout-preset-note">A starter route replaces this line’s stations. The other lines stay in your network.</p></div>
+            <div class="rail-field"><label for="design-preset">Replace station layout</label><select id="design-preset"><option value="">Loading route ideas…</option></select><p class="rail-field-note" id="layout-preset-note">Changes this line only.</p></div>
             <div class="rail-button-row"><button id="map-add" class="rail-primary-button" type="button" aria-pressed="false"><span aria-hidden="true">＋</span> Add on map</button><button id="clear-line" type="button">Clear line</button></div>
-            <p class="rail-field-note">Turn on Add on map, then select a location. Named places can connect lines at a shared transfer stop.</p>
+            <p class="rail-field-note">Select a shared stop to connect lines.</p>
             <label class="rail-input-label" for="add-place">Add a named place</label>
             <div class="rail-inline-field"><select id="add-place"><option value="">Loading places…</option></select><button id="add-place-button" type="button">Add</button></div>
-            <div class="rail-list-heading"><h3 id="stop-list-heading">Stops, in order</h3><span class="rail-line-key" aria-hidden="true"></span></div>
+            <div class="rail-list-heading"><h2 id="stop-list-heading">Stops, in order</h2><span class="rail-line-key" aria-hidden="true"></span></div>
             <ol id="station-list" class="rail-station-list" aria-label="Stops in route order"></ol>
 
           </div>
         </section>
 
         <section class="panel" id="service-panel" role="tabpanel" aria-labelledby="tab-service">
-          <div class="panel-heading"><span class="section-number">02</span><h2>Selected line’s service</h2></div>
           <div class="rail-panel-body">
-            <p id="selected-service-note" class="rail-field-note rail-details-intro">Service settings apply to the selected line only.</p>
             <div class="rail-field"><label for="vehicle-preset" id="vehicle-preset-label">Vehicle model</label><select id="vehicle-preset"><option value="">Loading vehicle models…</option></select></div>
-            <div id="vehicle-spec" class="rail-vehicle-spec"></div>
-            <p id="selected-route-note" class="transit-route-note" hidden></p>
+            <details id="vehicle-details" class="flow-more">
+              <summary>Vehicle &amp; route details</summary>
+              <div id="vehicle-spec"></div>
+              <p id="selected-route-note" hidden></p>
+              <div id="route-distance"></div>
+            </details>
             <div id="service-controls"></div>
-            <details class="rail-service-advanced"><summary>Acceleration & fleet allowances</summary><div id="service-advanced-controls"></div></details>
-            <details id="line-cost-section" class="rail-service-advanced" hidden><summary id="line-cost-heading">Selected service costs</summary><p id="line-cost-note" class="rail-field-note">Costs apply only to this line.</p><div id="line-cost-controls"></div></details>
+            <details id="service-help" class="flow-more"><summary>How the settings work</summary><dl id="service-definitions"></dl></details>
+            <details class="rail-service-advanced flow-more"><summary>Acceleration & fleet allowances</summary><div id="service-advanced-controls"></div></details>
+            <details id="line-cost-section" class="rail-service-advanced flow-more" hidden><summary id="line-cost-heading">Selected service costs</summary><p id="line-cost-note" class="rail-field-note">Costs apply only to this line.</p><div id="line-cost-controls"></div></details>
           </div>
         </section>
 
         <section class="panel transit-connections-panel" id="connections-panel" role="tabpanel" aria-labelledby="tab-connections" hidden>
-          <div class="panel-heading"><h2>Make the whole trip work.</h2></div>
+          <div class="panel-heading"><h2>Bus and ferry connections</h2></div>
           <div class="rail-panel-body">
-            <p class="connections-intro">Plan bus access to rail, or compare direct express buses and ferry connections. Existing bus routes remain available; rail transfers are optional.</p>
             <details class="station-bus-panel" id="station-bus-panel"><summary><strong>Bus access to rail</strong><span>Local routes, transfers & three network comparisons</span></summary><div id="station-bus-content" class="station-bus-content"></div></details>
             <section class="connections-planner" aria-labelledby="connections-journey-heading">
               <h3 id="connections-journey-heading">Try a journey</h3>
@@ -102,71 +119,71 @@
               <p class="connections-model-note">Average wait is half the departure interval.</p>
             </section>
             <details class="connections-details" id="connection-north-services-details"><summary>Northern express buses · 2 services</summary><p class="connections-detail-intro">Limited stops on existing roads, with through service to town. Stay aboard or transfer at a rail hub.</p><div id="connection-north-services" class="connection-services connection-north-services"></div></details>
-            <details class="connections-details" id="connection-ferry-services-details" open><summary>Ferry & connecting buses · 3 services</summary><div id="connection-services" class="connection-services"></div></details>
+            <details class="connections-details" id="connection-ferry-services-details"><summary>Ferry & connecting buses · 3 services</summary><div id="connection-services" class="connection-services"></div></details>
             <details class="connections-details"><summary>Walking connections at Aloha Tower</summary><p class="connections-detail-intro">Allow time to walk from the dock, then add a connection buffer. These links work in both directions.</p><div id="connection-transfers" class="connection-transfers"></div></details>
           </div>
         </section>
 
         <details class="panel rail-assumptions">
-          <summary><div><span class="section-number">03</span><strong>Network travel settings</strong></div><span aria-hidden="true">＋</span></summary>
+          <summary><div><strong>Network travel settings</strong></div><span aria-hidden="true">＋</span></summary>
           <div class="rail-panel-body"><p class="rail-field-note rail-details-intro">Demand, access to stops, and willingness to switch modes apply across all included lines.</p><div id="demand-controls"></div></div>
         </details>
         <details class="panel rail-assumptions">
-          <summary><div><span class="section-number">04</span><strong>Rail costs & shared economics</strong></div><span aria-hidden="true">＋</span></summary>
+          <summary><div><strong>Rail costs & shared economics</strong></div><span aria-hidden="true">＋</span></summary>
           <div class="rail-panel-body"><p class="rail-field-note rail-details-intro">Rail construction and train costs apply to rail lines. Ferry and bus costs are editable in their selected service panel. Contingency, operating days, and annualization settings apply to all modes.</p><div id="cost-controls"></div></div>
         </details>
 </div>
-<div id="road-controls" class="designer-control-group" hidden><section id="road-opening-panel" class="panel road-opening-panel" aria-labelledby="road-opening-heading">
-          <div class="panel-heading"><p class="rail-overline">ROAD CONNECTIONS</p><h2 id="road-opening-heading">Try another way across Oʻahu.</h2><p class="rail-field-note">Select a route to explore it. Check proposals to combine them.</p></div>
+<div id="road-controls" class="designer-control-group" hidden>
+<section class="panel" aria-label="Special-use lanes" id="lane-panel"></section>
+<section id="road-opening-panel" class="panel road-opening-panel" aria-labelledby="road-opening-heading">
+          <div class="panel-heading"><h2 id="road-opening-heading">Road connections</h2></div>
           <div id="road-project-list" class="road-project-list" aria-label="Road proposals"></div>
           <div class="rail-panel-body">
-            <div class="road-bulk-actions"><button id="roads-enable-all" type="button">Include all proposals</button><button id="roads-disable-all" type="button">Baseline only</button></div>
+            <div class="road-bulk-actions"><button id="roads-enable-all" type="button">Include all proposals</button><button id="roads-disable-all" type="button">Clear connections</button></div>
             <div id="road-selected-heading" class="road-selected-heading"></div>
-            <p id="road-route-description" class="rail-field-note road-route-description"></p>
+
             <div class="rail-button-row road-fit-actions"><button id="fit-road-opening" type="button">Show this route ↗</button><button id="fit-road-projects" type="button">See included routes</button></div>
             <div id="road-opening-controls">
               <label class="road-opening-toggle" for="road-opening-enabled"><span><strong>Include this proposal</strong><small id="road-access-note">Proposed access throughout the day</small></span><input id="road-opening-enabled" type="checkbox"></label>
               <div class="rail-field road-access-field"><label for="road-access-mode">Access experiment</label><select id="road-access-mode"><option value="daily">All-day public use</option><option value="emergency">Activated emergency access</option></select><p class="rail-field-note" id="road-access-help"></p></div>
-              <div class="rail-field"><label for="road-diversionPct"><span>Maximum willing to switch</span><output id="road-out-diversionPct" for="road-diversionPct"></output></label><input id="road-diversionPct" type="range" min="0" max="80" step="1" aria-describedby="road-diversion-note"><p id="road-diversion-note" class="rail-field-note">Share of eligible drivers; a slower alternative attracts fewer.</p></div>
+              <div class="rail-field"><label for="road-diversionPct"><span>Maximum willing to switch</span><output id="road-out-diversionPct" for="road-diversionPct"></output></label><input id="road-diversionPct" type="range" min="0" max="80" step="1" aria-describedby="road-diversion-note"><p id="road-diversion-note" class="rail-field-note">Slower routes attract fewer drivers.</p></div>
               <div class="rail-field"><label for="road-speedMph"><span>Connection speed</span><output id="road-out-speedMph" for="road-speedMph"></output></label><input id="road-speedMph" type="range" min="5" max="60" step="1"></div>
               <div class="rail-field"><label for="road-capacityPerHour"><span>Total hourly capacity</span><output id="road-out-capacityPerHour" for="road-capacityPerHour"></output></label><input id="road-capacityPerHour" type="range" min="50" max="3600" step="50"></div>
             </div>
             <p id="road-opening-state" class="road-opening-state" aria-live="polite"></p>
-            <details class="road-opening-assumptions"><summary>Route details & sources</summary><div id="road-project-evidence"></div><p>Cars shift between routes. Road construction and maintenance costs are separate from transit spending. Both access options use the same weekday demand.</p></details>
+            <details class="road-opening-assumptions"><summary>Route details & sources</summary><p id="road-route-description"></p><div id="road-project-evidence"></div><p>Cars shift between routes. Road construction and maintenance costs are separate from transit spending. Both access options use the same weekday demand. Traffic dots cover only roads with modeled speeds. A dash means no modeled flow is available.</p></details>
           </div>
         </section></div>
 </aside><section class="panel rail-map-panel" id="design-map" aria-labelledby="rail-map-heading">
         <div class="rail-map-toolbar">
-          <div><p class="rail-overline" id="rail-map-heading">YOUR CONNECTED NETWORK</p><strong id="view-mode-label">Proposed island network</strong></div>
+          <div><p class="rail-overline" id="rail-map-heading">NETWORK</p><strong id="view-mode-label">Proposed island network</strong></div>
           <div class="rail-map-actions"><button id="fit-network" type="button">Fit network</button><button id="fit-line" type="button">Selected line</button><button id="fit-island" type="button">All Oʻahu</button></div>
         </div>
 
-
         <div class="designer-map-display" role="group" aria-label="Map display"><label class="station-number-toggle" for="route-labels"><input id="route-labels" type="checkbox" aria-label="Route labels" aria-describedby="route-labels-help"><span>Route labels<small id="route-labels-help">Show names on the map</small></span></label><label class="station-number-toggle" for="station-numbers"><input id="station-numbers" type="checkbox"><span>Station numbers<small>Show stop order on the selected line</small></span></label></div>
+        <section class="rail-time-control rail-clockbar" aria-labelledby="rail-time-heading">
+          <div class="rail-time-header"><div><p class="rail-overline" id="rail-time-heading">TYPICAL WEEKDAY · HAWAIʻI TIME</p><output id="hour-label" for="rail-hour">12:00:00 pm</output></div><div class="rail-time-actions"><label class="playback-speed-label" for="day-speed"><span>Speed</span><select id="day-speed" aria-label="Playback speed"><option value="10">10×</option><option value="100" selected>100×</option><option value="300">300×</option></select></label><button id="play-day" type="button" aria-pressed="false"><span aria-hidden="true">▷</span> Play day</button></div></div>
+          <label class="sr-only" for="rail-hour">Time of day in Hawaiʻi</label><input id="rail-hour" type="range" min="0" max="86399" step="1" value="43200">
+          <div class="rail-time-ticks" aria-hidden="true"><span>12 am</span><span>6 am</span><span>Noon</span><span>6 pm</span><span>11:59 pm</span></div><p id="day-playback-note" class="playback-note">One continuous clock for transit and traffic.</p>
+          </section>
         <div class="rail-map-frame"><div id="rail-map" class="hide-route-labels" role="region" aria-label="Interactive Oʻahu transit network design map with car traffic. All included lines are shown together. Select a line to edit its stations, or use the network controls." tabindex="0"></div><div class="rail-map-chip"><span class="rail-line-key" aria-hidden="true"></span><span id="rail-overlay-note">Proposed transit overlay</span></div></div>
 
 
 
 
-
-
-      <section class="rail-time-control" aria-labelledby="rail-time-heading">
-          <div class="rail-time-header"><div><p class="rail-overline" id="rail-time-heading">TYPICAL WEEKDAY · HAWAIʻI TIME</p><output id="hour-label" for="rail-hour">12:00:00 pm</output></div><div class="rail-time-actions"><label class="playback-speed-label" for="day-speed">Playback speed<select id="day-speed"><option value="1">1× · real time</option><option value="10">10× · gentle</option><option value="60" selected>60× · 1 min / sec</option><option value="100">100× · 1 min 40 sec / sec</option><option value="150">150× · 2 min 30 sec / sec</option></select></label><button id="play-day" type="button" aria-pressed="false"><span aria-hidden="true">▷</span> Play day</button></div></div>
-          <label class="sr-only" for="rail-hour">Time of day in Hawaiʻi</label><input id="rail-hour" type="range" min="0" max="86399" step="1" value="43200">
-          <div class="rail-time-ticks" aria-hidden="true"><span>12 am</span><span>6 am</span><span>Noon</span><span>6 pm</span><span>11:59 pm</span></div><p id="day-playback-note" class="playback-note">One continuous clock for transit and traffic.</p>
-          <div id="hourly-summary" class="rail-hourly-summary"></div>
+      <section class="rail-time-control" aria-label="Travel at this time"><div id="hourly-summary" class="rail-hourly-summary"></div>
           <div class="road-time-presets" role="group" aria-label="Explore traffic throughout the day"><button type="button" data-road-hour="6">6 am</button><button type="button" data-road-hour="12" aria-pressed="true">Noon</button><button type="button" data-road-hour="18">6 pm</button><button type="button" data-road-hour="22">10 pm</button></div>
         </section>
 <div class="rail-map-options">
           <div class="rail-field"><label for="car-weight">Cars per dot</label><select id="car-weight"><option value="1">1 car</option><option value="5" selected>5 cars</option><option value="20">20 cars</option><option value="50">50 cars</option></select></div>
 
-          <button id="car-motion" type="button" aria-pressed="false">Play animation</button>
+          <button id="car-motion" type="button" hidden aria-pressed="false">Play animation</button>
         </div>
 <div class="rail-traffic-legend" aria-label="Traffic dot colors and motion"><span><i style="background:#47a86b" aria-hidden="true"></i>Flowing</span><span><i style="background:#efae3d" aria-hidden="true"></i>Slowing</span><span><i style="background:#e65a45" aria-hidden="true"></i>Congested</span><span class="dot-motion-note">Red dots move more slowly</span></div>
 <div id="design-glance" class="rail-design-glance" aria-label="Proposed design at a glance" aria-live="polite"></div>
 <details class="designer-disclosure" id="traffic-comparison-details"><summary><span><strong>Compare car traffic</strong><small>Baseline, proposed network, and congestion</small></span><span class="disclosure-chevron" aria-hidden="true">⌄</span></summary><section class="rail-traffic-comparison" aria-labelledby="traffic-comparison-heading">
           <div class="rail-traffic-comparison-heading"><h2 id="traffic-comparison-heading">Compare car traffic</h2><span id="traffic-comparison-context">Same transit · same time</span></div>
-          <div class="road-comparison-scope"><label for="comparison-scope">Compare</label><select id="comparison-scope"><option value="road">Road proposals · keep transit the same</option><option value="network">All proposals · transit and roads</option></select></div>
+          <div class="road-comparison-scope"><label for="comparison-scope">Compare</label><select id="comparison-scope"><option value="road">Lanes &amp; roads · hold transit demand fixed</option><option value="network">All proposals · transit and roads</option></select></div>
           <div class="rail-traffic-choices" role="group" aria-label="Choose the car traffic shown on the map">
             <button id="traffic-baseline" class="rail-traffic-card" type="button" aria-pressed="false" aria-controls="rail-map">
               <span class="rail-traffic-card-title"><span id="traffic-baseline-title">Current roads</span><svg class="rail-traffic-selected" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8"/><path d="m5.5 9 2.3 2.3 4.7-4.7"/></svg></span>
@@ -183,32 +200,135 @@
 <details class="designer-disclosure"><summary><span><strong>Map details</strong><small>Dot counts, road coverage, and data status</small></span><span class="disclosure-chevron" aria-hidden="true">⌄</span></summary><p id="map-summary" class="rail-map-note">Loading modeled traffic dots…</p><p id="map-load-note" class="rail-map-note" role="status">Loading official road geometry…</p></details>
 </section></div>
 <div id="results-view" class="designer-results-view" hidden>
-<nav class="designer-section-links" aria-label="Result sections"><a href="#rail-results-heading">Transit tradeoffs</a><a href="#rail-service-results">Rail services</a><a href="#road-results">Road connections</a><a href="#service-results">Service & journeys</a><a href="#rail-method">Calculations & sources</a></nav>
+<nav class="designer-section-links" aria-label="Result sections"><a href="#compare">Compare traffic</a><a href="#impact">Environmental &amp; community impact</a><a href="#rail-service-results">Rail services</a><a href="#road-results">Road connections</a><a href="#service-results">Service & journeys</a><a href="#rail-method">Calculations & sources</a></nav>
 <section class="rail-results-section" aria-labelledby="rail-results-heading">
-        <div class="rail-section-intro"><p class="eyebrow">TRANSIT NETWORK RESULTS</p><h2 id="rail-results-heading">The tradeoffs in your transit network</h2><p>These results cover the included rail, ferry, and bus lines. They exclude road proposals and their costs. Transfer journeys count once; public spending and household savings are separate.</p></div>
-        <div id="model-warnings" role="status" aria-live="polite"></div>
+        <div class="rail-section-intro"><h2 id="rail-results-heading">Trips &amp; costs</h2><p id="result-scope"></p></div>
+        <div id="model-warnings" role="status" aria-live="polite" hidden></div>
         <div id="rail-results" class="rail-metric-grid" aria-live="polite"></div>
+        <a href="#impact" id="impact-brief"><strong>Environmental &amp; community impact</strong><span id="impact-current">Compare the route alternatives</span><b aria-hidden="true">→</b></a>
+        <section id="lane-report" aria-label="Travel time and investment return"></section>
+        <details id="metric-help" class="flow-more"><summary>How to read these numbers</summary><dl id="metric-definitions"></dl></details>
+        <details class="flow-more" id="route-checks" hidden>
+          <summary id="route-check-summary"></summary>
+          <ul id="route-check-list"></ul>
+        </details>
         <div class="rail-analysis-grid">
-          <section class="panel"><div class="panel-heading"><h2>Transit’s effect on daily car trips</h2></div><div class="rail-panel-body"><p class="rail-field-note rail-details-intro">Same demand, with and without transit. Road proposals reroute cars and do not reduce this trip total.</p><div id="daily-chart"></div></div></section>
+          <section class="panel"><div class="panel-heading"><h2>Transit’s effect on daily car trips</h2></div><div class="rail-panel-body"><div id="daily-chart"></div></div></section>
           <section class="panel"><div class="panel-heading"><h2>Where the investment goes</h2></div><div class="rail-panel-body"><div id="cost-breakdown"></div></div></section>
         </div>
-      </section><section class="panel rail-service-results" id="rail-service-results" aria-labelledby="rail-service-results-heading"><div class="rail-service-results-heading"><div><p class="rail-overline">ONE NETWORK · DIFFERENT DESTINATIONS</p><h2 id="rail-service-results-heading">Compare rail service patterns.</h2><p>Mākaha–Hawaiʻi Kai stays the main service. Choose how North Shore trains connect through town.</p></div><a href="#transit" data-view-link="transit" id="edit-rail-services">Edit rail services ↗</a></div><div id="rail-service-results-content"></div></section><section class="panel road-day-section" id="road-results" aria-labelledby="road-day-heading">
+      </section><section class="panel rail-service-results" id="rail-service-results" aria-labelledby="rail-service-results-heading"><div class="rail-service-results-heading"><div><p class="rail-overline">ONE NETWORK · DIFFERENT DESTINATIONS</p><h2 id="rail-service-results-heading">Compare train schedules</h2><p>Mākaha–Hawaiʻi Kai stays the main service. Choose how North Shore trains connect through town.</p></div><a href="#transit" data-view-link="transit" id="edit-rail-services">Edit rail services ↗</a></div><div id="rail-service-results-content"></div></section><section class="panel road-day-section" id="road-results" aria-labelledby="road-day-heading">
           <div class="road-day-heading"><div><p class="rail-overline">BEYOND RUSH HOUR</p><h2 id="road-day-heading">Selected road connection</h2></div><span id="road-day-total">Loading route estimates…</span></div>
           <p id="road-network-total" class="road-network-total"></p>
           <div id="road-project-results" class="rail-table-wrap road-project-results"></div>
           <div id="road-current-stats" class="road-current-stats" aria-live="polite"></div>
           <p id="road-route-interpretation" class="road-route-interpretation"></p>
           <div id="road-day-profile" class="road-day-profile"></div>
-          <p class="rail-field-note road-day-note">Hourly rerouted car trips, not trips eliminated. Use the Simulation timeline to explore any hour. Coastal relief can move a bottleneck onto another road.</p>
+          <p class="rail-field-note road-day-note">Use the map clock to change the hour.</p>
         </section><section class="rail-detail-section" id="service-results" aria-label="Service and travel market details">
         <section class="panel"><div class="panel-heading"><h2>Making the service work</h2></div><div class="rail-panel-body" id="operation-summary"></div></section>
         <details class="panel rail-assumptions"><summary><div><strong>Which journeys can use this network?</strong></div><span aria-hidden="true">＋</span></summary><div class="rail-panel-body"><p class="rail-field-note rail-details-intro">See which trip pairs connect through the network, including transfers.</p><div id="market-table" class="rail-table-wrap"></div></div></details>
       </section><details class="panel designer-model-notes" id="model-notes-details"><summary><span><strong>Calculations & sources</strong><small>Travel time, capacity, costs, and reference data</small></span><span class="disclosure-chevron" aria-hidden="true">⌄</span></summary><section class="rail-method-section" id="rail-method" aria-labelledby="rail-method-heading">
       <div><p class="eyebrow">CALCULATIONS & SOURCES</p><h2 id="rail-method-heading">How the results are calculated</h2></div>
-      <div class="rail-method-copy"><div id="model-notes"></div><h3>Reference geography</h3><ul id="network-source-links"></ul><h3>Vehicle settings & sources</h3><ul id="vehicle-source-links"></ul><p><a href="./">Visit the island explorer</a> for published TheBus and Skyline schedules and existing network data.</p></div>
+      <div class="rail-method-copy"><div id="model-notes"></div><h3>Reference geography</h3><ul id="network-source-links"></ul><h3>Vehicle settings & sources</h3><ul id="vehicle-source-links"></ul><p><a href="./">Visit Oʻahu today</a> for published TheBus and Skyline schedules and existing network data.</p></div>
     </section></details></div>
+<section class="sim-page" id="comparison-view" hidden aria-label="Compare networks and explore trips">
+<div class="sim-head">
+<div class="view-picker">
+  <div class="quick-views" aria-label="Map and ride views" role="group">
+    <a data-quick="compare" href="#compare" aria-current="page">Before &amp; after</a>
+    <a data-quick="island" href="#island">3D island</a>
+    <a data-quick="ride" href="#ride">Ride along</a>
+    <button type="button" id="sim-directory" aria-haspopup="dialog" aria-controls="view-library">All views <span aria-hidden="true">⌄</span></button>
+  </div>
+  <label class="mobile-view">View<select id="view-select" aria-label="Choose a view"></select></label>
+</div>
+<div class="head-tools">
+<label id="plan-wrap"><span id="plan-label">Compare with</span><select id="plan" aria-labelledby="plan-label"><option value="draft">Your design</option><option value="coordinated">Original proposal</option><option value="retained">Keep current buses</option><option value="current">Current service</option></select></label>
+<label id="date-wrap"><span>Service date</span><input id="date" aria-label="Service date" type="date" value="2026-12-07"></label>
+</div></div>
+<div class="view-bar" hidden><div class="view-groups" aria-label="Simulation groups" role="group">
+<button type="button" data-group="explore">Explore</button><button type="button" data-group="ride">Ride</button><button type="button" data-group="plan">Plan</button></div>
+<nav class="sim-tabs" id="views" aria-label="Design views">
+<a data-section="explore" data-scene="island" href="#island"><svg viewBox="0 0 24 24"><path d="m2 19 7-14 4 8 3-5 6 11Z M6 11l3 2 2-2"/></svg>3D island</a>
+<a data-section="explore" data-scene="compare" href="#compare"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 2v20M8 9l-3 3 3 3m8-6 3 3-3 3"/></svg>Before & after</a>
+<a data-section="explore" data-scene="reach" href="#reach"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Travel time</a>
+<a data-section="explore" data-scene="flows" href="#flows"><svg viewBox="0 0 24 24"><circle cx="4" cy="17" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="20" cy="17" r="2"/><path d="M6 17h12M6 16C12 15 10 6 18 6"/></svg>Trip patterns</a>
+<a data-section="explore" data-scene="tour" href="#tour"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z M10 9l5 3-5 3z"/></svg>Morning tour</a>
+<a data-section="ride" data-scene="ride" href="#ride"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="16" rx="4"/><path d="M5 11h14M7 22l3-4m7 4-3-4M9 14h.1M15 14h.1"/></svg>Ride along</a>
+<a data-section="ride" data-scene="ferry" href="#ferry"><svg viewBox="0 0 24 24"><path d="M3 15l9-5 9 5-3 5H6z M6 12V6h12v6M11 6V3h2v3M2 21h20"/></svg>Ferry</a>
+<a data-section="ride" data-scene="board" href="#board"><svg viewBox="0 0 24 24"><path d="M4 19L20 3M4 3l16 16M4 3h5M4 3v5M15 19h5v-5"/></svg>Rail map</a>
+<a data-section="ride" data-scene="platform" href="#platform"><svg viewBox="0 0 24 24"><path d="M12 11a4 4 0 1 0 0-8a4 4 0 1 0 0 8M5 21v-3a7 5 0 0 1 14 0v3M3 6v4m18-4v4"/></svg>Station crowds</a>
+<a data-section="ride" data-scene="commute" href="#commute"><svg viewBox="0 0 24 24"><path d="M3 19V9l5-4 5 4v10H3zM15 5h6v14h-6M18 8v1m0 4v1"/></svg>Door to door</a>
+<a data-section="plan" data-scene="growth" href="#neighborhoods"><svg viewBox="0 0 24 24"><path d="M3 21V9h6v12M9 21V3h8v18M17 21v-8h4v8M12 7h2m-2 5h2m-2 5h2"/></svg>Neighborhoods</a>
+<a data-section="plan" data-scene="fare-policies" href="#fares"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Fares &amp; funding ↗</a>
+<a data-section="plan" data-scene="future-demand" href="#growth" title="Open Growth in Design &amp; compare"><svg viewBox="0 0 24 24"><path d="M3 19h18M4 15l6-7 4 3 7-8M14 3h7v7"/></svg>Population growth ↗</a>
+<a data-section="plan" data-scene="race" href="#race"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M12 14l4-4M9 2h6m-3 0v4m6 1 2-2"/></svg>Commute race</a>
+<a data-section="plan" data-scene="time" href="#time"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h6M12 7v6l3 2"/></svg>Time back</a>
+<a data-section="plan" data-scene="stress" href="#stress"><svg viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Stress tests</a>
+<a data-section="plan" data-scene="resilience" href="#resilience"><svg viewBox="0 0 24 24"><path d="M12 3L2 20h20L12 3zM12 9v4m0 3v1"/></svg>Island disruptions</a>
+</nav></div>
+<dialog id="view-library" aria-labelledby="view-library-title"><header><h2 id="view-library-title">Choose a view</h2><button type="button" id="view-close" aria-label="Close views">×</button></header><div id="view-list"></div></dialog>
+<div class="view-caption"><h2 id="heading">Before &amp; after</h2><p id="view-hint" class="sim-hint">Drag the divider to compare.</p></div>
+<div id="quick-delta" hidden></div>
+<div id="workspace" aria-busy="true">
+<aside class="sim-side" id="tools" aria-label="View controls">
+<div class="sim-tools" id="options" data-clarity-mask="true"></div>
+<div id="insights" data-clarity-mask="true" aria-live="polite"></div>
+</aside>
+<section class="theater" id="theater" aria-labelledby="heading">
+<div class="screen" id="screen">
+<canvas hidden id="flat" aria-label="Oʻahu travel map. Drag to pan and use the buttons to zoom."></canvas>
+<canvas hidden id="island-canvas" aria-label="3D island. Drag to orbit, right drag to pan or choose a location in the controls."></canvas>
+<div hidden id="labels"></div>
+<div hidden id="split">
+<span id="before-title">Current service</span><span id="after-title">Your design</span>
+<div id="cut"><b>‹ ›</b><input type="range" aria-label="Before and after divider" min="3" max="97" value="50" id="divider"></div>
+</div>
+<div hidden id="window-frame"></div>
+<div hidden id="station-view"></div>
+<div hidden id="analysis"></div>
+<canvas hidden id="trip-scene" data-clarity-mask="true" aria-label="Journey, platform or island disruption simulation"></canvas>
+<div hidden id="diagram"></div>
+<div hidden id="onboard"></div>
+<div hidden id="director"></div>
+<div id="map-actions" hidden>
+<button type="button" id="plus" aria-label="Zoom in">+</button>
+<button type="button" id="minus" aria-label="Zoom out">−</button>
+<button type="button" id="home" title="Whole island" aria-label="Whole island"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5"/><circle cx="12" cy="12" r="3"/></svg></button>
+<button type="button" id="label-toggle" title="Place names" aria-label="Show place names" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9V5h16v4M12 5v14M8 19h8"/></svg></button>
+</div>
+<button type="button" id="expand" hidden aria-label="Expand simulation" title="Expand simulation"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+<div id="key" hidden></div>
+<div id="scene-note" hidden></div>
+<div class="load-state" id="loading" role="status"><img src="oahu-icon.svg" alt="" width="54"><span>Preparing Oʻahu’s roads and timetables…</span></div>
+</div>
+<div id="scrub" hidden>
+<button id="toggle" type="button" aria-label="Play simulation"><span aria-hidden="true">▶</span></button>
+<div class="clock-face"><small id="time-label">Hawaiʻi time</small><strong id="clock">7:30 am</strong></div>
+<div id="slider"><input aria-label="Hawaiʻi time" id="minute" type="range" min="0" max="86399" step="1" value="27000"><div id="ticks"></div></div>
+<select id="rate" aria-label="Playback speed"><option value="10">10×</option><option value="100" selected>100×</option><option value="300">300×</option></select>
+</div>
+</section>
+</div>
+<div id="status" role="status"></div>
+<details id="method"><summary>Data &amp; model</summary>
+<div>
+<section><h2>The map</h2><p>Roads and station-area footprints come from <a href="https://www.honolulugis.org/">Honolulu / HoLIS</a>. The 3D view uses 34,307 building outlines around 35 station sites, with estimated heights where unknown. Vertical relief is 2.65×. Track geometry between stations and local camera movements are approximate.</p><p>Elevation from <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a>, accessed December 18, 2026. USGS 3DEP, GMTED2010 and SRTM. ETOPO1 relief from NOAA. Coastline from USGS and the Hawaiʻi Statewide GIS Program. Close-up imagery from Esri World Imagery, Vantor, Earthstar Geographics and the GIS User Community. Additional credits in the Station Atlas.</p></section>
+<section><h2>Travel times</h2><p>Current transit uses the <a href="https://www.thebus.org/transitdata/">OTS timetable</a> bundled December 7, 2026. Proposed runs use the selected timetable intervals and service spans. Up to four boardings, short walks between stops and a transfer buffer are included. Walking distances are straight-line estimates. Shading suggests nearby access, with place counts based on reachable stops or road vertices.</p><p>Driving follows mapped one-way links and current modeled speeds. Mixed-owner arterial connectors use 25 mph where no speed estimate is available. Gaps, turn restrictions, crossings and inaccessible paths may affect actual travel. Departure snapshots refresh every two simulated minutes during play.</p></section>
+<section><h2>Special-use lanes</h2><p>Both maps start with <a href="https://hidot.hawaii.gov/highways/special-use-lanes/">HDOT’s 13 weekday operations</a>. Estimated carpool use, lane capacity and route shares affect driving times, transit choices and time savings. A line’s scheduled speed stays fixed.</p></section>
+<section><h2>People and costs</h2><p>The designer assigns trips to sample markets with synthetic weights. People flows show the allocated trips in each direction. Journeys with transfers count once, grouped by ferry, then rail, then bus. Existing riders outside the included services do not become drivers. Car dots reflect modeled road occupancy, separate from trip totals.</p><p>The commute race uses independent corridor scenarios and assumed mode shifts. The selected day controls zipper lane eligibility. The annual comparison uses the designer’s former-driver cohort, variable driving costs and incremental capital and operations. It excludes unpriced road proposals.</p></section>
+<section><h2>Rides and connections</h2><p>The passenger view combines local terrain, aerials, building footprints and modeled streetscape details. Weather, aircraft, interiors and the Koʻolau tunnel are visual effects. The express test retains hubs and every third stop, crediting skipped dwell time only. Crowding uses directional hourly loads. The rail display allows three minutes to change trains.</p><p>Station crowds estimate exits from drops in load plus 20% of through riders. Headways and boarding capacity can be tested independently. People at bus bays and gates show movement. Platform totals follow the queue calculation.</p></section>
+<section><h2>Trip assumptions</h2><p>Door to door uses current road speeds, nearest accessible road nodes, the selected network timetable and walking links. Each search covers three hours. Lights divide existing drive time. Bus journeys follow available timetable shapes. Stops without a shape use straight connections. Monthly costs use your trip count, parking and rider card. Each direction follows its own timetable. HOLO transfers share a two-hour window and eligible day and month caps. Open <a href="#fares">Fares &amp; funding</a> to test network prices.</p><p>Trip purposes split the existing community totals by time, day and destination. School weighs morning and afternoon peaks, work weighs commute hours and visitors favor tourism centers. The purpose filters do not use personal location data.</p></section>
+<section><h2>Neighborhood change</h2><p>The growth slider allocates up to 28 blocks, each with 18 homes, two shops, five trees and 16 fewer parking spaces. At full buildout the property index adds 14 points. Pressure reflects redevelopment intensity. Sites are placed around the station without parcel assessment.</p></section>
+<section><h2>Island disruptions</h2><p>Stress tests compare downtown access from sample communities. Closures remove affected road links and recalculate drive times. Other events change travel speeds or demand. Transit alternatives use modeled paths and service spans. A 30-minute recovery follows each event. This tool does not calculate evacuation routes or safety zones.</p></section>
+<section><h2>Disruptions</h2><p>Minute-by-minute queues use a representative bottleneck and demand at the start of the event. The traffic slider scales the typical road demand for this time. A fraction of arrivals may take a detour with spare capacity. Road capacity starts at 5,100 cars per hour. A zipper closure removes its available capacity during the hours set under Roads. Crash, rain and concert cases retain 33%, 58% and 90% respectively. Concert departures add up to 5,800 cars per hour, tapering over 30 minutes.</p><p>A rail failure uses the busiest affected segment at Pearl Highlands. Substitute bus capacity is 360 riders per hour for rail and 90 for the ferry. Stress tests show a local disruption and recovery, without changing the stored design.</p></section>
+</div></details>
+</section>
+<div id="fares-view" class="growth fare-pane" hidden aria-label="Fares and funding"></div>
+<section id="impact-view" aria-label="Environmental and community impact" hidden></section>
+<div id="growth-view" class="growth" hidden aria-label="Population and capacity study"></div>
 <div id="saved-view" hidden><section class="panel rail-library" aria-labelledby="rail-library-heading">
-      <div class="rail-library-intro"><p class="eyebrow">KEEP EXPLORING</p><h2 id="rail-library-heading">Keep a network. Try another.</h2><p>Save road proposals, transit lines, service settings, and network settings in this browser. Older designs remain available.</p></div>
+      <div class="rail-library-intro"><h2 id="rail-library-heading">Saved on this device</h2><p>Export a copy to use it in another browser.</p></div>
       <div class="rail-library-controls">
         <div><label class="rail-input-label" for="scenario-name">Design name</label><div class="rail-inline-field"><input id="scenario-name" type="text" maxlength="70" placeholder="My Oʻahu transit idea" autocomplete="off"><button id="save-design" class="rail-primary-button" type="button">Save design</button></div></div>
         <div><label class="rail-input-label" for="saved-design">Saved design</label><select id="saved-design"><option value="">No saved designs yet</option></select></div>
@@ -216,7 +336,7 @@
       </div>
       <div id="saved-comparison" aria-live="polite"></div>
     </section></div>
-    <footer><span>Oʻahu Flow Lab · Transit designer v3.17.3</span></footer>
+    <footer><span>Oʻahu Flow Lab · Design &amp; compare</span></footer>
   </main>
   <div id="rail-toast" class="toast" role="status" aria-live="polite"></div>
 </body>

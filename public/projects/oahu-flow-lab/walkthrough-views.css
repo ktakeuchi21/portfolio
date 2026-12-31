@@ -1,0 +1,144 @@
+/* Only the inert, same-origin walkthrough frames load this stylesheet. */
+html,body.flow-page{overflow:hidden!important;height:100%;margin:0;padding:0;background:#edf3ef;scroll-behavior:auto}
+body .site-header{display:none!important}
+.sim-page #theater{
+  position:fixed!important;inset:0!important;display:flex;flex-direction:column;z-index:1000;
+  min-height:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0
+}
+.sim-page #workspace #screen{flex:1;min-height:0!important;height:100%!important;border:0;border-radius:0;max-height:none!important}
+#theater :is(#map-actions,#expand,#scrub){display:none!important}
+#theater #after-title{right:15px}
+@media(max-height:330px){
+ #theater #onboard{width:min(330px,92%);padding:7px 12px;bottom:8px}
+ #theater #onboard .stop-strip{display:none}
+ #theater #onboard .coach-info b{font-size:14px}
+}
+
+/* Transit Designer, using the original map, service control and estimates. */
+.rail-page:not([data-designer-view=compare])>:not(.walk-plan){display:none!important}
+.walk-plan{
+  display:grid;height:100%;grid-template-columns:minmax(0,1fr) clamp(290px,28vw,410px);
+  grid-template-rows:minmax(0,1fr);background:white
+}
+.walk-plan-map{min-width:0;display:flex;flex-direction:column;min-height:0}
+.walk-plan-map .rail-map-frame{flex:1;height:auto;min-height:0;border-radius:0}
+.walk-plan-map #rail-map{height:100%!important;min-height:0!important;max-height:none!important;border-radius:0}
+.walk-plan-map .leaflet-control-zoom{display:none}
+.walk-plan-side{display:flex;justify-content:center;flex-direction:column;padding:clamp(12px,2vw,40px);gap:clamp(10px,3vh,30px);background:#f2f7f3}
+.walk-plan-side>div:first-child span,.walk-results>h2{color:#23624f;font-weight:650}
+.walk-plan-side h2,.walk-results>h2{font-size:clamp(21px,2vw,32px);letter-spacing:-.04em;line-height:1.2;margin:5px 0}
+.walk-plan-side .rail-field{background:white;margin:0;padding:16px;border-radius:10px;border:1px solid #d7e2d9}
+.walk-plan-side .rail-field label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}
+.walk-plan-side .rail-field input{width:100%}
+.walk-plan-side .rail-field output{white-space:nowrap;color:#095a40;font-weight:700}
+.walk-plan-side #design-glance{display:grid;grid-template-columns:1fr;gap:0;margin:0;background:none;border:none;padding:0}
+.walk-plan-side #design-glance>div{padding:clamp(6px,1.8vh,18px) 0;display:grid;gap:3px;background:none;border:0;border-radius:0;border-top:1px solid #d1e2d9}
+.walk-plan-side #design-glance span{font-size:14px;line-height:1.25}
+.walk-plan-side #design-glance strong{font-size:clamp(22px,4.5vh,36px);color:#173e32;line-height:1.1;letter-spacing:-.04em}
+.walk-results{display:none}
+[data-walk-view=results] .walk-plan{display:block;background:#eef4f0}
+[data-walk-view=results] .walk-plan>:not(.walk-results){display:none}
+[data-walk-view=results] .walk-results{display:flex;height:100%;justify-content:center;flex-direction:column;gap:3vh;width:min(92%,1350px);margin:auto}
+.walk-results #rail-results{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.4vw,22px);margin:0}
+.walk-results .rail-stat{background:white;padding:clamp(14px,3.5vh,40px);min-height:0;border:1px solid #d6e1d9;border-radius:14px}
+.walk-results .rail-stat-label{font-size:clamp(14px,1.3vw,20px);line-height:1.2}
+.walk-results .rail-stat-value{font-size:clamp(25px,3.6vw,58px);margin:1.8vh 0;letter-spacing:-.05em}
+.walk-results .rail-stat p{line-height:1.4;font-size:clamp(12px,1.1vw,16px);margin:0}
+@media(max-height:550px){
+ .walk-plan-side #design-glance small,.walk-results .rail-stat p,.walk-plan-side .rail-field-note{display:none}
+ .walk-plan-side .rail-field{padding:10px}
+ .walk-plan-side h2,.walk-results>h2{font-size:19px;margin:0}
+ .walk-plan-side #design-glance span{font-size:12px}
+}
+@media(max-width:760px),(max-height:405px){
+ .walk-plan{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto}
+ .walk-plan-side{padding:12px;gap:9px}
+ .walk-plan-side>div:first-child{display:flex;align-items:baseline;gap:10px}
+ .walk-plan-side>div:first-child span,.walk-plan-side .rail-field label{font-size:13px}
+ .walk-plan-side h2,.walk-results>h2{margin:0;font-size:17px}
+ .walk-plan-side .rail-field{padding:7px 11px 1px}
+ .walk-plan-side .rail-field input{margin:0;height:22px}
+ .walk-plan-side #design-glance{grid-template-columns:repeat(3,1fr);gap:6px}
+ .walk-plan-side #design-glance>div{padding:0;display:flex;flex-direction:column;justify-content:space-between;border:none}
+ .walk-plan-side #design-glance span{font-size:11px}
+ .walk-plan-side #design-glance strong{font-size:19px}
+ .walk-plan-side #design-glance small,.walk-results .rail-stat p,.walk-plan-side .rail-field-note{display:none}
+ .walk-results #rail-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .walk-results .rail-stat{padding:clamp(8px,2.3vh,16px);border-radius:10px}
+ .walk-results .rail-stat-label{font-size:12px}
+ .walk-results .rail-stat-value{font-size:clamp(18px,6vw,30px);margin:6px 0 0}
+ .walk-plan-map .rail-map-chip{font-size:11px}
+}
+@media(max-height:330px){
+ .walk-plan-side{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px 12px}
+ .walk-plan-side>div:first-child{display:none}
+ .walk-results #rail-results{grid-template-columns:repeat(3,1fr)}
+ .walk-results .rail-stat-value{font-size:19px}
+ .walk-results .rail-stat-label{font-size:11px}
+}
+
+/* Station Atlas */
+.station-page .station-3d-viewer{
+  position:fixed!important;inset:0;z-index:1500;height:100%;width:100%;display:flex;
+  flex-direction:column;background:white;min-height:0;max-height:none;margin:0;border:0;border-radius:0
+}
+.station-page .station3d-viewport{flex:1;height:auto!important;max-height:none;min-height:0!important}
+.station-page :is(.station3d-look-positions,.station3d-tools,.station3d-modes,.station3d-camera-buttons),
+.station-page .station3d-caption>:not(.station3d-context-attribution){display:none!important}
+.station-page .station3d-caption{display:block;padding:4px 10px;background:#f2f6f2}
+.station-page .station3d-caption .station3d-context-attribution{font-size:10px;line-height:1.4;color:#465d58;margin:0}
+.station-page .station3d-toolbar{padding:10px 18px}
+.walk-still{position:fixed;inset:0;width:100%;height:100%;z-index:1600;object-fit:cover;background:#edf3ef;display:none}
+[data-walk-view=atlas] .walk-still.atlas,[data-walk-view=platform] .walk-still.platform{display:block}
+@media(max-width:640px),(max-height:430px){.station-page .station3d-toolbar{display:none}}
+
+/* Original case study excerpt and benefit–cost calculator. */
+.case-page #story,.case-page .return-workspace{display:none}
+[data-walk-view=story] .case-page #story,[data-walk-view=return] .case-page .return-workspace{
+  display:grid;grid-template-columns:1fr 1fr;position:fixed;inset:0;z-index:100;
+  margin:0;width:100%;max-width:none;height:100%;align-content:center;align-items:center;
+  padding:4vw 6vw;gap:3vh 5vw;background:#f4f7f3;border-radius:0;border:0
+}
+.case-page #story .section-label{position:static;align-self:end;grid-column:1;margin:0}
+.case-page #story .story-copy{grid-column:1;align-self:start}
+.case-page #story .story-copy>:not(.lead,blockquote){display:none}
+.case-page #story h2{font-size:clamp(28px,3.65vw,64px);margin:10px 0 0;line-height:1.09}
+.case-page #story .lead{font-size:clamp(15px,1.55vw,25px);line-height:1.5;margin:0}
+.case-page #story blockquote{margin:3vh 0 0;font-size:clamp(19px,2vw,34px);line-height:1.25}
+.case-page #story img{width:100%;height:min(85vh,42vw);object-fit:contain;background:#e8eeea;grid-area:1 / 2 / 3 / 3;border-radius:16px}
+.case-page .return-workspace .return-controls>:not(h3,[for=return-cost],#return-cost,#return-cost+.range-labels),
+.case-page .return-workspace .return-results>:not(.return-bars,.return-headline,.return-totals){display:none}
+.case-page .return-controls{position:static;background:white;padding:3vw;border-radius:16px;min-width:0}
+.case-page .return-controls h3{font-size:clamp(20px,2.5vw,44px);line-height:1.2;margin:0 0 4vh}
+.case-page .return-results{min-width:0}
+.case-page .return-headline strong{font-size:clamp(48px,7.5vw,120px)}
+@media(max-width:700px){
+ [data-walk-view=story] .case-page #story,[data-walk-view=return] .case-page .return-workspace{grid-template-columns:100%;gap:15px;padding:5vw}
+ .case-page #story .section-label span,.case-page #story blockquote,.case-page .return-workspace .return-totals{display:none}
+ .case-page #story img{grid-area:3/1/4/2;height:44vh;object-fit:contain;background:#e8eeea}
+ .case-page #story h2{font-size:28px;margin:0}
+ .case-page .return-controls{padding:14px}
+ .case-page .return-controls h3{display:none}
+ .case-page .return-controls label{margin:0 0 4px}
+ .case-page .return-results{padding:14px}
+ .case-page .return-headline p{font-size:14px;margin:5px 0;line-height:1.35}
+ .case-page .return-bars{margin:12px 0}
+}
+@media(max-height:435px){
+ .case-page #story blockquote,.case-page #story .section-label span,.case-page .return-totals,.case-page .return-controls h3{display:none}
+ .case-page #story h2{font-size:22px;margin:0}
+ .case-page #story .lead,.case-page .return-headline p{font-size:13px;line-height:1.35}
+ .case-page .return-results{padding:9px}
+ .case-page .return-headline strong{font-size:32px}
+ .case-page .return-bars{margin:6px 0}
+ .case-page #story img{height:72vh}
+}
+@media(max-height:435px) and (max-width:700px){
+ .case-page #story img{height:36vh}
+}
+@media(max-height:340px){
+ .walk-plan-map .rail-map-chip,.walk-plan-map .leaflet-control-scale{display:none}
+ [data-walk-view=story] .case-page #story,[data-walk-view=return] .case-page .return-workspace{grid-template-columns:1fr 1fr;gap:10px;padding:10px 18px}
+ .case-page #story img{height:80vh;grid-area:1 / 2 / 3 / 3}
+ .case-page .return-workspace .return-results .return-bars{display:none}
+}

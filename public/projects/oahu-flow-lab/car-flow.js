@@ -79,7 +79,9 @@ export function createCarFlowModel(roadModel) {
         // renderer fades endpoint recycling. Keep its hash separate from phase.
         allocationOffset: phaseOffset(`allocation:${road.id}:${part}:${direction}`),
         roadIndex, line, cumulativeKm, lengthKm, direction,
-        towardHonolulu: orientation(line, road.center, direction),
+        towardHonolulu: road.laneLink
+          ? Number((road.laneLink.sign ?? road.laneLink.forward * direction) > 0)
+          : orientation(line, road.center, direction),
         peakDirectionalFlow: assumption.peakDirectionalFlow,
         jamDensityCarsPerKm: assumption.lanesPerDirection * 120,
         urban: clamp(finite(road.urban, 0), 0, 1),
@@ -112,7 +114,8 @@ export function evaluateCarFlow(model, roadSnapshot, input = {}) {
   const streams = [];
   let carsOnRoad = 0;
   for (const source of model?.streams ?? []) {
-    const road = roadSnapshot?.segments?.[source.roadIndex];
+    const segment = roadSnapshot?.segments?.[source.roadIndex];
+    const road = segment?.directions?.[source.direction] ?? segment;
     if (!road || road.speed == null || !Number.isFinite(road.speed) || road.speed < 0 || road.level === 'unknown') continue;
     const speedKph = road.speed * MPH_TO_KPH;
     const requested = source.peakDirectionalFlow * timeFactor(source, hour, weekend) * (0.5 + 0.5 * source.urban) * demand;

@@ -15,8 +15,8 @@ async function walk(directory) {
 
 const courseFolder = 'applied-ai-course/';
 const simulatorFolder = 'projects/oahu-flow-lab/';
-const simulatorViews = new Set(['simulation', 'transit', 'roads', 'results', 'saved']);
-const simulatorPages = new Set(['index.html', 'transit.html', 'stations.html', 'case-study.html', 'explorer.html', 'rail.html'].map(name => simulatorFolder + name));
+const simulatorViews = new Set(['simulation', 'transit', 'roads', 'results', 'impact', 'saved', 'fares', 'growth', 'compare']);
+const simulatorPages = new Set(['index.html', 'transit.html', 'stations.html', 'town-hall.html', 'case-study.html', 'explorer.html', 'rail.html'].map(name => simulatorFolder + name));
 const pharma = 'projects/pharma-lab/';
 simulatorPages.add(pharma + 'index.html');
 const files = await walk(root);
@@ -81,7 +81,10 @@ async function checkLink(raw, source, sourceUrl) {
   if (url.hash && target.endsWith('.html')) {
     const html = await readFile(target, 'utf8');
     const id = decodeURIComponent(url.hash.slice(1));
-    const designerView = target === path.join(root, simulatorFolder, 'transit.html') && simulatorViews.has(id) && html.includes(`data-view-link="${id}"`);
+    const designerView = target === path.join(root, simulatorFolder, 'transit.html') && (
+      (simulatorViews.has(id) && html.includes(`data-view-link="${id}"`)) ||
+      [...html.matchAll(/<a [^>]*data-scene="[^"]+"[^>]*href="#([a-z-]+)"/g)].some(match => match[1] === id)
+    );
     assert(designerView || html.includes(`id="${id}"`), `${source}: missing fragment ${value}`);
   }
   checked++;
@@ -149,7 +152,7 @@ for (const file of pages) {
     }
   }
   const meta = (key) => html.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]+)"`))?.[1];
-  const flowPage = relative.startsWith(simulatorFolder) && !relative.endsWith('/rail.html');
+  const flowPage = relative.startsWith(simulatorFolder) && !/\/(explorer|rail)\.html$/.test(relative);
   const clarityId = process.env.PUBLIC_CLARITY_PROJECT_ID?.trim();
   const clarityEnabled = (!simulatorPages.has(relative) || flowPage) && !relative.startsWith(courseFolder) && clarityId && /^[a-z0-9]{5,32}$/i.test(clarityId) &&
     ['https://kaitakeuchi.com', 'https://www.kaitakeuchi.com'].includes(new URL(origin).origin) &&
@@ -167,7 +170,12 @@ for (const file of pages) {
     if (consent) {
       assert.equal((html.match(/<script type="module" src="[^"]*\/Analytics\.[^"]+\.js">/g) || []).length, 1, `${relative}: analytics bootstrap`);
       assert(html.includes(`href="${base}/privacy/"`), `${relative}: privacy settings link`);
-      if (relative.endsWith('/transit.html')) assert(html.includes('id="saved-view" data-clarity-mask="true"'), 'Mask saved designs');
+      if (relative.endsWith('/town-hall.html')) for (const id of ['town-chat','town-notes']) assert(html.includes(`id="${id}" data-clarity-mask="true"`), 'Mask town hall messages and notes');
+      if (relative.endsWith('/transit.html')) {
+        for (const id of ['saved-view', 'plan', 'after-title', 'insights', 'labels']) {
+          assert(html.includes(`id="${id}" data-clarity-mask="true"`), `Mask ${id} in Design & compare`);
+        }
+      }
     }
     if (relative === `${simulatorFolder}index.html`) {
       assert(html.includes('Current traffic &amp; transit') && html.includes('id="map-container"'), 'Project URL must open the simulator');

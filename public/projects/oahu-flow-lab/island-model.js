@@ -1,3 +1,4 @@
+import {laneLink,laneRules,laneSnapshot} from './special-lanes.js?v=5.7.0';
 /**
  * Islandwide road-color illustration on actual City & County of Honolulu lines.
  *
@@ -16,7 +17,8 @@ export const ROAD_LEVELS = Object.freeze({
 });
 
 export const ISLAND_METHODOLOGY = Object.freeze([
-  "The map draws the supplied City & County of Honolulu road centerlines. Unknown classes, non-routing segments and roads without verified public access are gray, with no congestion estimate. The opened Paʻakea connection is included using HDOT’s public-access update.",
+  "The map draws the supplied City & County of Honolulu road centerlines. Unknown classes, non-routing segments and roads without verified public access are gray, with no congestion estimate. HDOT’s public road descriptions cover the Paʻakea connection and the H-201 HOV mainline.",
+  "HDOT’s weekday schedule controls 13 HOV, zipper, shoulder and contraflow operations. Route names and geographic limits approximate their mapped extents. Eligibility and capacity are estimates. Special events and holiday exceptions are excluded.",
   "Speed ratios use road-class sensitivity, geographic demand zones and weekday morning/evening or weekend midday profiles. The same settings produce the same result. Calendar dates select weekday/weekend profiles; holidays, events and weather are excluded.",
   "Reference speeds by road class are freeway 55, highway 45, major arterial 35, minor arterial/collector/ramp 30 and local 25 mph. These are calculation inputs, separate from posted speed limits.",
   "Green dots indicate flowing traffic, amber dots slowing traffic, and red dots congestion; deeper red indicates the slowest conditions. Roads without an estimate have no traffic dots. Segment speed equals reference speed × ratio.",
@@ -142,7 +144,11 @@ export function createRoadModel(features = []) {
     // nulls remain unknown; only an absent field receives the compact default.
     const owner = String(Object.hasOwn(p, 'owner') ? p.owner : 'PUBLIC').toUpperCase();
     const confirmedAccess = owner === 'VARIOUS' && String(p.id ?? p.segmentid) === '6964' && p.public_access === 'confirmed' && p.access_since === '2025-10-01' && p.access_source === 'https://hidot.hawaii.gov/blog/2025/10/01/paakea-road-opens-october-1/';
-    const publicOwner = ['PUBLIC', 'CITY', 'STATE'].includes(owner) || confirmedAccess;
+    // HDOT specifically identifies the public H-201 HOV mainline. The
+    // municipal export codes this whole freeway as mixed ownership.
+    const mainline=laneLink(p.name ?? p.propername ?? p.fullname,geometry.center,lines);
+    const moanalua=owner==='VARIOUS'&&mainline?.key==='moanalua'&&['motorway','trunk'].includes(roadClass);
+    const publicOwner = moanalua || ['PUBLIC', 'CITY', 'STATE'].includes(owner) || confirmedAccess;
     const routable = String(Object.hasOwn(p, 'routing') ? p.routing : 'yes').toLowerCase() === 'yes';
     const current = String(Object.hasOwn(p, 'status') ? p.status : 'Current').toLowerCase() === 'current';
     const modeled = Boolean(CLASS_SPEED[roadClass] && publicOwner && routable && current && geometry.km > 0);
@@ -175,6 +181,7 @@ export function createRoadModel(features = []) {
       referenceSpeed: modeled ? CLASS_SPEED[roadClass] : null,
       referenceSpeedSource: modeled ? 'Assumed road-class reference; not a posted or measured speed' : null,
       routingReferenceSpeed: finite(p.speed_limit_for_routing, null),
+      laneLink:modeled && ['motorway','trunk','primary','secondary'].includes(roadClass) ? mainline : null,
       ...direction,
       sensitivity,
       urban,
@@ -209,13 +216,15 @@ export function dayTypeForDate(date) {
 }
 
 function normalize(input) {
-  return {
+  const cfg = {
     hour: clamp(finite(input.hour, 7.5), 0, 23.999),
     demand: clamp(finite(input.demand, 100), 0, 250) / 100,
     dayType: input.dayType === 'weekend' || input.dayType === 'saturday' || input.dayType === 'sunday' ? 'weekend' : input.dayType === 'weekday' ? 'weekday' : dayTypeForDate(input.date),
     corridor: input.corridor ?? 'all',
     scenarioFactor: clamp(finite(input.scenarioFactor, 1), 0.1, 4),
   };
+  cfg.lanes=laneSnapshot(laneRules(input.lanePlan),cfg.hour,cfg.dayType,input.occupancy);
+  return cfg;
 }
 
 function clockProfile(cfg) {
@@ -225,17 +234,29 @@ function clockProfile(cfg) {
 }
 
 function evaluatePrepared(road, cfg, clock, demandFactor = 1) {
+  const link=road.laneLink;
+  if(!link)return directionStatus(road,cfg,clock,demandFactor,road.inboundWeight,1);
+  const factors=cfg.lanes.factors[link.key];
+  const status=sign=>directionStatus(road,cfg,clock,demandFactor,sign>0?1:0,factors[sign>0?0:1]);
+  const one=road.feature.properties.oneway;
+  if(link.sign)return status(link.sign);
+  if(one==='yes'||one==='-1')return status(link.forward*(one==='yes'?1:-1));
+  // Split two-way centerlines before assigning speed to car dots and routing.
+  // Retain the slower direction for road-wide coloring and length summaries.
+  const a=status(link.forward),b=status(-link.forward);
+  return {...(a.speed<=b.speed?a:b),directions:{1:a,'-1':b}};
+}
+function directionStatus(road,cfg,clock,demandFactor,inbound,capacity) {
   if (!road.modeled) return { id: road.id, ratio: null, speed: null, referenceSpeed: null, level: 'unknown', label: ROAD_LEVELS.unknown.label, direction: road.direction, directionBasis: road.directionBasis, scenarioApplied: false, effectWeight: 0, reason: road.unmodeledReason };
-  const inbound = road.inboundWeight;
   const amFactor = inbound === null ? 1 : 0.58 + 0.42 * inbound;
   const pmFactor = inbound === null ? 1 : 0.58 + 0.42 * (1 - inbound);
-  const pressure = road.sensitivity * (clock.base + clock.am * amFactor + clock.pm * pmFactor + clock.leisure * road.leisure) * cfg.demand * demandFactor;
+  const pressure = road.sensitivity * (clock.base + clock.am * amFactor + clock.pm * pmFactor + clock.leisure * road.leisure) * cfg.demand * demandFactor / capacity;
   const delayRatio = 0.8 * pressure ** 4 + 1.1 * Math.max(0, pressure - 1);
   const effectWeight = corridorEffectWeight(road, cfg.corridor);
   const adjustedDelay = delayRatio * (1 + (cfg.scenarioFactor - 1) * effectWeight);
   const ratio = clamp(1 / (1 + adjustedDelay), 0.05, 1);
   const level = ratio >= 0.8 ? 'free' : ratio >= 0.55 ? 'slow' : ratio >= 0.3 ? 'heavy' : 'severe';
-  return { id: road.id, ratio, speed: road.referenceSpeed * ratio, referenceSpeed: road.referenceSpeed, level, label: ROAD_LEVELS[level].label, direction: road.direction, directionBasis: road.directionBasis, scenarioApplied: effectWeight > 0 && cfg.scenarioFactor !== 1, effectWeight };
+  return { id: road.id, capacityFactor:capacity, ratio, speed: road.referenceSpeed * ratio, referenceSpeed: road.referenceSpeed, level, label: ROAD_LEVELS[level].label, direction: road.direction, directionBasis: road.directionBasis, scenarioApplied: effectWeight > 0 && cfg.scenarioFactor !== 1, effectWeight };
 }
 
 /** One road at one independent clock-time snapshot; speed is illustrative mph. */

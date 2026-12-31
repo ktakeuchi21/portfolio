@@ -13,10 +13,10 @@ order: 1
 draft: false
 image:
   src: /images/oahu-flow-lab.jpg
-  alt: "Oʻahu Flow Lab’s transit map, with proposed rail and ferry routes, bus icons, and colored car dots across the island."
+  alt: "Oʻahu Flow Lab comparing current traffic with a proposed network on the same map of Oʻahu."
   width: 1265
   height: 712
-  caption: "The transit designer combines car traffic, buses, trains, and ferries in one map."
+  caption: "Drag the divider in Design & compare to see both networks at the same time of day."
 tags: [JavaScript, Leaflet, Three.js, Transit modeling]
 ---
 
@@ -29,7 +29,7 @@ I grew up in Kapolei. Getting almost anywhere meant needing a car. Even with one
 
 I’ve been priced out of living in Hawaiʻi. But cost is only part of it. I also don’t want to live somewhere I could spend three hours a day in traffic. That is time I’d rather spend with people, doing things, or being home.
 
-I’ve also lived in Japan for a long time. Using its transit systems changed my expectations for how easy it could be to get around without a car. I wanted to explore what a more connected system could look like on Oʻahu.
+When I lived in Japan, public transit was reliable enough that I didn’t need a car. I wanted to simulate what that could look like back home.
 
 There are good reasons people oppose development in Hawaiʻi, and I respect that. This project gives me room to ask what might improve transportation while keeping those concerns visible. It won’t solve housing affordability or the cost of living. I wanted to make the transportation question easier to explore.
 
@@ -41,7 +41,7 @@ The proposed network includes a Mākaha–Hawaiʻi Kai East–West rail service,
 
 Beyond the Haleʻiwa rail connection, I focused on more frequent direct buses for the northern and northeastern coastal communities. That was a deliberate limit on the design, given the strong opposition to further development there.
 
-Buses remain important throughout the island. A useful journey might be home to bus, bus to rail, and a short walk at the other end. The designer compares keeping existing buses with adapting selected routes and adding neighborhood connections. It also keeps direct bus journeys available for people who would be poorly served by a transfer.
+Buses remain important throughout the island. A useful journey might be home to bus, bus to rail, and a short walk at the other end. The designer compares keeping existing buses with adapting selected routes and adding neighborhood connections. I’d keep direct buses where a transfer makes the trip harder. The full proposal still leaves some existing riders without a usable trip.
 
 ## How it works
 
@@ -70,16 +70,20 @@ The map shows moving cars as colored dots, with small bus and train icons. A sha
 
 **Keep the movement visible.** Smaller station markers, thinner rail lines, and compact vehicle icons leave more room to see traffic. These changes came from using the map and noticing what obscured the comparison.
 
-## What would make the investment worthwhile?
+## What the comparison showed
 
-I want to understand whether the time people get back could justify the cost of building and running this network. The accounting needs to include construction, replacement equipment, maintenance, and everyday service. Savings need to include the full journey, including any extra walking and transfers.
+I’d start with a bus pilot. Of the eight proposals I tested, it has the lowest upfront cost. I’d check which drivers switch and which bus riders lose a connection before committing to the next step.
 
-Some possible benefits go beyond the transport budget: less household spending on driving, better access to jobs, and more time with family. Those benefits need evidence and should not be counted twice. Fare revenue pays for part of the service, but it is also money paid by riders; it is not an extra societal gain by itself.
+The full proposal removes an estimated 8,109 car trips per weekday in a sample of 60,000 trips. Its $34.72 billion upfront cost covers the whole network. I’d need islandwide demand estimates to judge whether the benefits justify that cost.
+
+I separated what households save, what government pays, and what changes for the island as a whole. Fares help fund service. Counting that money again as a public benefit would double count what riders pay.
 
 There are substantial reasons a proposed route might fail. Land could be unavailable. Mountain crossings and harbor access could be too difficult or costly. Environmental and cultural impacts could rule out an alignment. Demand might be too low, transfers inconvenient, or operating costs higher than expected. Community support and reliable service would matter as much as the route on the map.
 
 ## Current state and next step
 
-Oʻahu Flow Lab is available to explore, with an island simulation, a transit designer, and a station atlas.
+[Oʻahu today](../) shows how travel changes through the day. In [Design & compare](../transit.html#compare), you can edit routes and compare your design with current service.
+
+Explore the proposed stops in [Station atlas](../stations.html). In [Town hall](../town-hall.html), test a proposal against the needs of 16 fictional residents. The [Case study](../case-study.html) explains my priorities, trade-offs, and cost estimates.
 
 The next step is to test the network against better local demand and cost evidence, then compare optimistic and conservative assumptions. I want to see which connections still help when the assumptions become less favorable, and which should be changed or dropped.

@@ -82,10 +82,14 @@ const stations = new Set([
   'whitmore', 'wahiawa', 'mililani', 'waipio', 'kalihivalley', 'upperkalihi', 'kaneohe', 'kailua',
   'hickam-terminal',
 ]);
+const tripSettings: Record<string, RegExp> = {
+  date: /^20\d\d-\d\d-\d\d$/, weight: /^(1|5|20|50)$/, rate: /^(1|10|60|100|150)$/,
+  corridor: /^(all|west|ewa|central|windward|coast)$/,
+};
 const simulationSettings: Record<string, RegExp> = {
+  ...tripSettings,
   mode: /^simulations$/, design: /^(current|coordinated|retained|draft|saved-[0-9]|saved-[12][0-9])$/,
-  date: /^20\d\d-\d\d-\d\d$/, source: /^explorer$/, weight: /^(5|20|50)$/,
-  corridor: /^(west|ewa|central|windward|coast)$/, lens: /^(cabin|left|right|front|follow|window)$/,
+  source: /^explorer$/, lens: /^(cabin|left|right|front|follow|window)$/,
 };
 const atlasSettings: Record<string, RegExp> = {
   view: /^(aerial|render|3d|interactive)$/, angle: /^(overhead|passenger)$/,
@@ -100,10 +104,13 @@ function safeFlowSetting(page: string, key: string, value: string): boolean {
     if (key === 'design') return /^(full|retained|buses|ewa|hickam|east|north|windward)$/.test(value);
     return key === 'compare' && value === 'all';
   }
-  if (page !== 'explorer.html' && page !== 'stations.html') return false;
-  if (key === 'station') return stations.has(value);
-  if (page === 'explorer.html' && key === 'time') return /^\d{1,5}$/.test(value) && +value < 86400;
-  const settings = page === 'explorer.html' ? simulationSettings : atlasSettings;
+  const today = page === '' || page === 'index.html';
+  // The old explorer only appears as a referrer after following a bookmark.
+  const designer = page === 'transit.html' || page === 'explorer.html';
+  if (!today && !designer && page !== 'stations.html') return false;
+  if (!today && key === 'station') return stations.has(value);
+  if ((today || designer) && key === 'time') return /^\d{1,5}$/.test(value) && +value < 86400;
+  const settings = today ? tripSettings : designer ? simulationSettings : atlasSettings;
   return Object.hasOwn(settings, key) && settings[key].test(value);
 }
 
@@ -133,8 +140,7 @@ export function isRecordingPage(): boolean {
     const page = path.slice(flowLab.length);
     // Legacy bookmarks redirect. A walkthrough embeds multiple app pages in the same visit.
     if (window.self !== window.top) return false;
-    if (page === 'explorer.html') return new URL(location.href).searchParams.get('mode') === 'simulations';
-    return ['', 'index.html', 'transit.html', 'stations.html', 'case-study.html', 'story/'].includes(page);
+    return ['', 'index.html', 'transit.html', 'stations.html', 'case-study.html', 'town-hall.html', 'story/'].includes(page);
   }
   if (['/privacy/', '/404.html', '/projects/pathway', '/projects/argenx-case-study', '/design/', '/applied-ai-course/']
     .some(excluded => path === excluded || path.startsWith(excluded.endsWith('/') ? excluded : `${excluded}/`))) return false;

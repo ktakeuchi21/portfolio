@@ -1,16 +1,25 @@
 /** View navigation changes presentation only; scenario state and the clock stay mounted. */
 const VIEWS = {
-  simulation: ['Watch the island move', 'Play the day, change the time, or compare your design with the baseline.'],
-  transit: ['Shape the transit network', 'Choose a line, then edit its stops or service. Shared travel and cost settings are below.'],
-  roads: ['Explore road connections', 'Include a proposal and adjust its settings. See the full-day effects in Results.'],
-  results: ['Understand the tradeoffs', 'Compare transit savings, road diversions, and service needs.'],
-  saved: ['Keep and compare your ideas', 'Save this design, revisit an earlier version, or export a copy.'],
+  compare: ['Compare traffic', ''],
+  simulation: ['Proposed network', 'Select a time to start playback. Compare traffic with current service below the map.'],
+  transit: ['Routes and service', 'Check a line to include it. Select its name to edit.'],
+  roads: ['Lanes and roads', 'Change a weekday lane or test a road connection.'],
+  results: ['Results', 'Compare trips and costs.'],
+  impact: ['Environmental & community impact', 'Compare routes before changing your design.'],
+  fares: ['Fares & funding', 'Compare each policy with HOLO.'],
+  growth: ['Population growth', 'Change the year or population to see which routes fill up first.'],
+  saved: ['Saved designs', 'Save, reopen or compare a design.'],
 };
 const RESULT_ANCHORS = new Set(['rail-results-heading', 'road-results', 'service-results', 'rail-method', 'rail-service-results', 'rail-service-platform-details']);
-export function createDesignerWorkspace({onResize = () => {}, onViewChange = () => {}} = {}) {
+export function createDesignerWorkspace({onResize = () => {}, onViewChange = () => {}, resultsDescription, onScene = () => {}} = {}) {
   const $ = id => document.getElementById(id), body = document.body;
   let view = 'simulation';
   const navLinks = [...document.querySelectorAll('.designer-nav [data-view-link]')];
+  // These views live in Compare. The Growth tab has its own #growth route.
+  const scenes = new Map([...document.querySelectorAll('#views [data-scene]')]
+    .filter(link=>!['future-demand','fare-policies'].includes(link.dataset.scene))
+    .map(link=>[link.hash.slice(1),link.dataset.scene]));
+  let scene;
   const controlScroll = new Map();
   const scrollPosition = () => ({left: window.scrollX, top: window.scrollY});
   // Restore only after the new layout exists. The browser clamps shorter views;
@@ -18,7 +27,7 @@ export function createDesignerWorkspace({onResize = () => {}, onViewChange = () 
   const restoreScroll = position => window.scrollTo({...position, behavior: 'instant'});
   function resize(action) { onResize(); if (action) requestAnimationFrame(action); }
   function selectView(next, {history = 'push', scroll = false, focus = false, preserveScroll = true, pane = next === view ? body.dataset.designerPane : 'controls'} = {}) {
-    if (!VIEWS[next]) return;
+    if (!Object.hasOwn(VIEWS, next)) return;
     const position = preserveScroll && !scroll ? scrollPosition() : null;
     const changed = next !== view;
     const controls = $('rail-controls');
@@ -31,20 +40,36 @@ export function createDesignerWorkspace({onResize = () => {}, onViewChange = () 
     $('rail-controls').hidden = !editing;
     $('transit-controls').hidden = next !== 'transit';
     $('road-controls').hidden = next !== 'roads';
+    $('comparison-view').hidden = next !== 'compare';
+    $('designer-context').hidden = next === 'compare';
+    const nextAction = $('design-next');
+    const compare = next === 'compare' || next === 'simulation';
+    nextAction.href = compare ? '#transit' : '#compare';
+    nextAction.dataset.viewLink = compare ? 'transit' : 'compare';
+    nextAction.firstChild.textContent = compare ? 'Edit routes ' : 'Compare traffic ';
     $('results-view').hidden = next !== 'results';
+    $('impact-view').hidden = next !== 'impact';
+    $('fares-view').hidden = next !== 'fares';
+    $('growth-view').hidden = next !== 'growth';
     $('saved-view').hidden = next !== 'saved';
     $('back-to-simulation').hidden = next === 'simulation';
     $('workspace-heading').textContent = VIEWS[next][0];
-    $('workspace-description').textContent = VIEWS[next][1];
+    $('workspace-description').textContent = next === 'results' && resultsDescription ? resultsDescription() : VIEWS[next][1];
     navLinks.forEach(link => link.dataset.viewLink === next ? link.setAttribute('aria-current', 'page') : link.removeAttribute('aria-current'));
     updatePaneButtons();
     if (history && location.hash !== `#${next}`) window.history[history === 'replace' ? 'replaceState' : 'pushState'](null, '', `#${next}`);
     if (changed) onViewChange(next);
+    const selectedScene = next==='compare' ? scenes.get(location.hash.slice(1)) || 'compare' : null;
+    if (scene !== selectedScene) {
+      scene = selectedScene;
+      onScene(scene);
+    }
     resize();
     if (changed && editing) controls.scrollTop = controlScroll.get(next) || 0;
-    if (scroll) $('designer-context').scrollIntoView({block: 'start'});
+    const destination = ['simulation','compare'].includes(next) ? navLinks.find(link => link.dataset.viewLink === next) : $('designer-context');
+    if (scroll) (['simulation','compare'].includes(next) ? destination.closest('.designer-nav') : destination).scrollIntoView({block: 'start'});
     else if (position) restoreScroll(position);
-    if (focus) $('designer-context').focus({preventScroll: true});
+    if (focus) destination.focus({preventScroll: true});
   }
   function updatePaneButtons() {
     document.querySelectorAll('button[data-designer-pane]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.designerPane === body.dataset.designerPane)));
@@ -56,7 +81,8 @@ export function createDesignerWorkspace({onResize = () => {}, onViewChange = () 
   }
   function followHash({scroll = false, focus = false, preserveScroll = true} = {}) {
     const target = location.hash.slice(1);
-    if (VIEWS[target]) { selectView(target, {history: false, scroll, focus, preserveScroll}); return; }
+    if (scenes.has(target)) { selectView('compare',{history:false, scroll, focus, preserveScroll}); return; }
+    if (Object.hasOwn(VIEWS,target)) { selectView(target, {history: false, scroll, focus, preserveScroll}); return; }
     if (RESULT_ANCHORS.has(target)) {
       selectView('results', {history: false, preserveScroll});
       if (target === 'rail-method') $('model-notes-details').open = true;
@@ -75,10 +101,10 @@ export function createDesignerWorkspace({onResize = () => {}, onViewChange = () 
     const link = event.target.closest('a[href^="#"]');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const target = link.getAttribute('href').slice(1);
-    if (!VIEWS[target] && !RESULT_ANCHORS.has(target) && !['rail-controls','rail-library-heading','design-map'].includes(target)) return;
+    if (!Object.hasOwn(VIEWS,target) && !scenes.has(target) && !RESULT_ANCHORS.has(target) && !['rail-controls','rail-library-heading','design-map'].includes(target)) return;
     event.preventDefault();
     if (location.hash !== `#${target}`) window.history.pushState(null, '', `#${target}`);
-    const workspaceTab = navLinks.includes(link);
+    const workspaceTab = navLinks.includes(link) || link.id==='design-next' || link.closest('.view-picker');
     followHash({scroll: !workspaceTab, focus: !workspaceTab});
   }
   document.addEventListener('click', onClick);

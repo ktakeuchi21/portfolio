@@ -58,6 +58,7 @@
 .sim-side .chapters button[aria-pressed=true]{color:#1b5445;font-weight:700;background:#e2efdf;border-radius:5px}
 .ticket-line{font-size:11px;gap:7px}
 .ticket-line strong{margin-left:auto;white-space:nowrap}
+#insights .live-values{display:contents}
 #insights .summary{font-size:13px;line-height:1.5;color:#264f46;font-weight:550}
 #insights .ticket-line i{width:10px;height:10px;border-radius:50%;flex:none}
 #insights .burn{color:#97422d}
@@ -67,7 +68,7 @@
 #workspace:is([data-view=ride],[data-view=ferry]) .sim-tools{gap:10px}
 #workspace[data-view=board] .screen{height:clamp(575px,calc(100svh - 340px),1030px)}
 .sim-page .sim-side select:disabled{opacity:.65}
-@media(min-width:781px){#workspace:is([data-view=ride],[data-view=commute],[data-view=ferry],[data-view=platform]) .theater{position:sticky;top:8px}}
+@media(min-width:781px) and (min-height:600px){#workspace:is([data-view=ride],[data-view=commute],[data-view=ferry],[data-view=platform]) .theater:not(.expanded){position:sticky;top:8px}}
 @media(max-width:1030px){.view-bar{gap:8px}.view-groups button{padding:6px 8px;font-size:12px}.sim-page .sim-tabs a{font-size:12px;padding-inline:8px}.sim-tabs svg{width:15px;height:15px}}
 @media(max-width:900px){.view-bar{display:block}.view-groups{width:max-content;margin-top:10px}.sim-tabs{flex-wrap:wrap}.view-bar .sim-tabs{padding:5px 0}.sim-tabs a{min-height:36px}}
 @media(max-width:580px){
@@ -88,3 +89,16 @@
   #workspace[data-view=resilience] .screen{min-height:375px}
   #workspace[data-view=ride] .sim-side,#workspace[data-view=ferry] .sim-side{display:flex;flex-direction:column}
 }
+
+#workspace #theater.expanded .screen{min-height:0}
+#workspace #theater.expanded #scrub{flex:none}
+.sim-page #scrub select{cursor:pointer;max-width:98px}
+.sim-page #scrub select:hover{border-color:#4f806d}
+.sim-page #scrub select:focus-visible{outline:2px solid #24705b;outline-offset:2px}
+.sim-page .sim-side .action:disabled{cursor:not-allowed;background:#e0e7e1;color:#51615a}
+.sim-page .sim-tools input:disabled{cursor:not-allowed;opacity:.55}
+
+#workspace #station-view .station3d-north{left:auto;right:14px;top:63px}
+#workspace .chapters button:hover{background:#ebf2e7}
+#workspace .chapters button[aria-pressed=true]{background:#e0eddf}
+#workspace .sim-tools .unavailable{margin:0;font-size:12px;line-height:1.4;color:#496359}

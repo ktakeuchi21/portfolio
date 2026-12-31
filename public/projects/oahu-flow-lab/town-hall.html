@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#294f43">
+<title>Town hall · Oʻahu Flow Lab</title>
+<meta name="description" content="Hear 16 fictional residents challenge Oʻahu’s proposed transit network. Test a trip, examine costs and impacts, and ask questions about the evidence.">
+<link rel="icon" href="oahu-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=3.2.0"><link rel="stylesheet" href="site-brand.css?v=4.1.0">
+<link rel="stylesheet" href="page-headings.css?v=5.4.0"><link rel="stylesheet" href="town-hall.css?v=5.7.2">
+<script type="module" src="town-hall.js?v=5.12.0"></script>
+<link rel="stylesheet" href="flow-guide.css?v=5.6.0"><script type="module" src="flow-guide.js?v=5.12.4"></script>
+</head>
+<body class="flow-page town-page">
+<a class="skip-link" href="#main">Skip to town hall</a>
+<header class="site-header"><a class="brand" href="./" aria-label="Oʻahu Flow Lab home"><span class="brand-mark" aria-hidden="true"><img src="oahu-icon.svg" width="29" height="28" alt=""></span><span>Oʻahu <b>Flow Lab</b></span></a><nav aria-label="Main navigation"><a href="./">Oʻahu today</a><a href="transit.html#transit">Design &amp; compare</a><a href="stations.html">Station atlas</a><a class="nav-active" aria-current="page" href="town-hall.html">Town hall</a><a href="case-study.html">Case study</a></nav><button type="button" class="demo-trigger" disabled aria-haspopup="dialog" aria-controls="flow-demo"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3 2a1 1 0 0 1 1.5-.87l10 6a1 1 0 0 1 0 1.74l-10 6A1 1 0 0 1 3 14z"/></svg>Watch demo <span>2 min</span></button></header>
+<main id="main">
+<header class="page-heading">
+<div><h1 class="page-title">Town hall</h1><p class="page-description">Choose a fictional resident to test their concern or ask a question.</p></div>
+<div class="th-actions"><button id="th-how" type="button">How it works</button><button id="th-review" type="button">My notes <span id="th-count">0</span></button><button id="th-ask" class="th-primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8M8 13h5"/></svg>Ask Flow Lab</button></div>
+</header>
+<noscript>Turn on JavaScript to select a speaker and run local comparisons.</noscript>
+<div class="th-layout">
+<aside id="th-roster" class="th-card" aria-label="Choose a resident">
+<div class="th-tools"><div class="th-line"><h2>Residents</h2><span id="th-total"></span></div>
+<label for="th-filter" class="th-sr">Filter residents by concern</label><select id="th-filter"><option value="all">All concerns</option></select>
+<select id="th-mobile" aria-label="Select a resident"></select></div>
+<div id="th-list"></div></aside>
+<article id="th-floor" aria-labelledby="th-name" tabindex="-1">
+<section id="th-person" class="th-card"></section>
+<section id="th-test" class="th-card" aria-label="Test the proposal"><div id="th-settings"></div><div id="th-results" aria-live="polite"></div></section>
+<section id="th-response" class="th-card" aria-label="Response and concerns"></section>
+<section id="th-verdict" class="th-card" aria-label="Your decision"></section>
+</article>
+<aside id="town-chat" class="th-card" aria-label="Ask Flow Lab">
+<div class="th-line th-chathead">
+  <svg class="th-avatar" width="44" height="44" viewBox="0 0 48 48" aria-hidden="true">
+    <g id="th-rail-face">
+      <circle cx="24" cy="24" r="24" fill="#def1cb"/>
+      <g fill="none" stroke="#194b40" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 5h8l-4 5h-3"/>
+        <path d="m17 35-5 6m19-6 5 6M15 39h18" stroke-width="2.8"/>
+      </g>
+      <path fill="#174c42" d="M9 20Q9 9 18 9h12q9 0 9 11v11q0 6-6 6H15q-6 0-6-6Z"/>
+      <rect x="12" y="12" width="24" height="21" rx="6.5" fill="#f9fff4"/>
+      <path fill="#55c8b8" d="M12 24h24v7q0 3-4 3H16q-4 0-4-3Z"/>
+      <rect x="11.5" y="14" width="25" height="14" rx="5.5" fill="#102f32"/>
+      <rect x="19.5" y="10.5" width="9" height="2" rx="1" fill="#dfff86"/>
+      <g fill="#dcffb1">
+        <rect x="16" y="18" width="3" height="5.3" rx="1.5"/>
+        <rect x="29" y="18" width="3" height="5.3" rx="1.5"/>
+        <path d="M21.9 22q2.1 2.7 4.2 0" fill="none" stroke="#dcffb1" stroke-width="1.6" stroke-linecap="round"/>
+      </g>
+      <path d="M12 29h24" stroke="#e8fff6" stroke-width="1.2"/>
+      <path d="M14 31.4h3m14 0h3" stroke="#ffeb91" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M21 33h6" stroke="#174c42" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <div><h2>Ask Flow Lab</h2><p id="th-chatwho"></p></div>
+  <button id="th-clear" type="button">Clear</button>
+</div>
+<div class="th-stream" id="th-stream" data-clarity-mask="true"><div id="th-messages" role="log" aria-label="Questions and answers" aria-relevant="additions"></div><div id="th-suggestions"></div></div>
+<form id="th-form" data-clarity-mask="true" autocomplete="off">
+<label for="th-input" class="th-sr">Question about Oʻahu Flow Lab</label>
+<div class="th-inputwrap"><textarea rows="2" id="th-input" maxlength="300" placeholder="Ask about a route, cost or concern…" spellcheck="false" autocorrect="off"></textarea>
+<button class="th-primary" id="th-send" type="submit" aria-label="Send question"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></div>
+<div class="th-line th-quota"><span id="th-left"></span><button type="button" id="th-private">How chat works</button></div>
+</form>
+<button id="th-back" type="button">Return to speaker ↑</button>
+</aside>
+</div>
+<dialog id="town-notes" aria-labelledby="th-dialog-title"><div class="th-line"><h2 id="th-dialog-title"></h2><button id="th-close" type="button" aria-label="Close">×</button></div><div id="th-dialog-content" data-clarity-mask="true"></div></dialog>
+<div id="th-status" role="status" class="th-sr"></div>
+</main>
+<footer class="th-footer"><span>Oʻahu Flow Lab</span><a href="case-study.html?compare=all#return">Compare investments ↗</a><a href="transit.html#growth">Review alignments ↗</a><a href="https://engage.oahumpo.org/oahu-regional-transportation-plan-ortp-2050" rel="noopener" target="_blank">Public planning record ↗</a></footer>
+</body>
+</html>

@@ -1,4 +1,4 @@
-import {xy,dist,clamp,scheduleTrip,ridePosition,movement} from './motion-model.js';
+import {xy,dist,clamp,scheduleTrip,ridePosition,movement} from './motion-model.js?v=5.7.0';
 
 export const nice=c=>({sky10046:'UH West Oʻahu',sky10044:'West Loch',sky10056:'Leeward CC',sky10031:'Lagoon Drive',sky10033:'Makalapa',sky10032:'Airport',sky10030:'Kalihi TC',sky10043:'Waipahu TC',downtown:'Downtown',kapolei:'Kapolei', 'hickam-terminal':'Hickam', 'iroquois-terminal':'Iroquois Point','aloha-tower-ferry':'Aloha Tower'})[c?.id]||c?.name||'';
 export function departures(r){

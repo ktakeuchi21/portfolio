@@ -1,3 +1,4 @@
+import {DAY_RATES,DEFAULT_DAY_RATE} from './playback-clock.js?v=5.11.1';
 /* Weighted traffic dots follow real centerlines. Animation is local to each segment. */
 const DOT_COLORS={free:'#47a86b',slow:'#efae3d',heavy:'#e65a45',severe:'#9d2439'};
 const wrap=(value,length)=>((value%length)+length)%length;
@@ -29,7 +30,7 @@ export function createCarLayer(map) {
   canvas.style.pointerEvents='none';canvas.style.position='absolute';
   canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Loading modeled traffic dots');
   const context=canvas.getContext('2d');
-  let data=null,visible=true,running=!matchMedia('(prefers-reduced-motion: reduce)').matches,speed=10;
+  let data=null,visible=true,running=!matchMedia('(prefers-reduced-motion: reduce)').matches,speed=DEFAULT_DAY_RATE;
   let frame=0,lastTick=null,lastDraw=0,zooming=false,projectionVersion=0,packets=[],externalClock=false;
   let streamMotion=new Map();
   let width=0,height=0,dpr=1;
@@ -152,7 +153,7 @@ export function createCarLayer(map) {
   }
   function setRunning(value){running=Boolean(value);selectVisible();schedule();}
   function setVisible(value){visible=Boolean(value);canvas.style.display=visible?'':'none';schedule();}
-  function setSpeed(value){speed=[1,10,60,100,150].includes(Number(value))?Number(value):10;}
+  function setSpeed(value){speed=DAY_RATES.includes(Number(value))?Number(value):DEFAULT_DAY_RATE;}
   function setExternalClock(value){externalClock=Boolean(value);schedule();}
   const startZoom=()=>{zooming=true;canvas.style.visibility='hidden';};
   const endZoom=()=>{zooming=false;canvas.style.visibility='';resize();};

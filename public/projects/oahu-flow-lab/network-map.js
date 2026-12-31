@@ -1,4 +1,4 @@
-import {createCarLayer} from './car-layer.js?v=3.16.0';
+import {createCarLayer} from './car-layer.js?v=5.11.1';
 import {TRAIN_GLYPH} from './transit-icons.js?v=3.2.1';
 /* Neutral road context, colored traffic dots, and scheduled transit positions. */
 export const ISLAND_BOUNDS=[[21.245,-158.285],[21.725,-157.635]];

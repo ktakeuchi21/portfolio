@@ -1,6 +1,6 @@
-import {xy,dist,nextRun} from './motion-model.js';
+import {xy,dist,nextRun} from './motion-model.js?v=5.7.0';
 import {shiftDate,tripsForDate,tripTimeRange} from './transit-engine.js?v=3.17.0';
-import {stationAccessAllowed} from './rail-model.js?v=3.17.0';
+import {stationAccessAllowed} from './rail-model.js?v=5.7.0';
 
 // Edges follow HoLIS centerline endpoints. Never join intersecting grade
 // separations by proximity. Multiple local starts allow for divided streets.
@@ -25,8 +25,8 @@ export function driveGraph(roads){
         if(d<.16&&j<line.length-1)continue;
         const b=vertex(line[j]);
         if(!r.roadClass.startsWith('motorway'))nodes[a].local=nodes[b].local=true;
-        if(direction!=='-1')nodes[a].edges.push({to:b,d,i});
-        if(direction!=='yes')nodes[b].edges.push({to:a,d,i});
+        if(direction!=='-1')nodes[a].edges.push({to:b,d,i,direction:1});
+        if(direction!=='yes')nodes[b].edges.push({to:a,d,i,direction:-1});
         links.push([a,b,i]);d=0;a=b;
       }
     }
@@ -65,7 +65,8 @@ export function drive(graph,origin,snapshot,options={}){
     if(cost!==t[id])continue;
     for(const e of nodes[id].edges){
       if(closed?.has(e.i))continue;
-      const mph=(snapshot.segments[e.i].speed??25)*speedFactor;
+      const link=snapshot.segments[e.i];
+      const mph=(link.directions?.[e.direction]?.speed??link.speed??25)*speedFactor;
       if(mph>0)offer(e.to,cost+e.d*3600/(mph*1.609344),id);
     }
   }

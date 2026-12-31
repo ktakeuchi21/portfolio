@@ -512,7 +512,16 @@ export function createStation3DViewer(container, station, options={}) {
     }
     if (!destroyed) setExpanded(true);
   }
+  let previewAngle=0;
   return {
+    preview(id,t){
+      if(!options.embedded||!renderer||released)return;
+      const view=id==='atlas'?'overview':'platform';
+      if(selectedId!==view){setViewpoint(view);previewAngle=0}
+      const angle=reducedMotion?.matches?0:view==='overview'?t*.095:Math.sin(t*.5)*.14;
+      if(angle!==previewAngle){rotate(angle-previewAngle,0);previewAngle=angle}
+      this.animate(view==='overview'?Math.min(0,t-4):Math.max(0,t-1)*2,'golden',t);
+    },
     animate(secondsFromCall,light,elapsed=secondsFromCall){
       if(!model||!options.embedded||!renderer||released)return;
       if(Object.hasOwn(SUN,light)&&light!==sunSelect.value){

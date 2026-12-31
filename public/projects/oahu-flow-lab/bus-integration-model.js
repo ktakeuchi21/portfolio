@@ -1,8 +1,9 @@
+import {normalizeLanes} from './special-lanes.js?v=5.7.0';
 /** A bounded, representative first/last-mile study; not an islandwide GTFS router. */
-import { SYNTHETIC_MARKETS } from './rail-model.js?v=3.17.0';
-import { simulateRailNetwork, previewTransitJourney } from './rail-network-model.js?v=4.1.0';
-import { BUS_INTEGRATION_DATA } from './bus-integration-data.js?v=3.16.0';
-import { PROPOSED_NETWORK } from './rail-network.js?v=3.17.0';
+import { SYNTHETIC_MARKETS } from './rail-model.js?v=5.7.0';
+import { simulateRailNetwork, previewTransitJourney } from './rail-network-model.js?v=5.9.0';
+import { BUS_INTEGRATION_DATA } from './bus-integration-data.js?v=5.5.2';
+import { PROPOSED_NETWORK } from './rail-network.js?v=5.7.0';
 import { lineLegPaths } from './transit-route-geometry.js?v=3.13.0';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -114,7 +115,7 @@ function preserveOperatingStops(lines, data) {
   });
 }
 
-function applyIncrementalCapital(cases, data) {
+export function applyIncrementalCapital(cases, data) {
   // Keep replacement-value references before removing sunk assets from the
   // comparison. Credits apply to capital only, never to service operations.
   const references = new Map(cases[0].result.lineResults.map(line => [line.id, { ...line.costs.capexBreakdown }]));
@@ -147,9 +148,10 @@ function applyIncrementalCapital(cases, data) {
 }
 
 /** Model all three cases once; a scenario-only selection reuses the results. */
-export function buildBusIntegrationStudy({ lines = [], transferLinks = [], config = {}, plan: suppliedPlan = {}, data = BUS_INTEGRATION_DATA, railServicePlan = null } = {}) {
+export function buildBusIntegrationStudy({ lines = [], transferLinks = [], config = {}, plan: suppliedPlan = {}, data = BUS_INTEGRATION_DATA, farePlan, railServicePlan = null, lanePlan: suppliedLanes } = {}) {
+  const lanePlan=normalizeLanes(suppliedLanes);
   const plan = normalizeBusPlan(suppliedPlan), { scenario, ...modelPlan } = plan;
-  const key = JSON.stringify({ lines, transferLinks, config, plan: modelPlan, railServicePlan });
+  const key = JSON.stringify({ lines, transferLinks, config, plan: modelPlan, railServicePlan, farePlan, lanePlan });
   let cache = studyCache.get(data);
   if (!cache) { cache = new Map(); studyCache.set(data, cache); }
   let study = cache.get(key);
@@ -179,7 +181,7 @@ export function buildBusIntegrationStudy({ lines = [], transferLinks = [], confi
       const effectiveTransferLinks = unique([...(index ? clone(transferLinks) : []), ...catalogLinks]).map(link => ({ ...link,
         ...(id === 'coordinated' ? plan.stationOverrides[link.hubStationId || link.toStationId] : {}),
       }));
-      const result = simulateRailNetwork({ lines: physicalLines, transferLinks: effectiveTransferLinks, railServicePlan: index ? railServicePlan : null,
+      const result = simulateRailNetwork({ dayType:plan.dayType, lanePlan:index?lanePlan:undefined, lines: physicalLines, transferLinks: effectiveTransferLinks, farePlan: index ? farePlan : (farePlan ? {...farePlan,policy:'holo'} : undefined), railServicePlan: index ? railServicePlan : null,
         config: { ...config, catchmentKm: plan.walkCatchmentKm }, markets, existingTransitShare: plan.existingTransitShare, accessMode: 'walk' });
       const effectiveLines = result.railService?.effectiveLines || physicalLines;
       const covered = result.markets.filter(market => market.railPassengerTrips > 0);
@@ -212,7 +214,29 @@ export function buildBusIntegrationStudy({ lines = [], transferLinks = [], confi
     cache.set(key, study);
     if (cache.size > 4) cache.delete(cache.keys().next().value);
   }
-  return { ...study, plan, selected: study.cases.find(entry => entry.id === scenario) };
+  const selected = study.cases.find(entry => entry.id === scenario);
+  if (scenario === 'current' && ((farePlan && farePlan.policy !== 'holo') || Object.keys(lanePlan).length)) {
+    // Keep current HOLO fares and lane schedules fixed even on a road-only redesign
+    // of today's routes. Existing service still receives the sunk asset credit.
+    const result = simulateRailNetwork({dayType:plan.dayType,lanePlan,lines: selected.physicalLines, transferLinks: selected.transferLinks,
+      config: {...config,catchmentKm:plan.walkCatchmentKm}, markets:study.markets,
+      existingTransitShare:plan.existingTransitShare,accessMode:'walk',farePlan});
+    result.metadata={...result.metadata,...selected.result.metadata};
+    result.methodology=selected.result.methodology;
+    const covered=result.markets.filter(market=>market.railPassengerTrips>0);
+    const coveredDemandPeople=sum(covered.map(market=>market.demandPeople));
+    const alt={...selected,result,coverage:{...selected.coverage,servedMarketCount:covered.length,coveredDemandPeople,
+      uncoveredDemandPeople:Math.max(0,result.config.demandTrips-coveredDemandPeople)}};
+    applyIncrementalCapital([alt],data);
+    const cur=study.current.result;
+    const carTrips=cur.design.carTrips-result.design.carTrips;
+    alt.deltaVsCurrent={...selected.deltaVsCurrent,annualOperating:result.costs.annualOperating-cur.costs.annualOperating,carTrips,carReductionPct:cur.design.carTrips?carTrips/cur.design.carTrips*100:0,
+      newTransitPassengerTrips:result.design.newTransitPassengerTrips-cur.design.newTransitPassengerTrips,
+      existingTransitPassengerTrips:result.design.existingTransitPassengerTrips-cur.design.existingTransitPassengerTrips,
+      annualDrivingCostSaved:result.costs.annualDrivingCostSaved-cur.costs.annualDrivingCostSaved};
+    return {...study,plan,selected:alt};
+  }
+  return { ...study, plan, selected };
 }
 
 export function previewBusIntegrationJourney({ study, origin, destination, hour = 12 } = {}) {

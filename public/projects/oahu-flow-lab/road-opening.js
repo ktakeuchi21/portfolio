@@ -4,8 +4,8 @@
  * islandwide OD assignment. Existing car streams are independent snapshots;
  * this experiment does not propagate queues or calibrate demand to counts.
  */
-import { createRoadModel, evaluateNetwork, ROAD_LEVELS } from './island-model.js?v=3.16.0';
-import { createCarFlowModel, evaluateCarFlow } from './car-flow.js?v=3.16.0';
+import { createRoadModel, evaluateNetwork, ROAD_LEVELS } from './island-model.js?v=5.7.0';
+import { createCarFlowModel, evaluateCarFlow } from './car-flow.js?v=5.7.0';
 
 export const ROAD_OPENING_DEFAULTS = Object.freeze({ enabled: true, diversionPct: 20, speedMph: 25, capacityPerHour: 600 });
 export const ROAD_OPENING_BOUNDS = Object.freeze({ diversionPct: [0, 80], speedMph: [10, 45], capacityPerHour: [100, 2400] });
@@ -161,14 +161,14 @@ function calculate(context, config, roads, cars) {
 }
 
 const dailyCache = new WeakMap();
-function dailyProfile(context, config, result, proximity, reductionAt, proximityByHour) {
-  const signature = JSON.stringify([config, Array.from({ length: 24 }, (_, hour) => context.routeRoadIndices.map(index => finite((proximityByHour?.[hour] ?? proximity)[index], 0)))]);
+function dailyProfile(context, config, result, proximity, reductionAt, proximityByHour, dayType) {
+  const signature = JSON.stringify([dayType, config, Array.from({ length: 24 }, (_, hour) => context.routeRoadIndices.map(index => finite((proximityByHour?.[hour] ?? proximity)[index], 0)))]);
   const cached = dailyCache.get(context);
   if (cached?.signature === signature && cached.result === result) return cached.hourly;
   const hourly = Array.from({ length: 24 }, (_, hour) => {
     const share = reductionAt(hour, result);
     const factors = context.routeRoadIndices.map(index => 1 - share * clamp(finite((proximityByHour?.[hour] ?? proximity)[index], 0), 0, 1));
-    const input = { hour, demand: 100, dayType: 'weekday', markerWeight: 50, demandFactors: factors };
+    const input = { hour, demand: 100, dayType, lanePlan:result?.lanePlan, occupancy:result?.config?.carOccupancy, markerWeight: 50, demandFactors: factors };
     const roads = evaluateNetwork(context.subsetRoadModel, input);
     const flows = { ...context.subsetFlowModel, streams: context.subsetFlowModel.streams.map(stream => ({ ...stream, peakDirectionalFlow: stream.peakDirectionalFlow * factors[stream.roadIndex] })) };
     const cars = evaluateCarFlow(flows, roads, input);
@@ -192,7 +192,7 @@ export function applyRoadOpening({ context, roadOpening, roadModel, flowModel, r
   const config = normalizeRoadOpening(roadOpening);
   if (!context?.ready) return { roads, cars, roadModel, roadOpening: { ...config, available: false, divertedCarsPerHour: 0, dailyDivertedCars: 0, hourly: [] } };
   const current = calculate(context, config, roads, cars);
-  const hourly = dailyProfile(context, config, result, proximity, reductionAt, proximityByHour);
+  const hourly = dailyProfile(context, config, result, proximity, reductionAt, proximityByHour,input.dayType);
   const summary = { ...current.summary, hourly, dailyDivertedCars: hourly.reduce((sum, sample) => sum + sample.divertedCarsPerHour, 0) };
   if (!config.enabled || !current.summary.divertedCarsPerHour) return { roads, cars, roadModel, roadOpening: summary };
   const demands = streamDemand(cars), baseByRoad = [], nextByRoad = [];

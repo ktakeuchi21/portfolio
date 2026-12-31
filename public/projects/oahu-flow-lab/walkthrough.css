@@ -1,0 +1,173 @@
+/* The tour is an optional player. Its controls stay clear of the maps. */
+body.flow-page .site-header .walk-launch{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-left:auto;
+  flex-shrink:0;white-space:nowrap;padding:11px 15px 11px 12px;border-radius:9px;
+  color:#fff;background:#234e40;border:1px solid #163e32;font-size:13px;font-weight:650;
+  line-height:1.4;box-shadow:0 2px 4px #07261d0c
+}
+.walk-launch svg{color:#cbf598}
+.walk-launch small{padding-left:11px;margin-left:3px;border-left:1px solid #ffffff45;color:#d7e6dd;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+body.flow-page .site-header .walk-launch:hover{background:#173a31}
+@media(max-width:1110px){.walk-launch small{display:none}body.flow-page .site-header:has(.walk-launch){gap:20px}}
+@media(max-width:950px){
+  body.flow-page .site-header:has(.walk-launch){gap:4px 12px}
+  body.flow-page .site-header:has(.walk-launch) nav{width:100%;order:3}
+}
+@media(max-width:520px){
+  body.flow-page .site-header .walk-launch{font-size:12px;gap:4px;padding:10px 11px 10px 8px}
+}
+@media(max-width:370px){
+  body.flow-page .site-header:has(.walk-launch) .brand{font-size:16px;gap:6px}
+  .walk-launch svg{width:14px}
+}
+html:has(#walkthrough[open]){overflow:hidden}
+#walkthrough{
+  --night:#102e2c;--pale:#c8f394;--fog:#bdd2cb;
+  position:fixed;inset:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;
+  border:0;padding:0;margin:0;border-radius:0;background:var(--night);color:white;overflow:hidden;
+}
+#walkthrough::backdrop{background:#102e2c}
+.walk-player{
+  height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  padding:env(safe-area-inset-top) max(env(safe-area-inset-right),clamp(12px,2vw,36px)) env(safe-area-inset-bottom) max(env(safe-area-inset-left),clamp(12px,2vw,36px))
+}
+.walk-head,.walk-brand,.walk-exit,.walk-chapters,.walk-deck,.walk-visit,.walk-controls,.walk-end>div{display:flex;align-items:center}
+.walk-head{justify-content:space-between;min-height:74px;gap:16px}
+.walk-brand{font:650 17px/1.2 var(--heading);gap:9px;letter-spacing:-.55px}
+.walk-brand img,.walk-end img{filter:brightness(0) saturate(100%) invert(95%) sepia(24%) saturate(652%) hue-rotate(29deg) brightness(105%)}
+.walk-chapters{gap:clamp(4px,1vw,15px)}
+.walk-head button,.walk-deck button{background:none;border:0;font:600 13px/1.3 var(--font);color:var(--fog);min-height:40px}
+.walk-chapters button{display:flex;gap:7px;align-items:center;padding:6px 10px;border-radius:8px}
+.walk-chapters button span{font-size:10px;font-weight:600;opacity:.8;font-variant-numeric:tabular-nums}
+.walk-chapters button[aria-current=step]{color:var(--pale);background:#ffffff10}
+.walk-head .walk-exit{color:white;gap:8px;padding:5px 8px}
+.walk-player :is(button,a,input):focus-visible{outline:3px solid var(--pale);outline-offset:2px}
+.walk-head button:hover,.walk-deck button:hover{color:white;background:#ffffff1a;border-radius:8px}
+.walk-player svg{height:20px;width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.walk-stage{position:relative;overflow:hidden;border-radius:15px;isolation:isolate;background:#163a39;min-width:0}
+.walk-stage>*,.walk-home>.geographic-panel{position:absolute;inset:0;width:100%;height:100%;border:0}
+.walk-stage iframe,.walk-stage .walk-home{opacity:0;pointer-events:none;border:0;transition:opacity .22s ease}
+.walk-stage .is-current{opacity:1;z-index:1}
+.walk-stage .walk-wait,.walk-stage .walk-end{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;z-index:3;background:#153c39}
+.walk-stage .walk-wait{color:#d4e8dc;font-size:15px}
+.walk-stage .walk-wait::before{content:'';width:24px;height:24px;border-radius:50%;border:2px solid #ffffff38;border-top-color:var(--pale);animation:walk-spin 1s linear infinite}
+@keyframes walk-spin{to{transform:rotate(1turn)}}
+.walk-stage .walk-end{background:radial-gradient(ellipse at 50% 120%,#315a4a,#173f3b 72%)}
+.walk-end h2{font:600 clamp(30px,4.8vw,78px)/1.12 var(--heading);letter-spacing:-.04em;margin:0;color:white}
+.walk-end p{color:#d9e8db;font-size:16px;margin:0}
+.walk-end>div{margin-top:14px;justify-content:center;flex-wrap:wrap;gap:12px}
+.walk-end button,.walk-end a,.walk-wait button{background:#244b46;padding:12px 18px;color:white;border:1px solid #ffffff56;border-radius:10px;font:600 14px/1.3 var(--font)}
+.walk-end .walk-done,.walk-wait button{color:var(--night);background:var(--pale)}
+.walk-end a:hover,.walk-end button:hover,.walk-wait button:hover{background:white;color:var(--night)}
+.walk-deck{width:100%;max-width:1500px;justify-self:center;flex-wrap:wrap;justify-content:space-between;gap:15px 25px;padding:clamp(12px,2.7vh,28px) 6px clamp(10px,2.2vh,24px)}
+.walk-caption{flex:1;min-width:0}
+.walk-deck h2{font:600 clamp(21px,2vw,32px)/1.2 var(--heading);margin:0;color:#fff;letter-spacing:-.035em}
+.walk-caption p{font-size:clamp(14px,1.18vw,18px);font-weight:450;line-height:1.45;margin:5px 0 0;color:#cedeD6;text-wrap:pretty}
+.walk-visit{border:1px solid #ffffff47;border-radius:9px;padding:11px 15px;gap:10px;font-size:13px;font-weight:600;color:white}
+.walk-visit svg{width:16px;color:var(--pale)}
+.walk-visit:hover{background:#ffffff10;color:var(--pale)}
+.walk-controls{width:100%;gap:9px}
+.walk-controls button{width:40px;flex:none;display:grid;place-items:center;border-radius:50%;padding:0}
+.walk-controls button:disabled{opacity:.33;cursor:default}
+.walk-controls .walk-play,.walk-controls .walk-play:hover{color:#14362e;background:var(--pale);border-radius:50%;width:46px;height:46px}
+.walk-controls .walk-play:hover{background:#e2ffbd}
+.walk-play svg{display:none}
+#walkthrough[data-status=playing] .walk-pause-icon,#walkthrough[data-status=paused] .walk-play-icon,#walkthrough[data-status=finished] .walk-replay-icon{display:block}
+.walk-clock{color:#b9d2c9;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.walk-clock b{color:#fff;font-weight:600}
+.walk-track{position:relative;display:flex;align-items:center;flex:1;min-width:60px;margin:0 12px}
+#walkthrough .walk-track input{appearance:none;cursor:pointer;width:100%;min-width:0;background:transparent;margin:0;height:40px;padding:0;display:block;touch-action:pan-y}
+.walk-track input::-webkit-slider-runnable-track{height:5px;background:linear-gradient(90deg,var(--pale) var(--walked),#ffffff3d var(--walked));border-radius:8px}
+.walk-track input::-moz-range-track{height:5px;background:linear-gradient(90deg,var(--pale) var(--walked),#ffffff3d var(--walked));border-radius:8px}
+.walk-track input::-webkit-slider-thumb{appearance:none;background:white;width:15px;height:15px;border:0;border-radius:50%;margin-top:-5px;box-shadow:0 0 0 1px #17373320}
+.walk-track input::-moz-range-thumb{background:white;width:15px;height:15px;border:0;border-radius:50%}
+.walk-track i{position:absolute;background:var(--night);width:3px;height:6px;pointer-events:none}
+.walk-home>.geographic-panel{display:flex;flex-direction:column;border-radius:0;box-shadow:none;color:var(--ink)}
+.walk-home .geographic-map-wrap{min-height:0;height:auto;flex:1}
+.walk-home :is(.map-data-note,.playback-note,.toolbar-actions,.time-actions,.network-clock-note,.leaflet-control-zoom){display:none}
+.walk-home .timeline.panel{order:5;padding:11px 22px 9px}
+.walk-home .time-header{margin:0 0 2px;align-items:center}
+.walk-home .time-header>div:first-child{display:flex;align-items:center;gap:20px}
+.walk-home .time-header .eyebrow{margin:0}
+.walk-home .timeline #time-value{font-size:22px}
+.walk-home .geographic-toolbar{min-height:0;padding:11px 18px}
+.walk-home .traffic-legend{padding:7px 15px}
+.walk-home .map-attribution{padding:4px 12px}
+.walk-home .car-flow-overlay{top:15px}
+.walk-home #hour{margin:2px auto 0}
+.walk-home .time-ticks{margin:0}
+@media(max-width:1120px){
+ .walk-brand{font-size:0;gap:0}
+ .walk-chapters{gap:3px}
+ .walk-head{gap:6px;min-height:64px}
+}
+@media(max-width:860px){
+ .walk-head{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:9px 0}
+ .walk-brand{gap:8px;font-size:15px}
+ .walk-head .walk-exit{min-height:34px}
+ .walk-chapters{grid-column:1/-1;grid-row:2;justify-content:space-between}
+ .walk-chapters button{padding:4px 6px;font-size:12px;min-height:36px}
+ .walk-chapters button span{display:none}
+ .walk-visit{padding:7px 11px}
+ .walk-caption{flex-basis:100%}
+ .walk-deck{gap:7px;padding:12px 3px 10px}
+ .walk-caption p{max-width:60ch}
+ .walk-controls{gap:4px}
+ .walk-track{margin:0 6px}
+ .walk-stage{border-radius:11px}
+}
+@media(max-width:620px){
+ .walk-chapters button{font-size:12px;padding:2px 5px;flex-direction:column;gap:3px}
+ .walk-chapters button span{display:block;font-size:9px}
+ .walk-caption p{margin-top:4px;font-size:14px}
+ .walk-controls{gap:0}
+ .walk-controls .walk-play{width:41px;height:41px}
+ .walk-track{margin:0 9px}
+ .walk-clock{font-size:11px}
+ .walk-visit{gap:6px;font-size:12px;padding:4px 0;min-height:32px;border:none;color:var(--pale)}
+ .walk-home .time-header .eyebrow,.walk-home .traffic-legend .legend-heading,.walk-home .dot-motion-note,.walk-home .map-scenario-label,.walk-home .car-flow-overlay small,.walk-home .geographic-toolbar #map-scenario-label{display:none}
+ .walk-home .timeline.panel{padding:7px 12px}
+ .walk-home .time-ticks{display:flex}
+ .walk-home .traffic-legend{padding:6px 9px;gap:10px;font-size:10px;display:flex}
+ .walk-home .map-attribution .leaflet-control-attribution{font-size:9px}
+ .walk-home .car-flow-overlay{left:10px;top:10px}
+ .walk-end p{font-size:14px}
+ .walk-end>div{margin-top:0}
+}
+@media(max-height:620px){
+ .walk-brand,.walk-chapters button span,.walk-home .traffic-legend,.walk-home .geographic-toolbar,.walk-home .timeline .time-ticks,.walk-home .timeline #hour{display:none}
+ .walk-head{display:flex;min-height:44px;padding:2px 0;gap:2px}
+ .walk-head button{font-size:11px;padding:4px 6px;min-height:34px}
+ .walk-head .walk-exit{font-size:0;gap:0}
+ .walk-head .walk-exit svg{width:17px;height:17px}
+ .walk-caption{flex:1}
+ .walk-deck{padding:6px 0;gap:4px 12px}
+ .walk-deck h2{font-size:16px}
+ .walk-deck p{font-size:12px;margin:2px 0 0}
+ .walk-visit{font-size:11px;padding:5px}
+ .walk-controls,.walk-controls button,.walk-controls .walk-play{height:34px;min-height:34px}
+ .walk-track input{height:32px}
+ .walk-home .timeline.panel{padding:1px 12px}
+ .walk-home .time-header .eyebrow{display:none}
+ .walk-home .map-attribution .leaflet-control-attribution{font-size:9px}
+ .walk-end img,.walk-end p{display:none}
+ .walk-end h2{font-size:22px}
+ .walk-end>div{margin:0}
+}
+@media(max-height:740px) and (max-width:640px), (max-height:505px){
+ .walk-home .geographic-toolbar,.walk-home .timeline .time-ticks,.walk-home .timeline #hour,
+ .walk-home .car-flow-overlay,.walk-home .leaflet-control-scale,.walk-home .traffic-legend{display:none}
+ .walk-home .timeline.panel{padding:2px 10px}
+ .walk-home .time-header{margin:0}
+ .walk-home .timeline .clock{margin:0}
+ .walk-home .map-attribution{padding:2px 6px}
+}
+@media(max-height:505px){
+ .walk-home .timeline.panel{position:absolute;z-index:500;left:12px;top:10px;border:0;border-radius:8px;width:auto}
+ .walk-home .timeline #time-value{font-size:18px}
+ .walk-home .timeline .period-tag{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .walk-stage iframe,.walk-stage .walk-home{transition:none}
+ .walk-stage .walk-wait::before{animation:none}
+}

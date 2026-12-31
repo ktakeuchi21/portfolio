@@ -1,15 +1,15 @@
-import {clamp,clock,fmt,ridePosition,scheduleTrip} from './motion-model.js';
-import {nice,departures,findRun,stoppingPattern,scenicNote,weatherNames,exits} from './voyage-model.js';
-import {coachStrip} from './railway.js';
-import {bar,stat} from './motion-analysis.js';
+import {clamp,clock,fmt,ridePosition,scheduleTrip} from './motion-model.js?v=5.7.0';
+import {nice,departures,findRun,stoppingPattern,scenicNote,weatherNames,exits} from './voyage-model.js?v=5.7.0';
+import {coachStrip} from './railway.js?v=5.7.0';
+import {bar,stat} from './motion-analysis.js?v=5.7.0';
 import {createStation3DViewer} from './station-3d-viewer.js?v=4.1.0';
 
 export function rideControls(ctx){
-  const {s,$,options,side,data,world,esc,select,switches,listen,bindGroup,localClock,toggle,move,clockwork,setSpeed,light,render,note}=ctx;
-  let station,ready=false,audio,lastCue='',lastSec=-1;
+  const {s,$,options,side,data,world,esc,select,switches,listen,bindGroup,localClock,toggle,move,clockwork,light,render,note}=ctx;
+  let station,ready=false,audio,lastCue='',lastSec=-1,manualStart=null;
   const local=()=>['platform','street'].includes(s.lens);
   function dispose(){
-    ready=false;
+    ready=false;manualStart=null;
     if(station){station.destroy();station=null}
     toggle('station-view',false);$('station-view').replaceChildren();
     toggle('onboard',false);$('onboard').dataset.stamp='';
@@ -43,7 +43,7 @@ export function rideControls(ctx){
     if(station){station.destroy();station=null}
     toggle('station-view',false);$('station-view').replaceChildren();toggle('onboard',false);
     if(!service||!world||!departures(service).length){
-      s.journey=null;options.innerHTML=`<h2>${ferry?'Ferry crossing':'Ride along'}</h2><p>${!world?'This view needs WebGL. Try another browser or device.':ferry?'No ferry is running on this network.':'No complete runs on this date.'}</p>${s.plan!=='coordinated'?'<button class="action" id="use-proposal">Try the proposed network</button>':''}`;
+      s.journey=null;options.innerHTML=`<h2>${ferry?'Ferry crossing':'Ride along'}</h2><p>${!world?'This view needs WebGL. Try another browser or device.':ferry?'No ferry is running on this network.':'No complete runs on this date.'}</p>${world&&s.plan!=='coordinated'?'<button class="action" id="use-proposal">Try the proposed network</button>':''}`;
       if($('use-proposal'))$('use-proposal').onclick=()=>{$('plan').value='coordinated';$('plan').dispatchEvent(new Event('change'))};
       toggle('flat',true);toggle('island-canvas',false);toggle('scrub',false);ctx.map.frame();return;
     }
@@ -56,7 +56,8 @@ export function rideControls(ctx){
     const all=Object.fromEntries(runs.map(r=>[r.l.id,r.l.name]));
     const dest=Object.fromEntries(runs.filter(r=>r.l.id===service.l.id).map(r=>[r.reverse?'back':'out',nice(r.calls.at(-1))]));
     let i=calls.findIndex(c=>c.id===s.stop);if(i<0)i=0;
-    if(request?.start!=null)i=ridePosition(route,clamp(s.now-start,0,route.span)).i;
+    if(request?.start!=null&&!local())i=ridePosition(route,clamp(s.now-start,0,route.span)).i;
+    if(reset||!same)manualStart=null;
     const call=calls[i];s.stop=call.id;
     if(ferry&&!['follow','deck','port','starboard','pier'].includes(s.lens))s.lens='deck';
     if(!ferry&&['deck','port','starboard'].includes(s.lens))s.lens='window';
@@ -71,7 +72,7 @@ export function rideControls(ctx){
       <div class="two">${select('travel-dir','Destination',dest,s.reverse?'back':'out')}<label>Departure<select aria-label="Run departure" id="run-start"></select></label></div>
       ${select('station',ferry?'Go to a terminal':'Go to a station',Object.fromEntries(calls.map(c=>[c.id,nice(c)])),s.stop)}
       ${switches('lens',lens,s.lens,true)}
-      <div class="two">${select('weather','Weather',weatherNames,s.weather)}${select('light-time','Time of day',{auto:'Pick a run',dawn:'Sunrise',noon:'Noon',dusk:'Sunset',dark:'Night'},'auto')}</div>
+      <div class="two">${select('weather','Weather',weatherNames,s.weather)}${select('light-time','Time of day',{auto:'Selected run',dawn:'Sunrise',noon:'Noon',dusk:'Sunset',dark:'Night'},'auto')}</div>
       <div class="switch-row"><label class="sound-check"><input type="checkbox" id="audio" ${s.speak?'checked':''}>Sound</label>
       <label class="sound-check"><input type="checkbox" id="display" ${s.display?'checked':''}>Route display</label></div>
       <p>${['follow','pier'].includes(s.lens)?'':local()?'Drag to look around this stop. ':'Drag to look around. '}${route.express?'Express · '+fmt(route.saved/60,1)+' min less dwell. <a href="#board">Switch to local →</a>':route.timetable?'Scheduled Skyline service.':ferry?'Proposed sailing.':'Proposed service.'}</p>`;
@@ -82,15 +83,25 @@ export function rideControls(ctx){
     listen('ride-line',v=>{if(ferry)s.ferryID=v;else s.routeID=v;s.reverse=false;s.stop=null;panel(true)});
     listen('travel-dir',v=>{s.reverse=v==='back';s.stop=null;panel(true)});
     listen('station',v=>{s.stop=v;panel(true)});
+    // The station camera has its own lighting and no on-board route strip.
+    if(local()){
+      const weather=$('weather').closest('label');
+      weather.parentElement.classList.remove('two');weather.hidden=true;
+      $('display').closest('label').hidden=true;
+    }
     listen('weather',v=>{s.weather=v;render()});
     listen('light-time',v=>{
-      if(v==='auto')return;
+      manualStart??=start;
       const target=({dawn:6.3,noon:12,dusk:17.85,dark:20})[v]*3600;
       const age=clamp(s.now-start,0,route.span);
-      const closest=times.reduce((a,b)=>Math.abs(a+age-target)<Math.abs(b+age-target)?a:b);
+      const closest=v==='auto'?manualStart:times.reduce((a,b)=>Math.abs(a+age-target)<Math.abs(b+age-target)?a:b);
       s.boardRequest={id:service.l.id,reverse:service.reverse,start:closest};
       s.now=closest+age;panel();$('light-time').value=v;
     });
+    if(route.express){
+      const localLink=options.querySelector('a[href="#board"]');
+      if(localLink)localLink.onclick=()=>{s.express=false};
+    }
     listen('display',()=>{s.display=$('display').checked;render()});
     listen('audio',()=>{
       s.speak=$('audio').checked;
@@ -102,7 +113,7 @@ export function rideControls(ctx){
     bindGroup('lens',v=>{
       const was=local();s.lens=v;
       if(v==='pier'){
-        s.stop=calls[0].id;panel(true);setSpeed(1);move(0);clockwork.play();return;
+        s.stop=calls[0].id;panel(true);move(0);clockwork.play();return;
       }
       if(!local()&&!was)s.stop=$('station').value;
       if(local()&&!was){
@@ -117,13 +128,15 @@ export function rideControls(ctx){
     s.boardRequest=null;
     if(local()){
       localClock('Station clock',end-begin,[[0,clock(start+begin,true)],...(call.arrive>begin&&call.arrive<end?[[call.arrive-begin,'At stop']]:[]),[end-begin,clock(start+end,true)]]);
-      t=begin;setSpeed(1);
+      t=begin;
       const spot=s.lens==='platform'?'platform':site.id==='kapolei'?'bus':'opposite';
       station=createStation3DViewer($('station-view'),site,{embedded:true,spot,light:light()});
     }else{
       localClock(ferry?'Crossing':'Trip clock',end,[[0,'Departure'],[end/2,Math.round(end/120)+' min'],[end,'Arrival']]);
-      if(!ready||clockwork.rate===1&&old?.begin>0)setSpeed(ferry||s.lens!=='follow'?10:60);
     }
+    side.innerHTML=`<div class="live-values" id="ride-values"></div><a id="ride-atlas" hidden></a>
+      ${local()?'<button type="button" class="action" id="return-stop">Replay station stop</button>':''}`;
+    if($('return-stop'))$('return-stop').onclick=()=>{move(0);clockwork.play()};
     ready=true;lastCue='';lastSec=-1;
     $('onboard').dataset.stamp='';delete side.dataset.ride;
     move(t-begin);details();
@@ -134,7 +147,7 @@ export function rideControls(ctx){
     const here=route.calls[t>=route.span?route.calls.length-1:p.i+(p.stopped?0:1)];
     const label=t>=route.span?'Arrived':p.stopped?'At station':'Next stop';
     if(s.lens==='pier'&&t>=18){
-      s.lens='follow';setSpeed(10);
+      s.lens='follow';
       for(const b of $('lens').children)b.setAttribute('aria-pressed',b.dataset.key==='follow');
     }
     const msg=route.l.mode==='ferry'&&(t<18||t>route.span-18)?(t<18?'Boarding · '+nice(route.calls[0]):'At dock · '+nice(route.calls.at(-1))):local()?call.name+' · '+(t<call.arrive?'Approaching':t>call.depart?'Departing':'At platform'):scenicNote(route,p);
@@ -163,12 +176,19 @@ export function rideControls(ctx){
     const connections=[...new Map(transfers.sort((a,b)=>b.next.departure-a.next.departure).map(c=>[c.mode+c.to,c])).values()]
       .filter(c=>!c.to.startsWith('Aloha Tower')).sort((a,b)=>a.next.departure-b.next.departure);
     const link=local()?call:data.stationData.has(here.id)?here:call;
-    side.innerHTML=`<span class="small-cap">${label}</span><strong>${esc(nice(here))}</strong>${bar(t,route.span,'#398465')}
+    $('ride-values').innerHTML=`<span class="small-cap">${label}</span><strong>${esc(nice(here))}</strong>${bar(t,route.span,'#398465')}
     ${local()?stat('Station',esc(call.name))+stat('Arrival',clock(start+call.arrive,true)):stat('Trip duration',fmt(route.span/60,1)+' min')+stat('End of run',clock(arrival))}
     ${ferry?'<span class="small-cap">Connections on arrival</span>'+(connections.map(c=>stat((c.mode==='rail'?'Rail':'Bus')+' · '+esc(c.to),clock(c.next.departure))).join('')||'<p>No more connecting runs.</p>'):''}
-    ${data.stationData.has(link.id)?`<a href="stations.html?station=${encodeURIComponent(link.id)}&amp;view=3d&amp;spot=${s.lens==='street'?'opposite':'platform'}&amp;light=${light()}">Explore ${esc(nice(link))} in the atlas ↗</a>`:''}
-    ${local()?'<button class="action" id="return-stop">Replay station stop</button>':''}`;
-    if($('return-stop'))$('return-stop').onclick=()=>{move(0);clockwork.play()};
+    `;
+    const atlas=$('ride-atlas');
+    atlas.hidden=!data.stationData.has(link.id);
+    if(!atlas.hidden){
+      const href=`stations.html?station=${encodeURIComponent(link.id)}&view=3d&spot=${s.lens==='street'?'opposite':'platform'}&light=${light()}`;
+      if(atlas.getAttribute('href')!==href){
+        atlas.href=href;
+        atlas.textContent=`Explore ${nice(link)} in the atlas ↗`;
+      }
+    }
   }
   return {panel,details,dispose,local};
 }

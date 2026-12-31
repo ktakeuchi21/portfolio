@@ -6,12 +6,13 @@ import { readFile, writeFile } from 'node:fs/promises';
 // Mask saved names and dynamically rendered station labels as well as form fields.
 const appPages = {
   'index.html': ['road-search-form', 'toast'],
-  'explorer.html': ['plan', 'options', 'insights', 'labels', 'diagram', 'onboard', 'status'],
   'stations.html': ['station-search'],
   'transit.html': [
+    'plan', 'options', 'insights', 'labels', 'diagram', 'onboard', 'status', 'after-title',
     'saved-view', 'station-list', 'rail-map', 'rail-toast', 'rail-service-content',
     'rail-service-results-content', 'station-bus-content', 'model-warnings', 'operation-summary',
   ],
+  'town-hall.html': ['town-chat', 'town-notes'],
   'case-study.html': [],
 };
 

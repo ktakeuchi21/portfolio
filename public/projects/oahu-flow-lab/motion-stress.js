@@ -1,9 +1,10 @@
-import {clamp,xy,dist} from './motion-model.js';
-import {CAR_FLOW_ASSUMPTIONS} from './car-flow.js?v=3.16.0';
+import {laneRules,laneHours,laneSnapshot} from './special-lanes.js?v=5.7.0';
+import {clamp,xy,dist} from './motion-model.js?v=5.7.0';
+import {CAR_FLOW_ASSUMPTIONS} from './car-flow.js?v=5.7.0';
 
 export const events={
   crash:{name:'Two lanes closed on H-1',place:'H-1 east · ʻAiea',mode:'road',lon:-157.943,lat:21.389,alternative:'Kamehameha Hwy',capacity:.33,diversion:.26},
-  zipper:{name:'Zipper lane unavailable',place:'H-1 east · Waipahu',mode:'road',lon:-157.988,lat:21.394,alternative:'Farrington Hwy',capacity:.65,diversion:.18},
+  zipper:{name:'Zipper lane unavailable',place:'H-1 east · Waipahu',mode:'road',lon:-157.988,lat:21.394,alternative:'Farrington Hwy',capacity:1,diversion:.18},
   rain:{name:'Heavy rain',place:'H-1 · Pearl City',mode:'road',lon:-157.962,lat:21.395,alternative:'Kamehameha Hwy',capacity:.58,diversion:.08},
   rail:{name:'Train breakdown',place:'Pearl Highlands',mode:'rail',lon:-157.979855,lat:21.39669,alternative:'Parallel buses',capacity:0,diversion:.5},
   crowd:{name:'Stadium concert ends',place:'Aloha Stadium',mode:'road',lon:-157.929,lat:21.373,alternative:'Moanalua Fwy',capacity:.9,diversion:.32},
@@ -16,10 +17,16 @@ export function affected(r,e){
   return r.modeled&&r.name.includes('H1 FWY')&&(e==='rain'||e==='crowd'||!r.name.startsWith('W'));
 }
 export function testEvent(id,start,duration,roads,traffic,result,dayType='weekday',ferryLoad=60,volume=100){
-  const e=events[id],center=xy(e),local=roads.map((r,i)=>({r,i,d:dist(center,xy({lon:r.center[0],lat:r.center[1]}))})).filter(p=>p.d<7&&p.r.modeled).sort((a,b)=>a.d-b.d);
+  const e={...events[id]},center=xy(e),local=roads.map((r,i)=>({r,i,d:dist(center,xy({lon:r.center[0],lat:r.center[1]}))})).filter(p=>p.d<7&&p.r.modeled).sort((a,b)=>a.d-b.d);
   const main=local.filter(p=>affected(p.r,id)),alt=local.filter(p=>detourRoad(p.r,id));
   const road=e.mode==='road',hour=Math.floor(start/3600),line=result.lineResults.find(l=>l.id==='ewaHonoluluFerry');
-  const eligible=!(id==='zipper'&&(start<19800||start>=32400||dayType!=='weekday'));
+  const rules=laneRules(result?.lanePlan);
+  const window=laneHours(rules,'zipper',dayType);
+  if(id==='zipper'){
+    const at=plan=>laneSnapshot(plan,start/3600,dayType,result?.config?.carOccupancy).factors.waiawa[0];
+    e.capacity=at({...rules,zipper:{...rules.zipper,enabled:false}})/at(rules);
+  }
+  const eligible=id!=='zipper'||Boolean(window&&start>=window[0]*60&&start<window[1]*60);
   const onLine=s=>id==='rail'?[s.fromStationId,s.toStationId].includes('sky10053'):s.lineId===line?.id;
   const loads=result.segmentLoads.filter(s=>{
     const line=result.lineResults[s.lineIndex];
@@ -42,7 +49,7 @@ export function testEvent(id,start,duration,roads,traffic,result,dayType='weekda
   const unit=road?'cars':'riders';
   let queue=0,diverted=0,departed=0,arrived=0,minutes=0,peakQueue=0;
   const available=eligible&&capacity>0&&demand>.01;
-  const disruptive=t=>available&&t<duration&&(id!=='zipper'||start+t*60<32400);
+  const disruptive=t=>available&&t<duration&&(id!=='zipper'||start+t*60<window[1]*60);
   const every=[{t:0,queue,diverted,departed,arrived,minutes,peakQueue,active:disruptive(0),alternate:0,served:0,limit:capacity*(disruptive(0)?e.capacity:1)/60}];
   // Minute by minute, arrivals join the previous queue. Only the portion
   // accepted by an alternate service leaves the primary route before service.

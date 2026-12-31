@@ -2,12 +2,14 @@
 export const DAY_SECONDS = 86400;
 const LAST_SECOND = DAY_SECONDS - 1;
 const FRAME_MS = 1000 / 30;
-const validRate = value => [1, 10, 60, 100, 150].includes(Number(value)) ? Number(value) : 60;
+export const DAY_RATES = Object.freeze([10, 100, 300]);
+export const DEFAULT_DAY_RATE = 100;
 const boundedSeconds = value => Math.max(0, Math.min(LAST_SECOND, Number.isFinite(Number(value)) ? Number(value) : 0));
 
 export function createPlaybackClock({
   seconds: initialSeconds = 0,
-  rate: initialRate = 60,
+  rate: initialRate = DEFAULT_DAY_RATE,
+  additionalRates = [],
   onFrame = () => {},
   onPlayingChange = () => {},
   requestFrame = callback => globalThis.requestAnimationFrame(callback),
@@ -15,6 +17,8 @@ export function createPlaybackClock({
   now = () => globalThis.performance.now(),
   document: page = globalThis.document,
 } = {}) {
+  const rates = new Set([...DAY_RATES, ...additionalRates.filter(n => Number.isFinite(n) && n > 0)]);
+  const validRate = value => rates.has(Number(value)) ? Number(value) : DEFAULT_DAY_RATE;
   let seconds = boundedSeconds(initialSeconds), rate = validRate(initialRate), playing = false;
   let frame = null, lastTick = 0, lastEmission = 0, pendingSeconds = 0, destroyed = false;
 

@@ -1,30 +1,52 @@
-import {rideControls} from './ride-controls.js';
-import {extraPanels} from './voyage-panels.js';
-import {purposes,tripsByPurpose,weatherNames} from './voyage-model.js';
-import {buildStudy,clamp,fmt,clock,xy,dist,timetables,skylineRuns,CORRIDORS} from './motion-model.js';
-import {loadIsland,paint} from './motion-traffic.js';
-import {map2D,reachColors} from './motion-map.js?v=5.0';
-import {loadSurface,createIsland} from './motion-island.js?v=5.0';
-import {createPlaybackClock} from './playback-clock.js?v=3.13.2';
-import {accessGraph,driveGraph,transitReach,drive,reachPlaces} from './motion-routing.js?v=5.0';
-import {MARKET_CENTERS as places} from './rail-model.js?v=3.17.0';
-import {events,testEvent} from './motion-stress.js';
-import {impact,progress,race,stat,bar} from './motion-analysis.js';
+import {rideControls} from './ride-controls.js?v=5.11.1';
+import {extraPanels} from './voyage-panels.js?v=5.11.1';
+import {purposes,tripsByPurpose,weatherNames} from './voyage-model.js?v=5.7.0';
+import {buildStudy,clamp,fmt,clock,xy,dist,timetables,skylineRuns,CORRIDORS} from './motion-model.js?v=5.9.0';
+import {loadIsland,paint} from './motion-traffic.js?v=5.11.0';
+import {map2D,reachColors} from './motion-map.js?v=5.7.0';
+import {loadSurface,createIsland} from './motion-island.js?v=5.7.0';
+import {createPlaybackClock,DAY_RATES,DEFAULT_DAY_RATE} from './playback-clock.js?v=5.11.1';
+import {accessGraph,driveGraph,transitReach,drive,reachPlaces} from './motion-routing.js?v=5.7.0';
+import {MARKET_CENTERS as places} from './rail-model.js?v=5.7.0';
+import {events,testEvent} from './motion-stress.js?v=5.7.0';
+import {impact,progress,race,stat,bar} from './motion-analysis.js?v=5.7.0';
 
 const $=id=>document.getElementById(id), options=$('options'), side=$('insights'), query=new URLSearchParams(location.search);
 const esc=x=>String(x??'').replace(/[<>&"']/g,ch=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[ch]));
-const get=(obj,k,d)=>Object.hasOwn(obj,k)?k:d;
+
 const opt=(id,name,sel)=>`<option value="${esc(id)}" ${sel===id?'selected':''}>${esc(name)}</option>`;
 const select=(id,title,items,value)=>`<label>${title}<select id="${id}">${Object.entries(items).map(([k,v])=>opt(k,v,String(value))).join('')}</select></label>`;
 const slider=(id,title,min,max,step,value,unit='')=>`<label><span class="row"><span>${title}</span><strong id="${id}-value">${value}${unit}</strong></span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${value}"></label>`;
 const switches=(id,items,sel,duo=false)=>`<div id="${id}" class="switches ${duo?'duo':''}">${Object.entries(items).map(([key,label])=>`<button type="button" data-key="${esc(key)}" aria-pressed="${key===String(sel)}">${esc(label)}</button>`).join('')}</div>`;
 const legend=items=>items.map(([name,color])=>`<span><i class="swatch" style="--swatch:${color}"></i>${esc(name)}</span>`).join('');
-const headings={commute:'Door to door',board:'Railway map',platform:'Station crowds',ferry:'Ferry crossing',growth:'Changing neighborhoods',resilience:'Island disruptions',tour:'A morning on Oʻahu',island:'Oʻahu in motion',compare:'Before & after',race:'Race your commute',reach:'How far can you go?',flows:'Where people travel',ride:'Ride along',time:'Time back',stress:'Stress tests'};
+const headings={commute:'Door to door',board:'Railway map',platform:'Station crowds',ferry:'Ferry crossing',growth:'Changing neighborhoods',resilience:'Island disruptions',tour:'A morning on Oʻahu',island:'3D island',compare:'Before & after',race:'Race your commute',reach:'How far can you go?',flows:'Where people travel',ride:'Ride along',time:'Time back',stress:'Stress tests'};
+const viewHints={
+ island:'Drag to rotate. Choose a station to fly there.',
+ compare:'Drag the divider to compare networks.',
+ reach:'Choose a starting point and time limit to see what you can reach.',
+ flows:'Compare trips by time and travel mode.',
+ tour:'Play the morning commute or pick a scene.',
+ ride:'Choose a train, direction and seat.',
+ ferry:'Choose a crossing and watch the trip from the boat.',
+ board:'Choose a line or station to plan a ride.',
+ platform:'See how arrivals and departures affect waiting passengers.',
+ commute:'Compare driving with transit, including walking, waiting and fares.',
+ growth:'See how neighborhood changes affect nearby services.',
+ race:'Start two commutes together and compare arrival times.',
+ time:'Turn minutes saved on a round trip into hours and dollars per year.',
+ stress:'Choose a disruption to test delays.',
+ resilience:'Check which routes remain available during a disruption.',
+ 'fare-policies':'Compare fares and subsidies in the Fares tab.',
+ 'future-demand':'Test the network through 2050 in Growth.'
+};
 const modeNames={car:'Car',bus:'Bus',rail:'Rail',ferry:'Ferry'};
-const selectedView=()=>get(headings,location.hash.slice(1),'island');
+const previewFrame=window.frameElement?.dataset.walkPage==='sims'?window.frameElement:null;
+let active=false,frameId,live,first=true;
+const sceneLinks=[...document.querySelectorAll('#views [data-scene]')];
+const sceneLink=id=>sceneLinks.find(a=>a.dataset.scene===id);
 const defaultTime=query.has('time')&&Number.isFinite(+query.get('time'))?clamp(+query.get('time'),0,86399):27000;
 const entries={},s={
-  view:selectedView(),plan:'coordinated',entry:{},dayType:'weekday',date:'2026-12-07',now:defaultTime,
+  view:'compare',plan:'draft',entry:{},dayType:'weekday',date:'2026-12-07',now:defaultTime,
   split:.5,labels:true,playing:false,weight:[5,20,50].includes(+query.get('weight'))?+query.get('weight'):5,
   budget:30,travel:'proposal',origin:places.kapolei,arcMode:'all',arcPlace:'all',
   corridor:CORRIDORS.find(c=>c.id===query.get('corridor'))?.id||'west',weather:'clear',purpose:'all',calm:matchMedia('(prefers-reduced-motion: reduce)').matches,display:true,speak:false,express:false,ferryID:'ewaHonoluluFerry',preset:'rail',depart:defaultTime,elapsed:0,
@@ -52,10 +74,14 @@ function transport(){
   const weekday=new Date(s.date+'T12:00:00Z').getUTCDay();
   s.dayType=weekday===6?'saturday':weekday===0?'sunday':'weekday';
   s.entry=entries[s.plan]||{};
-  const study=buildStudy(s.entry,s.dayType);
+  // Reuse the live calculation whenever possible. Only alternate dates and
+  // saved/reference networks require a separate model run.
+  const shared=s.plan==='draft'&&live.draft.busPlan.dayType===s.dayType&&live.reference;
+  const study=shared ? {current:{result:live.reference},selected:{result:live.result},plan:live.draft.busPlan}
+    : buildStudy(s.entry,s.dayType);
   s.reference=study.current.result;
   s.proposalsOnly=s.entry.busStudyEnabled===false;
-  s.result=study[s.proposalsOnly?'coordinated':entries[s.plan]?study.selected.id:s.plan].result;
+  s.result=(s.proposalsOnly?study.coordinated:entries[s.plan]?study.selected:study[s.plan]).result;
   s.planSettings=study.plan;s.routes=timetables(s.result);
   planGraph=null;
   s.suppressed=new Set();
@@ -68,20 +94,22 @@ function transport(){
   s.pair=data.snapshot(s,true);
 }
 function designOptions(){
-  if(query.get('source')==='explorer'){
+  if(first&&query.get('source')==='explorer')try{
     const item=JSON.parse(sessionStorage.getItem('oahu-motion-corridor')||'null');
     if(item?.config&&item.config.corridor===s.corridor){
       s.explorer=item;
       s.preset='explorer';
     }
-  }
-  const draft=JSON.parse(sessionStorage.getItem('oahu-motion-draft')||'null');
-  const saved=JSON.parse(localStorage.getItem('oahu-rail-designs-v1')||'[]');
+  }catch{}
+  for (const id of Object.keys(entries))delete entries[id];
+  for(const option of [...$('plan').options])if(option.value.startsWith('saved-'))option.remove();
+  entries.draft=live.draft;
+  const saved=live.saved;
   const add=(id,label,entry)=>{
     if(!entry?.lines?.length)return;
     entries[id]=entry;$('plan').add(new Option(label,id));
   };
-  add('draft','From Transit Designer',draft);
+
   if(Array.isArray(saved))saved.slice(0,30).forEach((it,i)=>add('saved-'+i,it.name,it));
 }
 function selectNetwork(){
@@ -92,6 +120,7 @@ function selectNetwork(){
     s.plan='coordinated';transport();
   }
   $('plan').value=s.plan;
+  document.dispatchEvent(new Event('trip-design-change'));
   const blocked=s.result.lineResults.filter(l=>l.serviceBlocked);
   $('status').textContent=message||(s.proposalsOnly?'This design has bus integration off. The comparison uses the road-only baseline. ':'')+(blocked.length?'Excluded from service · '+blocked.map(l=>l.name).join(', '):'');
 }
@@ -128,22 +157,33 @@ function move(value,play=false){
   render();
 }
 function motionFrame({seconds,playing}){
+  const previousMinute=Math.floor(s.now/60);
   const t=Math.min(playbackLimit(),seconds);
   if(s.view==='race')s.elapsed=t;
   else if(s.view==='stress'){s.stressElapsed=t;s.now=Math.min(86399,s.stressTime+t)}
   else if(aboard()&&s.journey)s.now=s.journey.start+s.journey.begin+t;
   else if(s.localLimit==null)s.now=t;
   if(playing&&seconds>=playbackLimit())clockwork.pause();
+  if(Math.floor(s.now/60)!==previousMinute)document.dispatchEvent(new Event('trip-clock'));
   render();
 }
-function setSpeed(rate){clockwork.setRate(+rate);$('rate').value=String(rate)}
+// The guided tour runs in video time and keeps its own speed.
+const tourRates=[.5,.75,1,1.25,1.5,2];
+function speedMenu(view){
+  const rates=view==='tour'?tourRates:DAY_RATES;
+  $('rate').replaceChildren(...rates.map(rate=>new Option(rate+'×',String(rate))));
+}
+function setSpeed(rate){
+  clockwork.setRate(Number(rate));
+  $('rate').value=String(clockwork.rate);
+}
 function fillRange(el){
   const span=Number(el.max)-Number(el.min);
   el.style.setProperty('--progress',(span?100*(el.value-el.min)/span:0)+'%');
 }
 function initClock(){
   options.addEventListener('input',e=>{if(e.target.type==='range')fillRange(e.target)});
-  clockwork=createPlaybackClock({seconds:s.now,onFrame:motionFrame,onPlayingChange:playing=>{
+  clockwork=createPlaybackClock({seconds:s.now,additionalRates:tourRates,onFrame:motionFrame,onPlayingChange:playing=>{
     s.playing=playing;$('toggle').setAttribute('aria-label',playing?'Pause simulation':'Play simulation');
     $('toggle').innerHTML=playing?'Ⅱ':'<span aria-hidden="true">▶</span>';
     render();
@@ -155,18 +195,23 @@ function initClock(){
   };
   listen('minute',v=>move(+v,true),'input');
   $('ticks').onclick=e=>{if(e.target.dataset.t)move(+e.target.dataset.t,true)};
-  listen('rate',v=>{setSpeed(v);if(!['ride','ferry','stress','race','commute','platform','tour','resilience'].includes(s.view))s.mapRate=+v});
+  listen('rate',v=>{
+    setSpeed(v);
+    if(s.view==='tour')s.tourRate=clockwork.rate;
+    else s.mapRate=clockwork.rate;
+  });
 }
-const livery=()=>[['1 dot ≈ '+s.weight+' cars',paint.free],['Heavy',paint.heavy],['Bus',paint.bus],['Rail',s.view==='island'?'#ffda89':paint.rail],['Ferry',paint.ferry]];
+const livery=()=>[['1 dot ≈ '+s.weight+(s.weight===1?' car':' cars'),paint.free],['Heavy',paint.heavy],['Bus',paint.bus],['Rail',s.view==='island'?'#ffda89':paint.rail],['Ferry',paint.ferry]];
 function layerControls(){
   listen('weight',v=>{s.weight=+v;s.pair=data.snapshot(s,true);key(livery());render()});
 }
-const weightControl=()=>select('weight','Cars per dot',{5:'5 · Detailed',20:'20 · Balanced',50:'50 · Light'},s.weight);
+const weightControl=()=>select('weight','Cars per dot',{1:'1 · Individual',5:'5 · Detailed',20:'20 · Balanced',50:'50 · Light'},s.weight);
 function islandPanel(){
+  side.innerHTML='<div class="live-values" id="island-values"></div><a href="#ride">Ride a train →</a>';
   const stops=Array.from(data.stationData.values());
   const locations={all:'Whole island',merge:'H-1 / H-2 merge',harbor:'Pearl Harbor',...names(stops)};
   options.innerHTML=`<h2>Explore the island</h2>${select('locate','Fly to',locations,'all')}
-    ${weightControl()}${select('island-weather','Weather',weatherNames,s.weather)}<div id="atlas-link"></div><p>Drag to orbit. Pinch or scroll to zoom. Select a station to move closer.</p>
+    ${weightControl()}${select('island-weather','Weather',weatherNames,s.weather)}<div id="atlas-link"></div><p>Pinch or scroll to zoom.</p>
     ${switches('lighting',{6:'Sunrise',12:'Noon',18:'Sunset',21:'Night'},-1,true)}`;
   layerControls();key(livery());listen('island-weather',v=>{s.weather=v;render()});
   bindGroup('lighting',h=>move(+h*3600,true));
@@ -178,7 +223,10 @@ function islandPanel(){
   const surface=!!world;
   if(world)world.fly(null,null,true);else map.frame();
   toggle('island-canvas',surface);toggle('flat',!surface);
-  if(!surface)note('3D needs WebGL. Showing the island in 2D.');
+  if(!surface){
+    $('island-weather').closest('label').hidden=true;
+    note('3D needs WebGL. Showing the island in 2D.');
+  }
 }
 function flyTo(p){
   if(s.view!=='island')return;
@@ -192,18 +240,25 @@ function flyTo(p){
   render();
 }
 function comparePanel(){
-  $('plan-wrap').hidden=false;
-  options.innerHTML=`<h2>Same place, same time</h2>
-   ${select('focus','Map focus',{core:'Pearl City to town',west:'Kapolei',wind:'Windward',town:'Honolulu',all:'Whole island'},'core')}
-   ${weightControl()}<p>Drag the divider to compare ${s.proposalsOnly?'roads alone':'current service'} on the left with the chosen network on the right.</p>`;
-  listen('focus',v=>{
-    const p={core:null,west:places.kapolei,wind:places.kaneohe,town:places.downtown}[v];
-    if(v==='core')fit();else map.frame(p?xy(p):null,p?4:1);render();
-  });
+  const areas={core:'Pearl City to town',west:'Kapolei to town',ewa:'ʻEwa to town',central:'Mililani to town',
+    windward:'Windward to town',coast:'Waiʻanae to town',town:'Honolulu',all:'Whole island'};
+  options.innerHTML=`<h2>Traffic comparison</h2>
+   ${select('focus','Map focus',areas,s.focus)}
+   ${weightControl()}`;
+  function focus(v){
+    s.focus=v;
+    const center={west:[21.345,-158.004,2.25],ewa:[21.32,-157.971,3.3],central:[21.39,-157.96,2.55],
+      coast:[21.38,-158.055,1.57],windward:[21.35,-157.835,2.9],town:[21.305,-157.855,4]}[v];
+    if(v==='core')fit();
+    else if(center)map.frame(xy({lat:center[0],lon:center[1]}),center[2]);
+    else map.frame();
+    render();
+  }
+  listen('focus',focus);
   layerControls();toggle('split',true);key(livery());
-  $('before-title').textContent=s.proposalsOnly?'Roads only':'Current';
+  $('before-title').textContent=s.proposalsOnly?'Roads only':'Current service';
   $('after-title').textContent=$('plan').selectedOptions[0].textContent;
-  changeSplit(s.split);fit();
+  changeSplit(s.split);focus(s.focus);
 }
 function changeSplit(v){
   s.split=clamp(v,.03,.97);$('cut').style.left=s.split*100+'%';
@@ -212,14 +267,22 @@ function changeSplit(v){
 function trafficSummary(){
   const a=s.pair.baseline.summary,b=s.pair.design.summary;
   if(s.view==='compare'){
-    const diff=a.carsOnRoad-b.carsOnRoad;
-    side.innerHTML=`<span class="small-cap">Modeled cars on roads</span><strong class="lead-num">${Math.abs(diff)<.5?'No change':fmt(Math.abs(diff))+(diff>=0?' fewer':' more')}</strong>
-      ${stat(s.proposalsOnly?'Roads only':'Current',fmt(a.carsOnRoad))}${stat('Selected network',fmt(b.carsOnRoad))}
-      ${stat('Slow roads · km',fmt(a.congestedKm)+' → '+fmt(b.congestedKm))}${stat('Mean road speed',fmt(a.avgSpeedMph,1)+' → '+fmt(b.avgSpeedMph,1)+' mph')}
-      <p>Islandwide estimates. The divider changes how much of each map you see.</p>`;
+    const diff=Math.round(a.carsOnRoad)-Math.round(b.carsOnRoad);
+    const delta=!diff?'No change':fmt(Math.abs(diff))+(diff>=0?' fewer':' more');
+    $('quick-delta').innerHTML=`<span>Cars at this time</span><span>${fmt(a.carsOnRoad)} → ${fmt(b.carsOnRoad)}</span><strong>${delta}</strong>`;
+    const left=s.proposalsOnly?'Roads only':'Current';
+    const right=s.plan==='draft'?'Your design':'Selected';
+    const row=(label,x,y,digits=0)=>`<tr><th scope="row">${label}</th><td>${fmt(x,digits)}</td><td>${fmt(y,digits)}</td></tr>`;
+    side.innerHTML=`<span class="small-cap">Cars on roads at this time</span>
+      <strong class="lead-num">${delta}</strong>
+      <table class="changes"><thead><tr><td></td><th scope="col">${left}</th><th scope="col">${right}</th></tr></thead><tbody>
+      ${row('Cars',a.carsOnRoad,b.carsOnRoad)}
+      ${row('Slow km',a.congestedKm,b.congestedKm)}
+      ${row('Avg. mph',a.avgSpeedMph,b.avgSpeedMph,1)}
+      </tbody></table>${s.plan==='draft'?'<a class="compare-results" href="#results">Daily trips &amp; costs →</a>':''}`;
   }else{
     const active=data.vehicles(s,true);
-    side.innerHTML=`<span class="small-cap">Modeled cars on roads</span><strong class="lead-num">${fmt(b.carsOnRoad)}</strong>${Object.entries(modeNames).slice(1).map(([m,n])=>stat(n==='Rail'?'Trains':n==='Bus'?'Buses':'Ferries',active.filter(p=>p.mode===m).length)).join('')}<a href="#ride">Ride a train →</a>`;
+    $('island-values').innerHTML=`<span class="small-cap">Modeled cars on roads</span><strong class="lead-num">${fmt(b.carsOnRoad)}</strong>${Object.entries(modeNames).slice(1).map(([m,n])=>stat(n==='Rail'?'Trains':n==='Bus'?'Buses':'Ferries',active.filter(p=>p.mode===m).length)).join('')}`;
   }
 }
 function calcReach(renew=true){
@@ -292,10 +355,10 @@ function racePanel(){
   if(!r.railAvailable&&s.preset==='rail')s.preset='bus';
   const fromExplorer=s.explorer?.config.corridor===s.corridor;
   if(s.preset==='explorer'&&!fromExplorer)s.preset='balanced';
-  const cases={...(fromExplorer?{explorer:'From Island Explorer'}:{}),baseline:'Current setup',bus:'Better bus service',...(r.railAvailable?{rail:'Connected rail'}:{}),balanced:'Bus + rail upgrades',road:'One more lane'};
+  const cases={...(fromExplorer?{explorer:'Your corridor test'}:{}),baseline:'Current setup',bus:'Better bus service',...(r.railAvailable?{rail:'Connected rail'}:{}),balanced:'Bus + rail upgrades',road:'One more lane'};
   if(!r.railAvailable)cases.balanced='More bus riders';
   options.innerHTML=`<h2>Try a trip</h2>${select('corridor','Corridor',Object.fromEntries(CORRIDORS.map(c=>[c.id,c.name.replace('→','↔')])),s.corridor)}
-  ${select('preset','Island Explorer scenario',cases,s.preset)}
+  ${select('preset','Corridor test',cases,s.preset)}
   <label>Leave at<input id="depart" type="time" step="60" value="${[Math.floor(s.depart/3600),Math.floor(s.depart/60)%60].map(v=>String(v).padStart(2,'0')).join(':')}"></label>`;
   const update=()=>{
     race(s,$('analysis'),side,clockwork.pause);
@@ -339,10 +402,11 @@ function updateEvent(){
   const index=Math.min(rows.length-1,Math.floor(s.stressElapsed/60)),r=trial.row=rows[index];
   const max=rows.at(-1).peakQueue;
   $('begin').disabled=!test.available||!playbackLimit();
-  $('toggle').disabled=$('begin').disabled;
-  $('minute').disabled=$('begin').disabled;
+  // Do not offer a timeline with no service or demand to play.
+  toggle('scrub',!$('begin').disabled);
+  $('begin').setAttribute('aria-describedby','insights');
   if(!test.available){
-    side.innerHTML=`<p>${test.eligible?'No active service or demand for this event. Change the network or start time.':'Choose a weekday from 5:30 am to 8:59 am to test the zipper lane.'}</p>`;
+    side.innerHTML=`<p>${test.eligible?'No active service or demand for this event. Change the network or start time.':'Choose a weekday when the zipper lane is running. Check its hours under Roads.'}</p>`;
     return;
   }
   const points=rows.map((row,i)=>(i/(rows.length-1)*210).toFixed(1)+','+(52-47*row.queue/(max||1)).toFixed(2)).join(' ');
@@ -360,56 +424,69 @@ function updateEvent(){
 }
 function light(){const h=s.now/3600;return h<6.2||h>=18.7?'dusk':h<8||h>=16.5?'golden':'daylight'}
 const panels={island:islandPanel,compare:comparePanel,flows:flowsPanel,ride:()=>ride.panel(),ferry:()=>ride.panel(),reach:reachPanel,time:backPanel,race:racePanel,stress:stressPanel};
-const selectedGroups={explore:'island',ride:'ride',plan:'growth'};
 function groupView(view){
-  const group=$(view).dataset.section;
-  selectedGroups[group]=view;
-  for(const a of document.querySelectorAll('#views a'))a.hidden=a.dataset.section!==group;
-  for(const b of document.querySelectorAll('[data-group]'))b.setAttribute('aria-pressed',b.dataset.group===group);
+  for(const link of document.querySelectorAll('[data-quick]')){
+    if(link.dataset.quick===view)link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  const other=!document.querySelector('[data-quick][aria-current]');
+  $('sim-directory').classList.toggle('other-view',other);
+  $('sim-directory').firstChild.textContent=(other?sceneLink(view).textContent:'All views')+' ';
 }
 function show(view){
+  expand(false);
+  const current=$('plan').querySelector('[value="current"]');
+  current.disabled=current.hidden=view==='compare';
+  if(view==='compare'&&s.plan==='current'){s.plan='draft';selectNetwork()}
+  $('plan-label').textContent=view==='compare'?'Compare with':'Network';
   const resume=s.playing&&['island','compare','reach','flows'].includes(s.view)&&['island','compare','reach','flows'].includes(view);
   clockwork.pause();ride.dispose();extra.reset();
   if(s.view!==view&&['ride','ferry'].includes(view)&&!s.boardRequest){
     s.lens=view==='ferry'?'deck':'window';s.stop=null;s.reverse=false;
   }
+  const openingTrip=view==='commute'&&s.plannedTrip;
+  if(openingTrip)s.now=openingTrip.time;
   s.view=view;groupView(view);s.startAt=Math.floor(s.now/60)*60;
-  $('rate').disabled=false;
+  speedMenu(view);
   $('view-select').value=view;
-  $('toggle').disabled=false;$('minute').disabled=false;
   s.area=null;s.incident=null;s.journey=null;lastHour=-1;previousPair=null;
   const stats=view==='time'||view==='race';
-  const nav=document.querySelectorAll('#views a');
+  const nav=sceneLinks;
   for(const a of nav){
-    if(a.hash==='#'+view){
+    if(a.dataset.scene===view){
       a.setAttribute('aria-current','page');
       const x=a.offsetLeft;
       if(x<$('views').scrollLeft||x+a.offsetWidth>$('views').scrollLeft+$('views').clientWidth)$('views').scrollLeft=Math.max(0,x-10);
     }else a.removeAttribute('aria-current');
   }
-  $('heading').textContent=headings[view];$('workspace').dataset.view=view;
+  $('heading').textContent=headings[view];$('view-hint').textContent=viewHints[view];$('workspace').dataset.view=view;
   options.replaceChildren();side.replaceChildren();delete side.dataset.ride;
   note('');key([]);
   for(const id of ['window-frame','split','flat','island-canvas','labels','analysis','station-view'])toggle(id,false);
   toggle('plan-wrap',!['race','growth'].includes(view));toggle('date-wrap',!['time','growth'].includes(view));
   toggle('scrub',view!=='time');toggle('analysis',stats);
+  toggle('quick-delta',view==='compare');
   toggle('map-actions',['compare','island','flows','reach','stress'].includes(view));toggle('expand',!stats);
   if(!stats&&!aboard()&&!extra.panels[view])toggle('flat',view!=='island'||!world);
   allDayClock();
   if(!aboard()&&view!=='stress'&&view!=='race')move(s.now);
-  if(aboard()||view==='race'||view==='stress')setSpeed(aboard()?10:150);
-  else setSpeed(s.mapRate||60);
+  setSpeed(view==='tour'?s.tourRate??1:s.mapRate);
   if(view==='stress')s.stressTime=Math.floor(s.now/60)*60;
   if(view==='race'&&!s.raceView)s.depart=Math.floor(s.now/60)*60;
   s.pair=data.snapshot(s,true);
   (extra.panels[view]||panels[view])();
   options.querySelectorAll('input[type=range]').forEach(fillRange);
   render();draw();if(resume)clockwork.play();
+  if(openingTrip)requestAnimationFrame(()=>{
+    if(s.view!=='commute'||!active)return;
+    $('theater').scrollIntoView({block:'center',behavior:'instant'});
+    if(!s.calm)clockwork.play();
+  });
 }
 function draw(){
   const v=s.view;
   if(v==='time')return;
-  const t=clockwork.seconds;
+  const t=Math.min(clockwork.seconds,playbackLimit());
   const displayed=v==='race'?s.depart+s.elapsed:s.localStart!=null?s.localStart+t:s.now;
   if(v==='island'||v==='flows'){
     const id=v==='island'?'lighting':'direction';
@@ -421,7 +498,7 @@ function draw(){
     }
   }
   $('minute').value=t;fillRange($('minute'));$('clock').textContent=v==='tour'?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):clock(displayed,true);$('minute').setAttribute('aria-valuetext',$('clock').textContent);
-  if(extra.panels[v]){extra.draw(Math.min(t,playbackLimit()));return}
+  if(extra.panels[v]){extra.draw(t);return}
   if(v==='race'){progress(s);return}
   if(aboard()&&!s.journey){map.draw(s);return}
   if(v==='flows'){if(lastHour!==Math.floor(s.now/3600))flowData();map.draw(s);return}
@@ -463,46 +540,45 @@ function expand(value){
 }
 function init(){
   initClock();
-  for(const b of document.querySelectorAll('[data-group]')){
+  for(const b of document.querySelectorAll('#comparison-view [data-group]')){
     const group=document.createElement('optgroup');group.label=b.textContent;$('view-select').append(group);
-    const id=b.dataset.group;b.onclick=()=>{location.hash=selectedGroups[id]};
-    for(const a of document.querySelectorAll('#views a[data-section="'+id+'"]'))group.append(new Option(a.textContent,a.hash.slice(1)));
+    const id=b.dataset.group;
+    for(const a of document.querySelectorAll('#views a[data-section="'+id+'"]'))group.append(new Option(a.textContent,a.dataset.scene));
   }
-  listen('view-select',v=>location.hash=v);
-  try{designOptions()}catch{}
-  s.plan=[...$('plan').options].some(o=>o.value===query.get('design'))?query.get('design'):'coordinated';
+  const directory=$('view-library');
+  for(const b of document.querySelectorAll('#comparison-view [data-group]')){
+    const section=document.createElement('section'),label=document.createElement('h3');
+    label.textContent=b.textContent;section.append(label);
+    for(const link of document.querySelectorAll('#views a[data-section="'+b.dataset.group+'"]')){
+      const item=document.createElement('a'),title=document.createElement('strong'),caption=document.createElement('span');
+      item.href=link.getAttribute('href');title.textContent=link.textContent;caption.textContent=viewHints[link.dataset.scene];
+      item.dataset.target=link.dataset.scene;item.append(title,caption);section.append(item);
+      item.onclick=()=>directory.close();
+    }
+    $('view-list').append(section);
+  }
+  $('sim-directory').onclick=()=>{
+    for(const link of directory.querySelectorAll('[data-target]'))link.setAttribute('aria-current',link.dataset.target===s.view?'page':'false');
+    directory.showModal();
+  };
+  $('view-close').onclick=()=>directory.close();
+  listen('view-select',v=>{
+    $('view-select').value=s.view;
+    const target=sceneLink(v);
+    if(target)target.click();
+  });
   $('date').min=data.gt.meta.startDate;$('date').max=data.gt.meta.endDate;
-  const date=query.get('date');
-  s.date=date&&date>=$('date').min&&date<=$('date').max?date:data.gt.meta.defaultDate;
-  function matchDay(){
-    const type=entries[s.plan]?.busPlan?.dayType;
-    if(!['saturday','sunday','weekday'].includes(type)||entries[s.plan].busStudyEnabled===false)return;
-    const weekday=new Date(s.date+'T12:00:00Z').getUTCDay();
-    if(type===(weekday===0?'sunday':weekday===6?'saturday':'weekday'))return;
-    const start=new Date(data.gt.meta.defaultDate+'T12:00:00Z');
-    const wanted={weekday:1,saturday:6,sunday:0}[type];
-    start.setUTCDate(start.getUTCDate()+(wanted-start.getUTCDay()+7)%7);
-    s.date=start.toISOString().slice(0,10);$('date').value=s.date;
-  }
-  if(!date)matchDay();
-  $('date').value=s.date;
-  selectNetwork();
   map=map2D($('flat'),base.base,data,onMap);
   toggle('island-canvas',true);
   try{world=createIsland($('island-canvas'),$('labels'),base,data,flyTo)}
   catch(err){console.warn('Island unavailable',err)}
-  const context={s,$,options,side,data,world,base,map,esc,select,switches,slider,listen,bindGroup,localClock,toggle,move,clockwork,setSpeed,light,render,note,key,expand,fillRange};
+  const context={s,$,options,side,data,world,base,map,esc,select,switches,slider,listen,bindGroup,localClock,toggle,move,clockwork,light,render,note,key,expand,fillRange};
   extra=extraPanels(context);ride=rideControls(context);
-  if(s.view==='ride'){
-    s.lens=['cabin','left','right','front','follow','window'].includes(query.get('lens'))?query.get('lens'):'window';
-    if(data.stationData.has(query.get('station')))s.boardRequest={stop:query.get('station')};
-  }
-  if(s.view==='ferry')s.lens='deck';
   listen('date',v=>{
     if(!$('date').checkValidity()||!v){$('date').value=s.date;return}
     s.date=v;selectNetwork();show(s.view);
   });
-  listen('plan',v=>{s.plan=v;matchDay();selectNetwork();show(s.view)});
+  listen('plan',v=>{s.plan=v;selectNetwork();show(s.view)});
   listen('divider',v=>changeSplit(+v/100),'input');
   function moveSplit(e){const rect=$('screen').getBoundingClientRect();changeSplit((e.clientX-rect.left)/rect.width)}
   $('divider').onpointerdown=e=>{e.preventDefault();$('divider').focus({preventScroll:true});$('divider').setPointerCapture(e.pointerId);drag=true;moveSplit(e)};
@@ -514,24 +590,110 @@ function init(){
   for(const [id,f] of [['plus',1.5],['minus',1/1.5]])$(id).onclick=()=>{(s.view==='island'&&world?world:map).zoom(f);render()};
   $('home').onclick=()=>{
     if(s.view==='island'&&world){fit();$('atlas-link').replaceChildren()}
-    else map.frame();
+    else{
+      map.frame();
+      if(s.view==='compare')$('focus').value=s.focus='all';
+      if(s.view==='island'){$('locate').value='all';$('atlas-link').replaceChildren()}
+    }
     render();
   };
-  window.addEventListener('hashchange',()=>{expand(false);show(selectedView())});
+
   new ResizeObserver(()=>render()).observe($('screen'));
   toggle('loading',false);$('workspace').setAttribute('aria-busy','false');
-  show(s.view);
-  function tick(){
-    if(requested||(world?.moving&&(s.view==='island'||s.view==='growth'||aboard()&&!ride.local()&&s.journey))||(s.area&&performance.now()-s.area.since<1150)){
-      requested=false;draw();
-    }
-    requestAnimationFrame(tick);
-  }
-  tick();
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&['island','compare','flows','board'].includes(s.view))clockwork.play();
 }
-Promise.all([loadIsland(),loadSurface()]).then(([assets,surface])=>{data=assets;base=surface;init()}).catch(error=>{
-  console.error(error);
-  toggle('loading',true);$('loading').textContent='Could not prepare the simulations. '+error.message;
-  const retry=document.createElement('button');retry.textContent='Reload';retry.className='solid';retry.onclick=()=>location.reload();$('loading').append(retry);
-});
+function tick(){
+  if(!active)return;
+  if(requested||(world?.moving&&(s.view==='island'||s.view==='growth'||aboard()&&!ride.local()&&s.journey))||(s.area&&performance.now()-s.area.since<1150)){
+    requested=false;draw();
+  }
+  frameId=requestAnimationFrame(tick);
+}
+function enter(view,source){
+  live=source;
+  const {trip}=source;
+  active=true;
+  s.now=s.depart=s.stressTime=trip.time;
+  s.weight=trip.weight;s.mapRate=trip.rate||DEFAULT_DAY_RATE;
+  s.corridor=trip.corridor==='all'?'west':trip.corridor;
+  if(first)s.focus=query.has('corridor')?trip.corridor:'core';
+  s.date=trip.date>=$('date').min&&trip.date<=$('date').max?trip.date:data.gt.meta.defaultDate;
+  $('date').value=s.date;
+  designOptions();
+  const choice=first&&query.get('design');
+  s.plan=choice&&[...$('plan').options].some(o=>o.value===choice)?choice:'draft';
+  if(view==='compare'&&s.plan==='current')s.plan='draft';
+  selectNetwork();
+  if(first&&view==='ride'){
+    s.lens=['cabin','left','right','front','follow','window'].includes(query.get('lens'))?query.get('lens'):'window';
+    if(data.stationData.has(query.get('station')))s.boardRequest={stop:query.get('station')};
+    s.view='ride';
+  }
+  if(view==='ferry')s.lens='deck';
+  first=false;
+  show(view);
+  tick();
+  if(previewFrame){
+    // Each stop uses the real view and playhead. The parent owns the clock
+    // so a single pause or seek also controls every vehicle in this frame.
+    let scene=null;
+    previewFrame.walkScene={
+      has3D:!!world,
+      render(id,t){
+        const target=!world&&id!=='compare'?(id==='ride'?'board':'commute'):id;
+        if(target!==scene){
+          scene=target;
+          s.now=27000;
+          if(target==='ride'){
+            s.lens='cabin';s.boardRequest={stop:'makaha',id:'eastWest',reverse:false};
+          }
+          if(target==='ferry'){s.ferryID='ewaHonoluluFerry';s.lens='deck';s.reverse=false}
+          if(target!==s.view)show(target);
+        }
+        if(scene==='compare'){
+          move(27000+t*10);
+          const phase=Math.max(0,Math.min(1,(t-1)/6));
+          changeSplit(s.calm?.5:.5+.34*Math.cos(phase*Math.PI));
+        }else if(scene==='ride'&&s.journey){
+          const lens=t<4.7?'cabin':'front';
+          if(s.lens!==lens){
+            s.lens=lens;toggle('window-frame',lens==='front');
+            for(const b of $('lens').children)b.setAttribute('aria-pressed',b.dataset.key===lens);
+          }
+          move(1+t*9);
+        }else if(scene==='ferry'&&s.journey){
+          move(s.journey.route.span-200+t*21);
+        }else if(scene==='board')move(27000+t*37);
+        else if(scene==='commute')move(playbackLimit()*(.08+t*.1));
+        else throw new Error('No scheduled trip for this view');
+      },
+    };
+  }else if(!s.calm&&['island','flows','board'].includes(s.view))clockwork.play();
+}
+function context(){
+  if(!active)return;
+  const dayClock=['compare','island','reach','flows','board'].includes(s.view);
+  return {...live.trip,time:s.view==='commute'?s.startAt:dayClock?Math.min(86399,Math.floor(s.now)):live.trip.time,
+    corridor:['west','ewa','central','windward','coast','all'].includes(s.focus)?s.focus:live.trip.corridor,
+    date:s.date,rate:s.mapRate,weight:s.weight};
+}
+function leave(){
+  const trip=context();
+  active=false;cancelAnimationFrame(frameId);
+  clockwork.pause();ride.dispose();extra.reset();expand(false);
+  return trip;
+}
+export async function prepareViews(){
+  [data,base]=await Promise.all([loadIsland(),loadSurface()]);
+  init();
+  return {get active(){return active}, island:data,enter, open:show, context, leave, pause:()=>clockwork.pause(),
+    setJourney(journey){s.plannedTrip=journey;s.now=journey.time;s.date=journey.date},
+    tripNetwork(date,time){
+      clockwork.pause();
+      if(s.date!==date){s.date=date;$('date').value=date;selectNetwork()}
+      if(['compare','island','reach','flows','board'].includes(s.view))move(time);
+      const reference=s.proposalsOnly?buildStudy({},s.dayType).current.result:s.reference;
+      return {reference,result:s.result,settings:s.planSettings,proposalsOnly:s.proposalsOnly,
+        projects:s.plan==='current'?null:s.entry.roadProjects,title:$('plan').selectedOptions[0].textContent};
+    }
+  };
+}

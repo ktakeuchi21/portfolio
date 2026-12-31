@@ -199,9 +199,9 @@ export const RAIL_METHODOLOGY = Object.freeze([
   `Daily person-trip demand is distributed across ${SYNTHETIC_MARKETS.length} neighborhood pairs using the selected weights and hourly profile. Journeys reverse direction through the day. Trips count one-way journeys.`,
   "A market can use transit when different stations serve both endpoints. Coverage tapers as each endpoint approaches the catchment edge. Access takes the shorter of walking time or feeder time plus the transfer penalty. Feeder travel stays separate from road assignments.",
   "The station pair with the largest potential shift is selected for each market. Expected wait is half the interval. Running time includes acceleration, braking, intermediate dwell and the alignment-length factor. A vehicle speed ceiling differs from average service speed.",
-  "A logistic response to transit versus car travel time determines potential switching, capped by maximum willingness and station coverage. Fares, reliability, crowding preferences and induced demand are excluded.",
+  "A logistic response to transit versus car travel time determines potential switching, capped by maximum willingness and station coverage. Fare tests adjust switching relative to HOLO. Reliability, crowding preferences and newly generated trips are excluded.",
   "Each hour is limited by planned passengers per vehicle × vehicles per hour separately on every line segment and direction. Overloaded markets are reduced proportionally by their most constrained segment. The hourly service span is centered on 13:00. Demand outside service remains on the road.",
-  "Car trips avoided equal switched person trips divided by car occupancy. Car travel times use the selected road speed plus parking and stay fixed across the comparison.",
+  "Car trips avoided equal switched person trips divided by car occupancy. Network driving times use the selected road speed, directional lane rules and parking time.",
   "Iroquois Point markets use 28–38 km road detours around the harbor. A west/east harbor access-zone rule rejects direct cross-water access, including to untagged custom stops; some possible road access may be excluded.",
   "Nine northern town-bound markets share the selected daily demand total with every other market. Adding them redistributes that total. Their driving-distance inputs are 27–63 km along mapped coastal/highway corridors and stay fixed when service is disabled.",
   "Ferry boarding adds the selected dwell allowance to passenger waiting once per boarding, including transfers. It is separate from vessel running time and terminal fleet-recovery time. Connecting bus running time does not respond to traffic signals or road congestion.",
@@ -254,8 +254,32 @@ function zeroCosts() {
     annualCombinedCostChange: 0, annualDrivingCostBaseline: 0, annualDrivingCostDesign: 0, annualNetSavings: 0 };
 }
 
+// A station catchment is measured between the pins. Geometry and the
+// alignment multiplier still govern train time, track length and costs.
+// Published bus profiles keep selected calls, so their waypoints cannot
+// establish a gap in local service. Never waive a duplicate on any mode.
+function reviewSpacing(stops, vehicle, legKm, scheduledStops) {
+  const checks = [], spacingKm = [];
+  for (let i = 0; i + 1 < stops.length; i++) {
+    const a = stops[i], b = stops[i+1], km = distanceKm(a,b);
+    spacingKm.push(km);
+    let code;
+    if (a.id === b.id || km < 0.001) code = 'duplicate';
+    else if (vehicle.mode === 'rail') {
+      if (km < 0.15) code = 'close';
+      else if (km > 10) code = 'gap';
+    } else if (vehicle.mode === 'bus' && !scheduledStops) {
+      if (km < 0.1) code = 'close';
+      else if (km > 10 && vehicle.id !== 'concept-express-bus') code = 'gap';
+    }
+    if (code) checks.push({code, index:i, fromId:a.id, toId:b.id,
+      fromName:a.name, toName:b.name, km, routeKm:legKm[i]});
+  }
+  return {spacingKm, checks};
+}
+
 /** Pure, deterministic scenario; no network or current app state is read. */
-export function simulateRailDesign({ stations = [], config: supplied = {}, vehicleId = 'innovia', mode, costConfig = {}, legPaths, legMinutesOverride, scheduledHeadwayMinutes, unscaledLegIndices = [], skipDemand = false } = {}) {
+export function simulateRailDesign({ stations = [], config: supplied = {}, vehicleId = 'innovia', mode, costConfig = {}, legPaths, legMinutesOverride, scheduledHeadwayMinutes, scheduledStops = false, unscaledLegIndices = [], skipDemand = false } = {}) {
   const vehicle = transitVehicle(vehicleId, mode);
   const localCosts = vehicle.mode === 'rail' ? {} : Object.fromEntries(LINE_COST_KEYS.filter(key => Object.hasOwn(costConfig, key)).map(key => [key, costConfig[key]]));
   const config = normalizeRailConfig({ ...supplied, ...localCosts }, vehicle.id), warnings = [];
@@ -271,10 +295,11 @@ export function simulateRailDesign({ stations = [], config: supplied = {}, vehic
   const routeLegPaths = lineLegPaths({ stations: cleanStations, legPaths });
   const unscaled = new Set(Array.isArray(unscaledLegIndices) ? unscaledLegIndices.filter(Number.isInteger) : []);
   const legKm = routeLegPaths.map((path, index) => pathLengthKm(path) * (unscaled.has(index) ? 1 : config.alignmentFactor));
-  const routeKm = sum(legKm), valid = cleanStations.length >= 2 && routeKm >= 0.1;
-  if (!valid) warnings.push('Place at least two distinct stations to simulate a line.');
-  if (valid && legKm.some(n => n < 0.15)) warnings.push('Some consecutive stations are less than 150 m apart; check their order or placement.');
-  if (legKm.some(n => n > 10)) warnings.push('A station-to-station link exceeds 10 km; this may need intermediate stops or major engineering.');
+  const routeKm = sum(legKm);
+  const {spacingKm, checks:stopChecks} = reviewSpacing(cleanStations, vehicle, legKm, scheduledStops);
+  const duplicate = stopChecks.some(check => check.code === 'duplicate');
+  const valid = cleanStations.length >= 2 && routeKm >= 0.1 && !duplicate;
+  if (!valid) warnings.push(duplicate ? 'Repeated stop. This route is excluded.' : 'Add two distinct stops at least 100 m apart.');
   const scheduledLegs = Array.isArray(legMinutesOverride) && legMinutesOverride.length === legKm.length && legMinutesOverride.every(minutes => Number.isFinite(minutes) && minutes >= 0);
   const legMinutes = scheduledLegs ? [...legMinutesOverride] : legKm.map(km => segmentRunningMinutes(km, config.speedKmh, config.accelerationMps2));
   const oneWayMinutes = valid ? sum(legMinutes) + Math.max(0, cleanStations.length - 2) * config.dwellSeconds / 60 : 0;
@@ -395,11 +420,11 @@ export function simulateRailDesign({ stations = [], config: supplied = {}, vehic
   }
   costs.annualDrivingCostBaseline = baselineCarVehicleKm * config.drivingCostPerKm * config.demandDays;
   costs.annualDrivingCostDesign = costs.annualDrivingCostBaseline - costs.annualDrivingCostSaved;
-  if (valid && !markets.some(m => m.served)) warnings.push('No travel market has both endpoints served by distinct stations. Try moving stations or changing access assumptions.');
-  if (capacityUnservedPeople > 0.5) warnings.push(`${Math.round(capacityUnservedPeople).toLocaleString('en-US')} potential daily transit passenger trips remain in cars because of the planned segment capacity.`);
+  if (!skipDemand && valid && !markets.some(m => m.served)) warnings.push('No travel market has both endpoints served by distinct stations. Try moving stations or changing access assumptions.');
+  if (!skipDemand && capacityUnservedPeople > 0.5) warnings.push(`${Math.round(capacityUnservedPeople).toLocaleString('en-US')} potential daily transit passenger trips remain in cars because of the planned segment capacity.`);
   if (valid && config.serviceHours === 0) warnings.push('Service is off. Construction and maintenance costs remain, with no transit trips or operating fleet.');
   return {
-    valid, warnings, config, vehicle, mode: vehicle.mode, costConfig: Object.fromEntries(LINE_COST_KEYS.map(key => [key, config[key]])), stations: cleanStations, legPaths: routeLegPaths, routeKm, stationCount: cleanStations.length, legKm, legMinutes, markets, hourly, segmentLoads,
+    valid, warnings, stopChecks, spacingKm, config, vehicle, mode: vehicle.mode, costConfig: Object.fromEntries(LINE_COST_KEYS.map(key => [key, config[key]])), stations: cleanStations, legPaths: routeLegPaths, routeKm, stationCount: cleanStations.length, legKm, legMinutes, markets, hourly, segmentLoads,
     baseline: { carTrips: baselineCarTrips, carVehicleKm: baselineCarVehicleKm, avgTravelMinutes: baselineAverageMinutes, personTrips: config.demandTrips },
     design: { carTrips: baselineCarTrips - divertedCarTrips, railPassengerTrips, divertedCarTrips,
       carReductionPct: baselineCarTrips ? 100 * divertedCarTrips / baselineCarTrips : 0,

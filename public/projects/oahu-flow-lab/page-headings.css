@@ -1,4 +1,4 @@
-/* One title scale and opening rhythm across the four main pages. */
+/* One title scale and opening rhythm across the main pages. */
 body>main,body.rail-page>main,body.station-page>main{padding-top:20px}
 body>main.case-main{padding:20px 20px 0}
 body .site-header{padding-left:24px;padding-right:24px}
@@ -16,3 +16,10 @@ body.flow-page .site-header nav>a{min-height:44px;display:flex;align-items:cente
 @media(max-width:950px){body.flow-page .site-header{height:auto;flex-wrap:wrap;padding:12px 24px 10px;gap:5px 24px}body.flow-page .site-header nav{height:auto;gap:22px;flex-wrap:wrap}}
 @media(max-width:650px){body.flow-page .site-header{padding:12px 14px 10px}body.flow-page .site-header .brand{font-size:19px}body.flow-page .site-header nav{width:100%;gap:6px 12px;font-size:12px}body.flow-page .site-header nav>a{font-size:12px}}
 body.flow-page .site-header .brand{margin:0;width:auto}
+
+@media (min-width:951px) and (max-width:1190px) {
+ body.flow-page .site-header{gap:20px;padding-inline:20px}
+ body.flow-page .site-header nav{gap:16px}
+ body.flow-page .site-header:has(.walk-launch){flex-wrap:wrap;height:auto;gap:8px;padding-block:12px 0}
+ body.flow-page .site-header:has(.walk-launch) nav{order:3;width:100%;height:42px}
+}

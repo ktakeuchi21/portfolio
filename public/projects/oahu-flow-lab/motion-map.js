@@ -1,7 +1,7 @@
-import {xy,geo,clamp,dist,fmt} from './motion-model.js';
-import {paint,carsAt} from './motion-traffic.js';
+import {xy,geo,clamp,dist,fmt} from './motion-model.js?v=5.7.0';
+import {paint,carsAt} from './motion-traffic.js?v=5.7.0';
 import {lineLegPaths} from './transit-route-geometry.js?v=3.13.0';
-import {MARKET_CENTERS as places} from './rail-model.js?v=3.17.0';
+import {MARKET_CENTERS as places} from './rail-model.js?v=5.7.0';
 
 export const reachColors=['#6de2ab','#61c8ff','#bf97fa','#ffbc71'];
 const labelIds=['downtown','kapolei','haleiwa','kaneohe','waianae','kahuku','wahiawa','hawaiikai','mililani','ewa','laie','kailua','waipahu','aiea','airport','waikiki','makaha','pearlHighlands','iroquois','uh'];

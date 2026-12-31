@@ -1,4 +1,4 @@
-import {CORRIDORS,corridorStudy,clamp,clock,gains,fmt,money} from './motion-model.js';
+import {CORRIDORS,corridorStudy,clamp,clock,gains,fmt,money} from './motion-model.js?v=5.7.0';
 const modes={car:'Car',bus:'Bus',rail:'Rail'},colors={car:'#2a7887',bus:'#c47531',rail:'#8862b8'};
 const cars={
  car:'<path d="M2 19v-5l8-2 7-7h13l8 7 6 2 2 6H2Z"/><path fill="#e5f5ed" d="M14 12l5-5h4v5Zm11 0V7h4l5 5Z"/>',
@@ -9,7 +9,7 @@ const glyph=(id,cls)=>`<svg class="${cls}" viewBox="0 0 48 26" fill="${colors[id
 export const bar=(v,max,color)=>`<div class="meter"><i style="width:${clamp(100*v/(max||1),0,100)}%;--bar:${color}"></i></div>`;
 export const stat=(title,value)=>`<div class="stat"><span>${title}</span><strong>${value}</strong></div>`;
 export function raceData(s){
-  return corridorStudy(s.preset,s.corridor,s.depart/3600,s.explorer?.config,s.dayType==='weekday');
+  return corridorStudy(s.preset,s.corridor,s.depart/3600,s.explorer?.config,s.dayType==='weekday',s.result?.lanePlan);
 }
 // With a fixed corridor cohort, the simulator assigns new transit riders
 // from the car stream. The two outside sets of bands therefore balance.

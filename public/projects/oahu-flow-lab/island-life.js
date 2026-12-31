@@ -1,5 +1,5 @@
 import * as T from './vendor/three/three.module.js';
-import {xy,clamp} from './motion-model.js';
+import {xy,clamp} from './motion-model.js?v=5.7.0';
 const V=T.Vector3,pi=Math.PI;
 const rand=i=>{const a=Math.sin(i*172.34+3.7)*40950.13;return a-Math.floor(a)};
 export const environment=()=>({sunlight:{value:1},dusk:{value:0},seconds:{value:0},rain:{value:0},clouds:{value:.15},sailing:{value:0}});

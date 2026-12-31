@@ -1,12 +1,12 @@
 import {tripsForDate,vehiclePosition} from './transit-engine.js?v=3.17.0';
-import {PROPOSED_NETWORK} from './rail-network.js?v=3.17.0';
+import {PROPOSED_NETWORK} from './rail-network.js?v=5.7.0';
 import {EWA_FERRY_TRANSFER_LINKS} from './ewa-ferry.js?v=3.11.3';
-import {buildBusIntegrationStudy} from './bus-integration-model.js?v=4.1.0';
-import {normalizeRailServicePlan} from './rail-service-model.js?v=3.17.0';
+import {buildBusIntegrationStudy} from './bus-integration-model.js?v=5.9.0';
+import {normalizeRailServicePlan} from './rail-service-model.js?v=5.7.0';
 import {lineLegPaths,preparePath,pointAlongPath} from './transit-route-geometry.js?v=3.13.0';
-import {simulate,PRESETS,CORRIDORS} from './model.js';
-import {networkReductionAt} from './rail-traffic.js?v=3.16.0';
-import {simulateRailNetwork} from './rail-network-model.js?v=4.1.0';
+import {simulate,PRESETS,CORRIDORS} from './model.js?v=5.7.0';
+import {networkReductionAt} from './rail-traffic.js?v=5.7.0';
+import {simulateRailNetwork} from './rail-network-model.js?v=5.9.0';
 
 export const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 export const xy=p=>[(p.lon+157.96)*103.6,(21.48-p.lat)*111.2];
@@ -21,11 +21,11 @@ export function clock(seconds,precise=false){
   return (h%12||12)+':'+String(Math.floor(t/60)%60).padStart(2,'0')+(precise?':'+String(t%60).padStart(2,'0'):'')+(h<12?' am':' pm');
 }
 export function buildStudy(entry={},dayType='weekday'){
-  const inputs={lines:entry.lines||PROPOSED_NETWORK,transferLinks:entry.transferLinks||EWA_FERRY_TRANSFER_LINKS,config:entry.config||{},plan:{...entry.busPlan,dayType},railServicePlan:normalizeRailServicePlan(entry.railServicePlan)};
+  const inputs={dayType,lanePlan:entry.lanePlan,farePlan:entry.farePlan,lines:entry.lines||PROPOSED_NETWORK,transferLinks:entry.transferLinks||EWA_FERRY_TRANSFER_LINKS,config:entry.config||{},plan:{...entry.busPlan,dayType},railServicePlan:normalizeRailServicePlan(entry.railServicePlan)};
   const study=buildBusIntegrationStudy(inputs);
   if(entry.busStudyEnabled===false){
     const result=simulateRailNetwork(inputs);
-    const baseline=simulateRailNetwork({lines:[],config:inputs.config});
+    const baseline=simulateRailNetwork({dayType,lines:[],config:inputs.config});
     return {...study,current:{...study.current,result:baseline},coordinated:{...study.coordinated,result}};
   }
   return study;
@@ -151,10 +151,10 @@ export function masksFor(roads,radius=3){
   };
 }
 export {PRESETS,CORRIDORS};
-export function corridorStudy(preset,corridor,hour,custom={},weekday=true){
+export function corridorStudy(preset,corridor,hour,custom={},weekday=true,lanePlan){
   const chosen=preset==='explorer'?custom:PRESETS[preset];
-  const baseline=simulate({...PRESETS.baseline,corridor,hour,demand:chosen.demand,zipper:weekday});
-  const scenario=simulate({...chosen,corridor,hour,zipper:chosen.zipper&&weekday});
+  const baseline=simulate({...PRESETS.baseline,corridor,hour,demand:chosen.demand,dayType:weekday?'weekday':'weekend'});
+  const scenario=simulate({...chosen,corridor,hour,lanePlan,dayType:weekday?'weekday':'weekend'});
   const active=s=>s.modes.filter(m=>m.time>0);
   const rows=active(scenario).map(m=>{
     const b=baseline.modes.find(v=>v.id===m.id);
@@ -165,8 +165,7 @@ export function corridorStudy(preset,corridor,hour,custom={},weekday=true){
 export function gains(current,proposal,origin,days,rate){
   const totals=result=>result.markets.reduce((s,m)=>{
     if(origin!=='all'&&origin!==m.origin.id)return s;
-    const minutes=m.paths.reduce((n,p)=>n+p.newTransitPassengerTrips*p.railMinutes,0);
-    s.minutes+=(m.driverDemandPeople-m.newTransitPassengerTrips)*m.carMinutes+minutes;
+    s.minutes+=m.driverCohortMinutes;
     s.km+=m.carTrips*m.roadKm;
     s.cars+=m.carTrips;s.trips+=m.driverDemandPeople;
     return s;

@@ -1,7 +1,7 @@
-import {drive,transitReach} from './motion-routing.js?v=5.0';
-import {xy,clamp,dist,clock,fmt} from './motion-model.js';
-import {stationAccessAllowed} from './rail-model.js?v=3.17.0';
-import {scenarios,exposure} from './voyage-model.js';
+import {drive,transitReach} from './motion-routing.js?v=5.7.0';
+import {xy,clamp,dist,clock,fmt} from './motion-model.js?v=5.7.0';
+import {stationAccessAllowed} from './rail-model.js?v=5.7.0';
+import {scenarios,exposure} from './voyage-model.js?v=5.7.0';
 
 function destination(graph,t,place){
   let best=Infinity,node=null;
@@ -81,6 +81,13 @@ export function doorTrip(graph,service,market,snapshot,date,start,parking=5){
     push(transit,'wait','Wait for '+mode,t+walk,depart,[a,a]);
     const path=legGeometry(leg,service);
     push(transit,mode,fixed?.name||(mode==='bus'?'Bus '+gt?.shortName:'Skyline'),depart,leg.arrival-start,path.length?path:[a,b]);
+    if(transit.at(-1)?.mode===mode){
+      Object.assign(transit.at(-1),{
+        lineId:fixed?.id||'current-'+mode+'-'+(gt?.shortName||''),
+        board:service.stops[leg.from].name,alight:service.stops[leg.to].name,
+        route:fixed?.shortName || gt?.shortName || ''
+      });
+    }
     prev=b;t=leg.arrival-start;
   }
   if(winner)push(transit,'walk','Walk to destination',t,duration,[prev,office]);
@@ -140,7 +147,7 @@ export function renderTrip(canvas,data,age,base,start){
     write(i?'Transit':'Driving',17,27,13,i?'#b3e8fc':'#ffe2a0');
     const total=row.at(-1)?.to;
     if(!total){write('No route in this window',18,H-26,14);g.restore();return}
-    write(Math.ceil(total/60)+' min  ·  '+clock(start+total),17,51,vertical?16:21);
+    write(Math.ceil(total/60)+' min  ·  '+clock(start+Math.ceil(total/60)*60),17,51,vertical?16:21);
     let marker=data.home,phase='Arrived',mode=null;
     for(const part of row){
       const c=color[part.mode];

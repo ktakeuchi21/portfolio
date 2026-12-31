@@ -8,10 +8,10 @@
  * fewer cars, their speeds and their colors consistent. Car occupancy is then
  * calculated by car-flow.js using q = k × v and its assumed storage limits.
  */
-import { evaluateNetwork } from './island-model.js?v=3.16.0';
-import { evaluateCarFlow } from './car-flow.js?v=3.16.0';
-import { applyRoadOpening } from './road-opening.js?v=3.16.0';
-import { applyRoadProjects } from './road-project-model.js?v=3.16.0';
+import { evaluateNetwork } from './island-model.js?v=5.7.0';
+import { evaluateCarFlow } from './car-flow.js?v=5.7.0';
+import { applyRoadOpening } from './road-opening.js?v=5.7.0';
+import { applyRoadProjects } from './road-project-model.js?v=5.7.0';
 
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 const finite = (value, fallback) => value !== null && value !== '' && Number.isFinite(Number(value)) ? Number(value) : fallback;
@@ -68,7 +68,8 @@ function reductionSamples(hour, lines) {
 }
 
 /**
- * Smooth between attributed hourly shares only within a compatible service
+ * Use realized departures between service and road-lane boundaries. For
+ * older designs, smooth attributed hourly shares only within a compatible service
  * pattern. A network sums each in-service line's attributed benefit once.
  * For a single line, pass the whole network as serviceContext so its transfer
  * benefit observes connecting lines' opening and closing times as well.
@@ -79,6 +80,8 @@ export function networkReductionAt(hour, result, serviceContext = result) {
   const eligible = (Array.isArray(result.lineResults) ? result.lineResults : [result])
     .filter(line => railLineInService(line, normalized));
   if (!eligible.length) return 0;
+  const period=serviceContext?.allocationWindows?.find(p=>normalized>=p.start&&normalized<p.end);
+  if(period)return clamp(eligible.reduce((sum,line)=>sum+(period.shares[line.id]||0),0),0,.95);
   const context = Array.isArray(serviceContext?.lineResults) ? serviceContext.lineResults : [serviceContext];
   const { index, next, fraction } = reductionSamples(normalized, context);
   const percent = eligible.reduce((sum, line) => {
@@ -102,6 +105,25 @@ function trafficSummary(roadModel, roads, cars) {
   };
 }
 
+// Use the same diversion and vehicle math for the current map and both
+// sides of Compare. The current map only needs to evaluate one network.
+function trafficForFactors(roadModel, flowModel, input, factors) {
+  const adjusted = factors?.some(value => value < 1);
+  const roads = evaluateNetwork(roadModel, adjusted ? {...input, demandFactors:factors} : input);
+  const streams = adjusted ? flowModel.streams.map(stream => ({
+    ...stream, peakDirectionalFlow:stream.peakDirectionalFlow * factors[stream.roadIndex]
+  })) : flowModel.streams;
+  const cars = evaluateCarFlow({...flowModel, streams}, roads, input);
+  return { roads, cars, summary:trafficSummary(roadModel, roads, cars) };
+}
+
+export function serviceTraffic(roadModel, flowModel, input, service, proximity) {
+  const share = networkReductionAt(input.hour, service);
+  const factors = share ? roadModel.roads.map((_, i) =>
+    1 - share * clamp(finite(proximity[i], 0), 0, 1)) : null;
+  return trafficForFactors(roadModel, flowModel, input, factors);
+}
+
 /**
  * proximity is one [0,1] value per road: the maximum influence of eligible
  * lines, never their sum. The caller should exclude out-of-service lines and
@@ -112,35 +134,25 @@ export function evaluateRailTraffic({ roadModel, flowModel, hour = 8, markerWeig
   roadOpening, roadOpeningContext = null, roadProjects, roadProjectsContext = null,
   comparisonScope = 'network', allDayProximity = proximity, proximityByHour,
   baselineResult = null, baselineProximity = [], dayType = 'weekday' }) {
-  const input = { hour: clamp(finite(hour, 8), 0, 23.999), dayType, demand: 100, markerWeight, corridor: 'all', scenarioFactor: 1 };
-  const baselineRoads = evaluateNetwork(roadModel, input);
-  const baselineCars = evaluateCarFlow(flowModel, baselineRoads, input);
-  const noTransit = { roads: baselineRoads, cars: baselineCars, summary: trafficSummary(roadModel, baselineRoads, baselineCars) };
-  const snapshotFor = factors => {
-    if (!factors.some(factor => factor < 1)) return noTransit;
-    const roads = evaluateNetwork(roadModel, { ...input, demandFactors: factors });
-    const adjustedFlow = { ...flowModel, streams: flowModel.streams.map(stream => ({
-      ...stream, peakDirectionalFlow: stream.peakDirectionalFlow * factors[stream.roadIndex],
-    })) };
-    const cars = evaluateCarFlow(adjustedFlow, roads, input);
-    return { roads, cars, summary: trafficSummary(roadModel, roads, cars) };
-  };
-  // Retained transit has its own modeled driver diversion and geographic mask.
-  // Apply each case once to the same demand; never subtract transit passengers
-  // or compound the proposed reduction on top of the current-service reduction.
-  const baselineShare = networkReductionAt(input.hour, baselineResult);
-  const baseline = baselineResult ? snapshotFor(roadModel.roads.map((_, index) =>
-    1 - baselineShare * clamp(finite(baselineProximity[index], 0), 0, 1))) : noTransit;
+  const currentInput = { hour: clamp(finite(hour, 8), 0, 23.999), dayType, demand: 100, markerWeight, corridor: 'all', scenarioFactor: 1 };
+  // Apply the two services independently to the same demand.
+  currentInput.occupancy=baselineResult?.config?.carOccupancy??result?.config?.carOccupancy;
+  const input={...currentInput,lanePlan:result?.lanePlan,occupancy:result?.config?.carOccupancy};
+  // In roads-only mode use identical transit demand on both maps. The control
+  // has today's pavement rules and excludes any proposed road connections.
+  const baseline = comparisonScope==='road'
+    ? serviceTraffic(roadModel,flowModel,currentInput,result,proximity)
+    : serviceTraffic(roadModel,flowModel,currentInput,baselineResult,baselineProximity);
   const share = networkReductionAt(input.hour, result);
   const demandFactors = roadModel.roads.map((_, index) => 1 - share * clamp(finite(proximity[index], 0), 0, 1));
-  const transit = snapshotFor(demandFactors);
+  const transit = trafficForFactors(roadModel, flowModel, input, demandFactors);
   if (roadProjects != null) {
     const opened = applyRoadProjects({ context: roadProjectsContext, roadProjects, roadModel, flowModel,
       roads: transit.roads, cars: transit.cars, input, transitDemandFactors: demandFactors,
       result, proximity: allDayProximity, reductionAt: networkReductionAt, proximityByHour });
     const design = opened.cars === transit.cars ? transit : { roads: opened.roads, cars: opened.cars,
       summary: trafficSummary(opened.roadModel, opened.summaryRoads ?? opened.roads, opened.cars) };
-    return { baseline: comparisonScope === 'road' ? transit : baseline, design, share,
+    return { baseline, design, share,
       roadProjects: opened.roadProjects, comparisonScope };
   }
   // Preserve the original rail-only and single-opening API for saved callers.
@@ -150,6 +162,6 @@ export function evaluateRailTraffic({ roadModel, flowModel, hour = 8, markerWeig
     result, proximity: allDayProximity, reductionAt: networkReductionAt, proximityByHour });
   const design = opened.cars === transit.cars ? transit : { roads: opened.roads, cars: opened.cars,
     summary: trafficSummary(opened.roadModel, opened.summaryRoads ?? opened.roads, opened.cars) };
-  return { baseline: comparisonScope === 'road' ? transit : baseline, design, share,
+  return { baseline, design, share,
     roadOpening: opened.roadOpening, comparisonScope };
 }

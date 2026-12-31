@@ -5,8 +5,8 @@
  * projects cannot each claim all of the same illustrative cars. This remains
  * a sensitivity model, not islandwide assignment, queueing or evacuation work.
  */
-import { createRoadModel, evaluateNetwork, ROAD_LEVELS } from './island-model.js?v=3.16.0';
-import { createCarFlowModel, evaluateCarFlow } from './car-flow.js?v=3.16.0';
+import { createRoadModel, evaluateNetwork, ROAD_LEVELS } from './island-model.js?v=5.7.0';
+import { createCarFlowModel, evaluateCarFlow } from './car-flow.js?v=5.7.0';
 import { ROAD_PROJECTS } from './road-projects.js?v=3.16.0';
 
 export const ROAD_PROJECT_BOUNDS = Object.freeze({ diversionPct: [0, 80], speedMph: [10, 60], capacityPerHour: [50, 3600] });
@@ -182,14 +182,14 @@ function calculate(context, configs, roads, cars) {
 }
 
 const dailyCache = new WeakMap();
-function dailyProfile(context, configs, result, proximity, reductionAt, proximityByHour) {
-  const signature = JSON.stringify([configs, Array.from({ length: 24 }, (_, hour) => context.routeRoadIndices.map(index => finite((proximityByHour?.[hour] ?? proximity)[index], 0)))]);
+function dailyProfile(context, configs, result, proximity, reductionAt, proximityByHour, dayType) {
+  const signature = JSON.stringify([dayType, configs, Array.from({ length: 24 }, (_, hour) => context.routeRoadIndices.map(index => finite((proximityByHour?.[hour] ?? proximity)[index], 0)))]);
   const cached = dailyCache.get(context);
   if (cached?.signature === signature && cached.result === result) return cached.hourly;
   const hourly = Array.from({ length: 24 }, (_, hour) => {
     const share = reductionAt(hour, result);
     const factors = context.routeRoadIndices.map(index => 1 - share * clamp(finite((proximityByHour?.[hour] ?? proximity)[index], 0), 0, 1));
-    const input = { hour, demand: 100, dayType: 'weekday', markerWeight: 50, demandFactors: factors };
+    const input = { hour, demand: 100, dayType, lanePlan:result?.lanePlan, occupancy:result?.config?.carOccupancy, markerWeight: 50, demandFactors: factors };
     const roads = evaluateNetwork(context.subsetRoadModel, input);
     const flows = { ...context.subsetFlowModel, streams: context.subsetFlowModel.streams.map(stream => ({ ...stream, peakDirectionalFlow: stream.peakDirectionalFlow * factors[stream.roadIndex] })) };
     const cars = evaluateCarFlow(flows, roads, input);
@@ -208,7 +208,7 @@ export function applyRoadProjects({ context, roadProjects, roadModel, flowModel,
   const configs = normalizeRoadProjects(roadProjects);
   if (!context) return { roads, cars, roadModel, roadProjects: { available: false, projects: [], hourly: [], divertedCarsPerHour: 0, dailyDivertedCars: 0 } };
   const current = calculate(context, configs, roads, cars);
-  const hourly = dailyProfile(context, configs, result, proximity, reductionAt, proximityByHour);
+  const hourly = dailyProfile(context, configs, result, proximity, reductionAt, proximityByHour,input.dayType);
   const projects = current.projects.map(project => {
     const samples = hourly.map(sample => ({ hour: sample.hour, ...sample.projects.find(row => row.id === project.id) }));
     return { ...project, hourly: samples, dailyDivertedCars: samples.reduce((sum, sample) => sum + sample.divertedCarsPerHour, 0) };
