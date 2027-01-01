@@ -11,12 +11,13 @@ interface Props { entry: CollectionEntry<'projects'> | CollectionEntry<'work'>; 
 const { entry } = Astro.props;
 const { title, summary, image, liveDemo, github, tags } = entry.data;
 const project = entry.collection === 'projects' ? entry : undefined;
+const isFlowLab = project?.data.slug === 'oahu-flow-lab';
 const projectCategory = project ? projectCategories.find(category => category.id === project.data.category)! : undefined;
 const contextLabel = projectCategory ? `${projectCategory.title} · ${projectOwnershipLabel}` : entry.collection === 'work' ? entry.data.organization : '';
 const hasExternalLinks = liveDemo || github;
 ---
 <SiteLayout title={title} description={summary}>
-  <article class="page-width">
+  <article class:list={['page-width', { 'flow-story': isFlowLab }]}>
     <a class="case-back" href={withBase(project ? `/projects/#${project.data.category}` : '/work/')}>← Back to {projectCategory ? projectCategory.title : 'work'}</a>
     <header class="page-intro case-intro"><p class="eyebrow">{contextLabel}</p><h1>{title}</h1><p>{summary}</p>
       <dl class="case-facts">
@@ -24,9 +25,54 @@ const hasExternalLinks = liveDemo || github;
         <div><dt>{project ? 'Designed for' : 'Context'}</dt><dd>{project ? project.data.audience : entry.collection === 'work' ? entry.data.organization : ''}</dd></div>
         <div><dt>{project ? 'Current status' : 'Focus'}</dt><dd>{project ? projectStatuses[project.data.status] : tags.join(' · ')}</dd></div>
       </dl>
-      {hasExternalLinks && <nav class="case-links" aria-label="Explore this project">{liveDemo && (liveDemo.startsWith('/') ? <LinkButton href={liveDemo} clarityEvent="live_demo_opened">{entry.data.slug === 'oahu-flow-lab' ? 'Open simulator' : 'Open live demo'}</LinkButton> : <ExternalLink href={liveDemo} clarityEvent="live_demo_opened">{entry.data.slug === 'what-i-made' ? 'Explore public sample' : 'Open live demo'}</ExternalLink>)}{github && <ExternalLink href={github} clarityEvent="github_clicked">View source</ExternalLink>}</nav>}
+      {hasExternalLinks && (
+        <nav class="case-links" aria-label="Explore this project">
+          {liveDemo && (liveDemo.startsWith('/') ? (
+            <LinkButton href={liveDemo} variant={isFlowLab ? 'solid' : 'text'} clarityEvent="live_demo_opened">
+              {isFlowLab ? 'Open simulator' : 'Open live demo'}
+            </LinkButton>
+          ) : (
+            <ExternalLink href={liveDemo} clarityEvent="live_demo_opened">
+              {entry.data.slug === 'what-i-made' ? 'Explore public sample' : 'Open live demo'}
+            </ExternalLink>
+          ))}
+          {github && <ExternalLink href={github} clarityEvent="github_clicked">View source</ExternalLink>}
+        </nav>
+      )}
     </header>
     {project?.data.demoVideo ? <ProjectVideo title={title} slug={project.data.slug} video={project.data.demoVideo} /> : image && <figure>{project ? <ProjectVisual entry={project} variant="cover" /> : <div class="case-cover"><img src={withBase(image.src)} alt={image.alt} width={image.width} height={image.height} fetchpriority="high" /></div>}{image.caption && <figcaption class="case-caption">{image.caption}</figcaption>}</figure>}
     <div class="case-body"><div class="prose"><slot /></div><nav class="case-end" aria-label="More projects"><a class="link-button" href={withBase(project ? `/projects/#${project.data.category}` : '/work/')}>← {projectCategory ? `More ${projectCategory.title.toLowerCase()} projects` : 'More professional work'}</a></nav></div>
   </article>
 </SiteLayout>
+
+<style>
+  .flow-story .case-links :global(.link-button--solid) {
+    font-size: 1rem;
+    min-height: 50px;
+  }
+
+  @media (min-width: 641px) and (max-height: 760px) {
+    .flow-story .case-back { margin-top: 16px; }
+  }
+
+  @media (max-width: 640px) {
+    .flow-story .case-back { margin-top: 10px; }
+    .flow-story .case-intro { padding-top: 10px; }
+    .flow-story .case-intro > .eyebrow { margin-bottom: 12px; }
+    .flow-story .case-intro > h1 + p {
+      margin-top: 14px;
+      font-size: clamp(.9375rem, 4.2vw, 1rem);
+      line-height: 1.55;
+    }
+    .flow-story .case-facts {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px 18px;
+      margin-top: 18px;
+      padding-block: 14px;
+    }
+    .flow-story .case-facts > :nth-child(2) { grid-column: 1 / -1; }
+    .flow-story .case-facts > :last-child { grid-area: 1 / 2; }
+    .flow-story .case-facts dd { line-height: 1.45; }
+    .flow-story .case-links :global(.link-button--solid) { width: 100%; }
+  }
+</style>
